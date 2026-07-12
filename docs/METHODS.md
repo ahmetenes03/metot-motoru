@@ -1,0 +1,71 @@
+# Metotlar — Bilimsel Temel ve Uygulama Eşlemesi
+
+> Her modül, kanıta dayalı bir terapötik tekniğin sadık dijitalleştirmesi olmak
+> zorundadır. Tekniği "basitleştirmek" serbest; **bozmak yasak.** Yeni modül
+> eklerken bu belgeye kaynağını ve eşlemesini yaz.
+
+## Kaynak 1: David Burns — "İyi Hissetmek" (Feeling Good, 1980)
+
+Bilişsel Davranışçı Terapi'nin (BDT/CBT) en yaygın öz-yardım uyarlaması.
+Çekirdek iddia: duyguları olaylar değil, olaylara dair **otomatik düşünceler**
+üretir; düşünceler sistematik hatalar (bilişsel çarpıtmalar) içerir; çarpıtmayı
+yakalayıp rasyonel cevap üretmek duyguyu ölçülebilir biçimde değiştirir.
+
+### Araç: Üçlü Sütun / Günlük Ruh Hali Kaydı → **Kayıt modülü** (`src/screens/NewEntry.tsx`)
+
+| Burns'ün adımı | Uygulamadaki karşılığı | Sadakat notu |
+|---|---|---|
+| Üzücü olayı yaz | "01 — Olay" alanı | birebir |
+| Duyguları adlandır + %0-100 puanla | "02 — Duygu" çipleri + şiddet kaydırıcısı | birebir; duygu listesi Burns'ün tablosundaki kümelerden derlendi |
+| Otomatik düşünceyi yaz + inanç % | "03 — Düşünce" + inanç kaydırıcısı | birebir |
+| Çarpıtmayı tespit et (10 tip) | Örnekli çarpıtma kartları | 10 çarpıtma birebir; kuru liste yerine örnekli kart (friction kararı) |
+| Rasyonel cevap yaz | "Rasyonel cevap" alanı; "bir arkadaşın söyleseydi?" yönlendirmesi Burns'ün double-standard tekniği | birebir |
+| İnancı ve duyguyu yeniden puanla | "Şimdi ne kadar inanıyorsun?" kaydırıcısı | inanç yeniden puanlanıyor; duygunun yeniden puanlanması TODO |
+
+**Bilinen sadakat açığı:** Burns, çalışma sonrası duyguların da yeniden
+puanlanmasını ister. Şu an sadece inanç yeniden puanlanıyor. → yol haritasında.
+
+### Araç: Pleasure-Predicting Sheet + Davranışsal Deney → **Deney modülü** (`src/screens/Experiments.tsx`)
+
+Burns'ün tekniği: aktivite öncesi beklenen tatmini % olarak yaz, sonra gerçek
+tatmini kaydet — beynin "zevk alamayacağım / berbat geçecek" kehanetinin
+sistematik hatası kanıtlanır. BDT literatüründeki genel adı **davranışsal
+deney** (behavioral experiment); kaçınma ve felaketleştirmeye karşı en güçlü
+tekniklerden biri.
+
+| Adım | Uygulamadaki karşılığı |
+|---|---|
+| Plan: ne yapılacak | "Ne yapacaksın / neyle yüzleşeceksin?" |
+| Tahmin: ne olacak (somut senaryo) | "Beynin senaryosu ne?" |
+| Beklenen kötülük %'si | "Ne kadar kötü geçecek?" kaydırıcısı (clay renk = tehdit) |
+| Olay sonrası: ne oldu | "Gerçekte ne oldu?" (yorumsuz, olgusal) |
+| Gerçek kötülük %'si | "Gerçekte ne kadar kötüydü?" (sage renk = kanıt) |
+| Karşılaştırma | Kanıt arşivi kartı: iki bar yan yana + "kehanet %X şişirmiş" rozeti |
+| Birikimli içgörü | İlerleme: ortalama kehanet payı ("senaryoların gerçeğin ort. X puan üstünde") |
+
+**Tasarım kararı:** Burns tatmin (pleasure) sorar, biz kötülük/zorluk soruyoruz —
+çünkü hedef kullanım senaryomuz kaygı/kaçınma (sosyal fobi, erteleme). Tatmin
+versiyonu ileride "aktivite planlama" modülüyle gelebilir.
+
+### 10 Bilişsel Çarpıtma (`src/data/distortions.ts`)
+
+Burns'ün orijinal listesi birebir korunur: ya hep ya hiç, aşırı genelleme,
+zihinsel filtre, olumluyu geçersiz kılma, sonuca atlama, büyütme/küçültme,
+duygusal muhakeme, -meli/-malı, etiketleme, kişiselleştirme. Türkçe adlandırma
+kitabın çevirisiyle uyumlu; her birine günlük hayattan tek örnek eklendi.
+
+## Ses ve Üslup Kuralları (terapötik bütünlük)
+
+- **Asla suçlama, asla yapay coşku.** "Harikasın!" yok; "Kayıt kayıttır" var.
+- Kanıt dili: "bu senin verin", "beynin kehanet payı" — motivasyon değil, veri.
+- Düşük enerji modunda dil daha da kısalır ve yumuşar.
+- Uygulama teşhis koymaz, tedavi vaat etmez. Araçtır.
+
+## Gelecek Kaynaklar
+
+- **Burns — dikey ok (downward arrow):** otomatik düşünceden çekirdek inanca
+  inme. Kayıt modülüne "derine in" aksiyonu olarak eklenebilir.
+- **Burns — erteleme karşıtı çizelge:** görevi parçala, beklenen/gerçek zorluk +
+  tatmin. Deney modülünün özel hali.
+- **James Clear — Atomik Alışkanlıklar:** alışkanlık döngüsü (işaret-istek-tepki-ödül),
+  habit stacking. Ayrı modül; v1'den sonra.

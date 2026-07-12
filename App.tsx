@@ -6,26 +6,56 @@ import {
   SafeAreaProvider,
   SafeAreaView,
 } from "react-native-safe-area-context";
-import { MoodLogProvider } from "./src/lib/store";
+import {
+  useFonts,
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+} from "@expo-google-fonts/inter";
+import { PenLine, FlaskConical, Archive, TrendingUp } from "lucide-react-native";
+import { StoreProvider } from "./src/lib/store";
 import { NewEntry } from "./src/screens/NewEntry";
+import { Experiments } from "./src/screens/Experiments";
 import { History } from "./src/screens/History";
 import { Progress } from "./src/screens/Progress";
+import { colors } from "./src/theme/tokens";
+import { tapLight } from "./src/lib/haptics";
 import { cx } from "./src/lib/utils";
 
-type Tab = "new" | "history" | "progress";
+type Tab = "new" | "experiments" | "history" | "progress";
 
-const TABS: { id: Tab; label: string }[] = [
-  { id: "new", label: "Kayıt" },
-  { id: "history", label: "Geçmiş" },
-  { id: "progress", label: "İlerleme" },
+const TABS: { id: Tab; label: string; Icon: typeof PenLine }[] = [
+  { id: "new", label: "Kayıt", Icon: PenLine },
+  { id: "experiments", label: "Deney", Icon: FlaskConical },
+  { id: "history", label: "Arşiv", Icon: Archive },
+  { id: "progress", label: "İlerleme", Icon: TrendingUp },
 ];
 
+const TITLES: Record<Tab, { title: string; sub: string }> = {
+  new: { title: "Günlük Kayıt", sub: "olay · duygu · düşünce" },
+  experiments: { title: "Beklenen vs Gerçek", sub: "beynin kehanetlerini test et" },
+  history: { title: "Arşiv", sub: "kanıtların birikiyor" },
+  progress: { title: "İlerleme", sub: "örüntüler ve kanıt" },
+};
+
 export default function App() {
+  const [fontsLoaded] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+  });
+
+  if (!fontsLoaded) {
+    return <View style={{ flex: 1, backgroundColor: colors.ink900 }} />;
+  }
+
   return (
     <SafeAreaProvider>
-      <MoodLogProvider>
+      <StoreProvider>
         <Root />
-      </MoodLogProvider>
+      </StoreProvider>
       <StatusBar style="light" />
     </SafeAreaProvider>
   );
@@ -33,53 +63,66 @@ export default function App() {
 
 function Root() {
   const [tab, setTab] = useState<Tab>("new");
+  const { title, sub } = TITLES[tab];
 
   return (
-    <SafeAreaView className="flex-1 bg-ink-900" edges={["top"]}>
+    <SafeAreaView className="flex-1 bg-ink-900" edges={["top", "bottom"]}>
       <View className="mx-auto w-full max-w-2xl flex-1">
         {/* Başlık */}
-        <View className="flex-row items-center gap-2.5 px-4 pb-3 pt-2">
-          <View className="h-8 w-8 items-center justify-center rounded-lg bg-ink-800">
-            <Text className="text-sage-400">▟</Text>
-          </View>
-          <View>
-            <Text className="text-[15px] font-semibold text-fog-100">
-              Metot Motoru
+        <View className="px-5 pb-4 pt-3">
+          <View className="flex-row items-center justify-between">
+            <Text className="font-inter-bold text-[22px] tracking-tight text-fog-50">
+              {title}
             </Text>
-            <Text className="text-[11px] text-fog-600">
-              cihazında kalır · buluta gitmez
-            </Text>
-          </View>
-        </View>
-
-        {/* Sekmeler */}
-        <View className="mx-4 mb-2 flex-row rounded-xl border border-line bg-ink-850 p-1">
-          {TABS.map((t) => (
-            <Pressable
-              key={t.id}
-              onPress={() => setTab(t.id)}
-              className={cx(
-                "flex-1 items-center rounded-lg py-2",
-                tab === t.id ? "bg-ink-700" : ""
-              )}
-            >
-              <Text
-                className={cx(
-                  "text-sm font-medium",
-                  tab === t.id ? "text-fog-100" : "text-fog-600"
-                )}
-              >
-                {t.label}
+            <View className="flex-row items-center gap-1.5 rounded-full border border-line bg-ink-850 px-3 py-1.5">
+              <View className="h-1.5 w-1.5 rounded-full bg-sage-500" />
+              <Text className="font-inter text-[10px] text-fog-600">
+                cihazında kalır
               </Text>
-            </Pressable>
-          ))}
+            </View>
+          </View>
+          <Text className="mt-0.5 font-inter text-[13px] text-fog-600">{sub}</Text>
         </View>
 
         {/* İçerik */}
         <View className="flex-1">
           {tab === "new" ? <NewEntry onSaved={() => setTab("history")} /> : null}
+          {tab === "experiments" ? <Experiments /> : null}
           {tab === "history" ? <History /> : null}
           {tab === "progress" ? <Progress /> : null}
+        </View>
+
+        {/* Alt sekme çubuğu */}
+        <View className="flex-row border-t border-line bg-ink-900 px-2 pb-1 pt-2">
+          {TABS.map(({ id, label, Icon }) => {
+            const active = tab === id;
+            return (
+              <Pressable
+                key={id}
+                onPress={() => {
+                  tapLight();
+                  setTab(id);
+                }}
+                className="flex-1 items-center gap-1 py-1.5"
+              >
+                <Icon
+                  size={21}
+                  strokeWidth={active ? 2.2 : 1.8}
+                  color={active ? colors.sage400 : colors.fog600}
+                />
+                <Text
+                  className={cx(
+                    "text-[10px]",
+                    active
+                      ? "font-inter-semibold text-sage-400"
+                      : "font-inter-medium text-fog-600"
+                  )}
+                >
+                  {label}
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
       </View>
     </SafeAreaView>

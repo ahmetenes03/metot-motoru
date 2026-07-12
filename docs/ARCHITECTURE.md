@@ -1,0 +1,76 @@
+# Mimari
+
+## Stack
+
+| Katman | Seçim | Neden |
+|---|---|---|
+| Çatı | Expo SDK 54 + React Native 0.81 | Kullanıcı kararı: saf RN, iki platform, ileride mağaza. **SDK 54'e sabitlendi** çünkü kullanıcının Expo Go sürümü 54 (bkz. "SDK yükseltme" aşağıda) |
+| Dil | TypeScript (strict) | |
+| Stil | NativeWind 4 (Tailwind sözdizimi) | Hız + web bilgisinin transferi |
+| Depolama | AsyncStorage (`src/lib/storage.ts`) | v0 için yeterli; şifreleme/secure-store yol haritasında |
+| State | React Context (`src/lib/store.tsx`) | Ölçek gerektirmedikçe kütüphane yok |
+| İkon | lucide-react-native + react-native-svg | |
+| Font | Inter (@expo-google-fonts) | 400/500/600/700 statik ağırlıklar |
+| Build | EAS (proje: @aes42/metot-motoru, id dd2d4814) | dev-client + preview APK profilleri hazır |
+
+## Dizin Yapısı
+
+```
+App.tsx                 # kabuk: font yükleme, başlık, alt sekmeler
+src/
+  types.ts              # TÜM veri modeli (MoodLog, Experiment, ...)
+  theme/tokens.ts       # renk+font token'ları (tailwind.config.js ile ELLE senkron!)
+  data/distortions.ts   # Burns'ün 10 çarpıtması
+  lib/
+    storage.ts          # AsyncStorage CRUD (anahtarlar: metot.*.v1)
+    store.tsx           # StoreProvider + useStore()
+    utils.ts            # uid, formatDate (Intl KULLANMA — aşağıya bak), cx
+    haptics.ts          # dokunuş geri bildirimi (web'de no-op)
+  components/
+    ui.tsx              # Button, Card, SectionHeader, Field, TextArea, Slider, Pill, EmptyState
+    DistortionPicker.tsx
+  screens/
+    NewEntry.tsx        # Günlük Ruh Hali Kaydı
+    Experiments.tsx     # Beklenen vs Gerçek
+    History.tsx         # Arşiv
+    Progress.tsx        # İstatistikler
+docs/                   # BU klasör — her karar buraya
+```
+
+## Veri Modeli
+
+Tek kaynak: `src/types.ts`. Depolama anahtarları versiyonlu (`metot.moodLogs.v1`,
+`metot.experiments.v1`) — şema değişirse yeni anahtar + migrasyon yaz, eskiyi
+sessizce bozma.
+
+## Kritik Teknik Kararlar ve Tuzaklar
+
+1. **SDK 54 sabitleme:** Kullanıcının Expo Go'su 54.x. SDK yükseltmeden önce
+   telefondaki Expo Go sürümünü doğrula, yoksa "incompatible" döngüsüne girilir.
+   (2026-07-12'de 57→56→54 düşürüldü; SDK 57 Expo Go'su henüz mağazadaydı değildi.)
+2. **`Intl` kullanma:** `formatDate` elle yazıldı — Hermes'te Intl güvenilmez.
+3. **tokens.ts ↔ tailwind.config.js elle senkron:** tailwind config CJS olduğu
+   için TS'ten import edemiyor. Renk değişikliği = iki dosya.
+4. **Slider dış bağımlılık değil:** PanResponder ile özel yazıldı (ui.tsx).
+   5'lik adımlara yuvarlar, adım başına hafif haptik verir.
+5. **Alert.alert web'de çalışmaz:** silme onayları `Platform.OS === "web"`
+   dalıyla ayrılır.
+6. **Ev dizini git deposu tuzağı:** `C:\Users\ahmet` yanlışlıkla git reposu.
+   Proje kendi deposuna sahip (iç içe repo önceliklidir). EAS bu yüzden ilk
+   seferde tüm ev dizinini paketlemeye çalışıp patlamıştı.
+7. **Doğrulama akışı:** Windows'ta emülatör yok. `npx expo start --web` ile
+   tarayıcıda doğrula; telefonda tunnel (`--tunnel`) veya LAN. Ekran görüntüsü
+   Browser pane'de takılıyor → read_page/get_page_text ile doğrula.
+8. **babel.config.js özel** (NativeWind jsxImportSource) → `babel-preset-expo`
+   açık devDependency olmak zorunda.
+
+## Geliştirme Komutları
+
+```bash
+npm start                  # Metro (Expo Go ile QR)
+npx expo start --tunnel    # telefon farklı ağdaysa / firewall varsa
+npx expo start --web       # tarayıcıda hızlı doğrulama
+npx tsc --noEmit           # tip kontrolü
+eas build -p android --profile development   # dev-client APK (bir kere)
+eas build -p android --profile preview       # paylaşılabilir APK
+```

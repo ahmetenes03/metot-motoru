@@ -1,0 +1,45 @@
+# Metot Motoru — Çalışma Kuralları
+
+## Dokümantasyon disiplini (kullanıcının açık talebi — pazarlıksız)
+
+Her anlamlı değişiklikte, AYNI oturumda:
+1. `docs/DEVLOG.md` → tarihli kayıt (ne, neden, ne yarım)
+2. İlgili belgeyi güncelle: yeni modül → `docs/METHODS.md` (bilimsel kaynak +
+   eşleme tablosu) · mimari/bağımlılık kararı → `docs/ARCHITECTURE.md` ·
+   görsel/UX kuralı → `docs/DESIGN.md` · kapsam/ilke değişimi → `docs/VISION.md`
+3. **Dokümansız iş bitmiş sayılmaz.**
+
+## Ürün ilkeleri (docs/VISION.md'nin özü)
+
+- Toksik pozitiflik yasak: ünlem yok, konfeti yok, "harikasın" yok. Kanıt dili.
+- Local-first: veri cihazdan çıkmaz. Bulut entegrasyonu ÖNERME.
+- Düşük enerji modu birinci sınıf vatandaş; her yeni akışta düşün.
+- Terapötik teknik basitleştirilebilir ama BOZULMAZ → önce METHODS.md'ye yaz.
+
+## Teknik sabitler
+
+- **Expo SDK 54'te sabit** — kullanıcının Expo Go'su 54.x. Yükseltme ÖNCE
+  telefondaki Expo Go sürümü doğrulanarak yapılır.
+- `Intl` kullanma (Hermes). `src/lib/utils.ts` formatDate elle yazıldı.
+- Renk token'ları İKİ yerde: `src/theme/tokens.ts` + `tailwind.config.js` —
+  elle senkron, birini değiştirirsen ikisini de.
+- `Alert.alert` web'de çalışmaz → `Platform.OS === "web"` dalı zorunlu.
+- Metin bileşenlerinde font sınıfı zorunlu: `font-inter[-medium|-semibold|-bold]`;
+  sayılarda `fontVariant: ["tabular-nums"]`.
+- Depolama anahtarları versiyonlu (`metot.*.v1`) — şema değişimi = yeni anahtar
+  + migrasyon.
+
+## Doğrulama akışı (Windows, emülatör yok)
+
+1. `npx tsc --noEmit`
+2. `npx expo start --web --port <boş port>` → Browser pane'de uçtan uca gez
+   (screenshot takılır; read_page/get_page_text kullan)
+3. Telefon: `npx expo start --tunnel` (LAN firewall'a takılıyor). Tunnel
+   "failed to start" derse birkaç dk sonra tekrar dene (ngrok geçici).
+4. Commit mesajları Türkçe.
+
+## EAS
+
+Hesap `aes42`, proje `@aes42/metot-motoru` (id dd2d4814). `eas build -p android
+--profile development` = dev-client APK; `--profile preview` = paylaşılabilir APK.
+Kullanıcı hesap/parola işlemlerini kendi yapar.

@@ -2,8 +2,16 @@ import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import type { AutomaticThought, Emotion, MoodLog } from "../types";
 import { uid, cx } from "../lib/utils";
-import { useMoodLogs } from "../lib/store";
-import { Button, Card, Field, Slider, TextArea } from "../components/ui";
+import { useStore } from "../lib/store";
+import { notifySuccess, tapLight, tapMedium } from "../lib/haptics";
+import {
+  Button,
+  Card,
+  Field,
+  SectionHeader,
+  Slider,
+  TextArea,
+} from "../components/ui";
 import { DistortionPicker } from "../components/DistortionPicker";
 
 const EMOTION_PRESETS = [
@@ -13,9 +21,12 @@ const EMOTION_PRESETS = [
   "Utanç",
   "Suçluluk",
   "Korku",
+  "Panik",
   "Yalnızlık",
   "Çaresizlik",
+  "Umutsuzluk",
   "Hayal kırıklığı",
+  "Boşluk",
 ];
 
 function newThought(): AutomaticThought {
@@ -30,7 +41,7 @@ function newThought(): AutomaticThought {
 }
 
 export function NewEntry({ onSaved }: { onSaved: () => void }) {
-  const { add } = useMoodLogs();
+  const { addLog } = useStore();
   const [lowEnergy, setLowEnergy] = useState(false);
   const [event, setEvent] = useState("");
   const [emotions, setEmotions] = useState<Emotion[]>([]);
@@ -38,6 +49,7 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
   const [saved, setSaved] = useState(false);
 
   function toggleEmotion(name: string) {
+    tapLight();
     setEmotions((prev) =>
       prev.some((e) => e.name === name)
         ? prev.filter((e) => e.name !== name)
@@ -79,12 +91,13 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
       thoughts: thoughts.filter((t) => t.text.trim().length > 0),
       lowEnergy,
     };
-    await add(log);
+    await addLog(log);
+    notifySuccess();
     setSaved(true);
     setTimeout(() => {
       resetForm();
       onSaved();
-    }, 900);
+    }, 1100);
   }
 
   function resetForm() {
@@ -97,12 +110,14 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
 
   if (saved) {
     return (
-      <View className="flex-1 items-center justify-center gap-3 px-8">
-        <View className="h-14 w-14 items-center justify-center rounded-full bg-sage-500/20">
+      <View className="flex-1 items-center justify-center gap-4 px-10">
+        <View className="h-16 w-16 items-center justify-center rounded-full bg-sage-500/15">
           <Text className="text-2xl text-sage-400">✓</Text>
         </View>
-        <Text className="text-lg font-medium text-fog-100">Kaydedildi.</Text>
-        <Text className="text-center text-sm text-fog-500">
+        <Text className="font-inter-semibold text-lg text-fog-100">
+          Kaydedildi.
+        </Text>
+        <Text className="text-center font-inter text-sm leading-relaxed text-fog-500">
           {lowEnergy
             ? "Yarım da olsa kayıt kayıttır. Bugün bu yeterli."
             : "Bir düşünceyi kağıda döktün — beynin artık onunla yüzleşebilir."}
@@ -120,25 +135,28 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
       >
         {/* Düşük enerji modu */}
         <Pressable
-          onPress={() => setLowEnergy((v) => !v)}
+          onPress={() => {
+            tapMedium();
+            setLowEnergy((v) => !v);
+          }}
           className={cx(
-            "flex-row items-center gap-3 rounded-2xl border p-3.5",
+            "flex-row items-center gap-3.5 rounded-3xl border p-4",
             lowEnergy ? "border-amber/40 bg-amber/10" : "border-line bg-ink-850"
           )}
         >
           <View
             className={cx(
-              "h-9 w-9 items-center justify-center rounded-full",
+              "h-10 w-10 items-center justify-center rounded-full",
               lowEnergy ? "bg-amber/20" : "bg-ink-800"
             )}
           >
             <Text className="text-lg">{lowEnergy ? "🌙" : "⚡"}</Text>
           </View>
           <View className="flex-1">
-            <Text className="text-sm font-medium text-fog-100">
+            <Text className="font-inter-medium text-sm text-fog-100">
               {lowEnergy ? "Düşük enerji günü — açık" : "Bugün enerjim düşük"}
             </Text>
-            <Text className="text-xs text-fog-600">
+            <Text className="mt-0.5 font-inter text-xs text-fog-600">
               {lowEnergy
                 ? "Sadece olay ve tek bir düşünce yeter. Gerisi opsiyonel."
                 : "Formu %10'a indir. Suçluluk yok."}
@@ -146,33 +164,32 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
           </View>
           <View
             className={cx(
-              "h-6 w-11 justify-center rounded-full px-0.5",
+              "h-7 w-12 justify-center rounded-full px-0.5",
               lowEnergy ? "bg-amber" : "bg-ink-700"
             )}
           >
             <View
               className={cx(
-                "h-5 w-5 rounded-full bg-ink-950",
+                "h-6 w-6 rounded-full bg-ink-950",
                 lowEnergy ? "self-end" : "self-start"
               )}
             />
           </View>
         </Pressable>
 
-        {/* 1 — Olay */}
+        {/* 01 — Olay */}
         <Card>
-          <Field label="Ne oldu?" hint="tetikleyen durum">
-            <TextArea
-              value={event}
-              onChangeText={setEvent}
-              placeholder="Kısaca, olduğu gibi. Örn: Mesajıma cevap gelmedi."
-            />
-          </Field>
+          <SectionHeader index="01" title="Olay" hint="tetikleyen durum" />
+          <TextArea
+            value={event}
+            onChangeText={setEvent}
+            placeholder="Kısaca, olduğu gibi. Örn: Mesajıma cevap gelmedi."
+          />
         </Card>
 
-        {/* 2 — Duygular */}
+        {/* 02 — Duygular */}
         <Card>
-          <Text className="mb-3 text-sm font-medium text-fog-300">Ne hissettin?</Text>
+          <SectionHeader index="02" title="Duygu" hint="ne hissettin" />
           <View className="flex-row flex-wrap gap-2">
             {EMOTION_PRESETS.map((name) => {
               const on = emotions.some((e) => e.name === name);
@@ -181,13 +198,16 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
                   key={name}
                   onPress={() => toggleEmotion(name)}
                   className={cx(
-                    "rounded-full border px-3.5 py-1.5",
-                    on
-                      ? "border-clay/50 bg-clay/15"
-                      : "border-line bg-ink-900"
+                    "rounded-full border px-3.5 py-2",
+                    on ? "border-clay/50 bg-clay/15" : "border-line bg-ink-900"
                   )}
                 >
-                  <Text className={cx("text-sm", on ? "text-fog-100" : "text-fog-500")}>
+                  <Text
+                    className={cx(
+                      "font-inter-medium text-[13px]",
+                      on ? "text-fog-100" : "text-fog-500"
+                    )}
+                  >
                     {name}
                   </Text>
                 </Pressable>
@@ -196,10 +216,12 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
           </View>
 
           {emotions.length > 0 ? (
-            <View className="mt-4 gap-3 border-t border-line pt-4">
+            <View className="mt-4 gap-3.5 border-t border-line pt-4">
               {emotions.map((e) => (
                 <View key={e.name}>
-                  <Text className="mb-1.5 text-xs text-fog-500">{e.name}</Text>
+                  <Text className="mb-1 font-inter-medium text-xs text-fog-500">
+                    {e.name}
+                  </Text>
                   <Slider
                     accent="clay"
                     value={e.before}
@@ -211,26 +233,25 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
           ) : null}
         </Card>
 
-        {/* 3 — Otomatik düşünceler */}
+        {/* 03 — Otomatik düşünceler */}
         <View className="gap-4">
-          <View className="flex-row items-center justify-between px-1">
-            <Text className="text-sm font-medium text-fog-300">
-              Aklından ne geçti?
-            </Text>
-            <Text className="text-xs text-fog-600">otomatik düşünceler</Text>
-          </View>
-
           {thoughts.map((t, i) => (
             <Card key={t.id} className="gap-4">
               <View className="flex-row items-center justify-between">
-                <Text className="text-xs text-fog-600">Düşünce {i + 1}</Text>
+                <SectionHeader
+                  index="03"
+                  title={thoughts.length > 1 ? `Düşünce ${i + 1}` : "Düşünce"}
+                  hint="aklından ne geçti"
+                />
                 {thoughts.length > 1 ? (
                   <Pressable
                     onPress={() =>
                       setThoughts((prev) => prev.filter((x) => x.id !== t.id))
                     }
+                    hitSlop={8}
+                    className="-mt-3"
                   >
-                    <Text className="text-xs text-fog-600">kaldır</Text>
+                    <Text className="font-inter text-xs text-fog-600">kaldır</Text>
                   </Pressable>
                 ) : null}
               </View>
@@ -251,7 +272,7 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
               {!lowEnergy ? (
                 <>
                   <View>
-                    <Text className="mb-2 text-sm font-medium text-fog-300">
+                    <Text className="mb-2 font-inter-medium text-sm text-fog-300">
                       Bu düşünce hangisine benziyor?
                     </Text>
                     <DistortionPicker
@@ -295,7 +316,7 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
       </ScrollView>
 
       {/* Sabit kaydet çubuğu */}
-      <View className="absolute inset-x-0 bottom-0 border-t border-line bg-ink-900 px-4 pb-8 pt-3">
+      <View className="absolute inset-x-0 bottom-0 border-t border-line bg-ink-900/95 px-4 pb-3 pt-3">
         <Button label="Kaydet" disabled={!canSave} onPress={handleSave} />
       </View>
     </View>

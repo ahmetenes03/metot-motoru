@@ -1,28 +1,59 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import type { MoodLog } from "../types";
+import type { MoodLog, Experiment } from "../types";
 
 // Local-first: her şey cihazda AsyncStorage'da. Bulut yok.
-// (İleride şifreleme + expo-sqlite / secure-store ile sertleştirilecek.)
-const KEY = "metot.moodLogs.v1";
+// (İleride şifreleme + expo-sqlite / secure-store ile sertleştirilecek — bkz docs/ARCHITECTURE.md)
 
-export async function getMoodLogs(): Promise<MoodLog[]> {
+const MOOD_KEY = "metot.moodLogs.v1";
+const EXP_KEY = "metot.experiments.v1";
+
+async function readList<T>(key: string): Promise<T[]> {
   try {
-    const raw = await AsyncStorage.getItem(KEY);
-    if (!raw) return [];
-    const arr = JSON.parse(raw) as MoodLog[];
-    return arr.sort((a, b) => b.createdAt - a.createdAt);
+    const raw = await AsyncStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T[]) : [];
   } catch {
     return [];
   }
 }
 
+/* ---------- Mood logs ---------- */
+
+export async function getMoodLogs(): Promise<MoodLog[]> {
+  const arr = await readList<MoodLog>(MOOD_KEY);
+  return arr.sort((a, b) => b.createdAt - a.createdAt);
+}
+
 export async function saveMoodLog(log: MoodLog): Promise<void> {
   const logs = await getMoodLogs();
   const next = [log, ...logs.filter((l) => l.id !== log.id)];
-  await AsyncStorage.setItem(KEY, JSON.stringify(next));
+  await AsyncStorage.setItem(MOOD_KEY, JSON.stringify(next));
 }
 
 export async function deleteMoodLog(id: string): Promise<void> {
   const logs = await getMoodLogs();
-  await AsyncStorage.setItem(KEY, JSON.stringify(logs.filter((l) => l.id !== id)));
+  await AsyncStorage.setItem(
+    MOOD_KEY,
+    JSON.stringify(logs.filter((l) => l.id !== id))
+  );
+}
+
+/* ---------- Experiments (Beklenen vs Gerçek) ---------- */
+
+export async function getExperiments(): Promise<Experiment[]> {
+  const arr = await readList<Experiment>(EXP_KEY);
+  return arr.sort((a, b) => b.createdAt - a.createdAt);
+}
+
+export async function saveExperiment(exp: Experiment): Promise<void> {
+  const all = await getExperiments();
+  const next = [exp, ...all.filter((e) => e.id !== exp.id)];
+  await AsyncStorage.setItem(EXP_KEY, JSON.stringify(next));
+}
+
+export async function deleteExperiment(id: string): Promise<void> {
+  const all = await getExperiments();
+  await AsyncStorage.setItem(
+    EXP_KEY,
+    JSON.stringify(all.filter((e) => e.id !== id))
+  );
 }

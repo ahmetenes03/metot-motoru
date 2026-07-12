@@ -8,14 +8,18 @@ import {
   type TextInputProps,
 } from "react-native";
 import { cx } from "../lib/utils";
+import { colors } from "../theme/tokens";
+import { tapLight } from "../lib/haptics";
 
 const ACCENTS = {
-  sage: "#5e9c8f",
-  clay: "#c06f5e",
-  amber: "#d9a94e",
+  sage: colors.sage400,
+  clay: colors.clay,
+  amber: colors.amber,
 } as const;
 
 type Accent = keyof typeof ACCENTS;
+
+/* ---------- Button ---------- */
 
 export function Button({
   label,
@@ -26,22 +30,30 @@ export function Button({
 }: {
   label: string;
   onPress?: () => void;
-  variant?: "primary" | "subtle";
+  variant?: "primary" | "subtle" | "ghost";
   disabled?: boolean;
   className?: string;
 }) {
-  const styles =
-    variant === "primary"
-      ? "bg-sage-500 active:bg-sage-600"
-      : "bg-ink-800 border border-line active:bg-ink-700";
-  const text = variant === "primary" ? "text-ink-950 font-semibold" : "text-fog-100 font-medium";
+  const box = {
+    primary: "bg-sage-500 active:bg-sage-600",
+    subtle: "bg-ink-800 border border-line active:bg-ink-700",
+    ghost: "active:bg-ink-800",
+  }[variant];
+  const text = {
+    primary: "text-ink-950 font-inter-semibold",
+    subtle: "text-fog-100 font-inter-medium",
+    ghost: "text-fog-300 font-inter-medium",
+  }[variant];
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => {
+        tapLight();
+        onPress?.();
+      }}
       disabled={disabled}
       className={cx(
-        "rounded-xl px-4 py-3.5 items-center justify-center",
-        styles,
+        "h-[52px] items-center justify-center rounded-2xl px-5",
+        box,
         disabled && "opacity-40",
         className
       )}
@@ -51,6 +63,8 @@ export function Button({
   );
 }
 
+/* ---------- Card ---------- */
+
 export function Card({
   children,
   className,
@@ -59,11 +73,48 @@ export function Card({
   className?: string;
 }) {
   return (
-    <View className={cx("rounded-2xl border border-line bg-ink-850 p-5", className)}>
+    <View
+      className={cx(
+        "rounded-3xl border border-line bg-ink-850 p-5",
+        className
+      )}
+    >
       {children}
     </View>
   );
 }
+
+/* ---------- Editoryal bölüm başlığı: "01 — OLAY" ---------- */
+
+export function SectionHeader({
+  index,
+  title,
+  hint,
+}: {
+  index?: string;
+  title: string;
+  hint?: string;
+}) {
+  return (
+    <View className="mb-3 flex-row items-baseline gap-2.5">
+      {index ? (
+        <Text className="font-inter-semibold text-[11px] tracking-widest text-sage-500">
+          {index}
+        </Text>
+      ) : null}
+      <Text className="font-inter-semibold text-[13px] uppercase tracking-widest text-fog-500">
+        {title}
+      </Text>
+      {hint ? (
+        <Text className="ml-auto font-inter text-[11px] text-fog-600">
+          {hint}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+/* ---------- Field ---------- */
 
 export function Field({
   label,
@@ -77,36 +128,65 @@ export function Field({
   return (
     <View>
       <View className="mb-2 flex-row items-baseline justify-between">
-        <Text className="text-sm font-medium text-fog-300">{label}</Text>
-        {hint ? <Text className="text-xs text-fog-600">{hint}</Text> : null}
+        <Text className="font-inter-medium text-sm text-fog-300">{label}</Text>
+        {hint ? (
+          <Text className="font-inter text-xs text-fog-600">{hint}</Text>
+        ) : null}
       </View>
       {children}
     </View>
   );
 }
 
+/* ---------- TextArea ---------- */
+
 export function TextArea(props: TextInputProps) {
   return (
     <TextInput
       multiline
       textAlignVertical="top"
-      placeholderTextColor="#6b7688"
+      placeholderTextColor={colors.fog600}
+      selectionColor={colors.sage500}
       {...props}
       className={cx(
-        "min-h-[64px] rounded-xl border border-line bg-ink-900 px-4 py-3 text-[15px] leading-relaxed text-fog-100",
+        "min-h-[68px] rounded-2xl border border-line bg-ink-900 px-4 py-3.5 font-inter text-[15px] leading-relaxed text-fog-100",
         props.className
       )}
     />
   );
 }
 
-export function Pill({ children }: { children: ReactNode }) {
+/* ---------- Pill ---------- */
+
+export function Pill({
+  children,
+  tone = "neutral",
+}: {
+  children: ReactNode;
+  tone?: "neutral" | "sage" | "clay" | "amber";
+}) {
+  const box = {
+    neutral: "border-line bg-ink-800",
+    sage: "border-sage-600/40 bg-sage-500/10",
+    clay: "border-clay/30 bg-clay/10",
+    amber: "border-amber/30 bg-amber/10",
+  }[tone];
+  const text = {
+    neutral: "text-fog-500",
+    sage: "text-sage-400",
+    clay: "text-fog-300",
+    amber: "text-amber",
+  }[tone];
   return (
-    <View className="rounded-full border border-line bg-ink-800 px-2.5 py-0.5">
-      <Text className="text-xs text-fog-500">{children}</Text>
+    <View className={cx("rounded-full border px-2.5 py-1", box)}>
+      <Text className={cx("font-inter-medium text-[11px]", text)}>
+        {children}
+      </Text>
     </View>
   );
 }
+
+/* ---------- Slider ---------- */
 
 export function Slider({
   value,
@@ -118,6 +198,7 @@ export function Slider({
   accent?: Accent;
 }) {
   const widthRef = useRef(0);
+  const lastRef = useRef(value);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
 
@@ -127,7 +208,11 @@ export function Slider({
     const w = widthRef.current;
     if (w <= 0) return;
     const pct = Math.max(0, Math.min(100, Math.round((locationX / w) * 20) * 5));
-    onChangeRef.current(pct);
+    if (pct !== lastRef.current) {
+      lastRef.current = pct;
+      tapLight();
+      onChangeRef.current(pct);
+    }
   };
 
   const responder = useRef(
@@ -142,30 +227,47 @@ export function Slider({
   return (
     <View className="flex-row items-center gap-4">
       <View
-        className="h-8 flex-1 justify-center"
+        className="h-11 flex-1 justify-center"
         onLayout={(e) => (widthRef.current = e.nativeEvent.layout.width)}
         {...responder.panHandlers}
       >
-        <View className="h-1.5 rounded-full bg-ink-700 overflow-hidden">
+        <View className="h-2 overflow-hidden rounded-full bg-ink-700">
           <View
             className="h-full rounded-full"
             style={{ width: `${value}%`, backgroundColor: color }}
           />
         </View>
         <View
-          className="absolute h-5 w-5 rounded-full border-2 border-ink-900"
-          style={{
-            left: `${value}%`,
-            marginLeft: -10,
-            backgroundColor: color,
-          }}
+          className="absolute h-6 w-6 rounded-full border-[3px] border-ink-900"
+          style={{ left: `${value}%`, marginLeft: -12, backgroundColor: color }}
         />
       </View>
       <Text
-        className="w-11 text-right text-sm font-medium"
-        style={{ color }}
+        className="w-12 text-right font-inter-semibold text-sm"
+        style={{ color, fontVariant: ["tabular-nums"] }}
       >
         {value}%
+      </Text>
+    </View>
+  );
+}
+
+/* ---------- Boş durum ---------- */
+
+export function EmptyState({
+  title,
+  body,
+}: {
+  title: string;
+  body: string;
+}) {
+  return (
+    <View className="flex-1 items-center justify-center gap-2 px-10">
+      <Text className="font-inter-medium text-[15px] text-fog-300">
+        {title}
+      </Text>
+      <Text className="text-center font-inter text-[13px] leading-relaxed text-fog-600">
+        {body}
       </Text>
     </View>
   );

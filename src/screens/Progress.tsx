@@ -1,10 +1,10 @@
 import { ScrollView, Text, View } from "react-native";
-import { useMoodLogs } from "../lib/store";
+import { useStore } from "../lib/store";
 import { DISTORTIONS } from "../data/distortions";
-import { Card } from "../components/ui";
+import { Card, EmptyState, SectionHeader } from "../components/ui";
 
 export function Progress() {
-  const { logs } = useMoodLogs();
+  const { logs, experiments } = useStore();
 
   const allThoughts = logs.flatMap((l) => l.thoughts);
   const reworked = allThoughts.filter((t) => t.beliefAfter != null);
@@ -18,6 +18,7 @@ export function Progress() {
         )
       : 0;
 
+  // Çarpıtma frekansı
   const counts = new Map<string, number>();
   for (const t of allThoughts)
     for (const d of t.distortions) counts.set(d, (counts.get(d) ?? 0) + 1);
@@ -26,57 +27,113 @@ export function Progress() {
     .filter((d) => d.n > 0)
     .sort((a, b) => b.n - a.n);
 
-  if (logs.length === 0) {
+  // Deney istatistikleri: kehanet payı
+  const resolved = experiments.filter((e) => e.resolvedAt != null);
+  const avgGap =
+    resolved.length > 0
+      ? Math.round(
+          resolved.reduce(
+            (s, e) => s + (e.predictedSeverity - (e.actualSeverity ?? 0)),
+            0
+          ) / resolved.length
+        )
+      : 0;
+
+  if (logs.length === 0 && experiments.length === 0) {
     return (
-      <View className="flex-1 items-center justify-center px-8">
-        <Text className="text-center text-sm text-fog-600">
-          Veri biriktikçe örüntülerin burada belirginleşecek.
-        </Text>
-      </View>
+      <EmptyState
+        title="Henüz veri yok."
+        body="Kayıt ve deneyler biriktikçe örüntülerin burada belirginleşecek."
+      />
     );
   }
 
   return (
-    <ScrollView className="flex-1" contentContainerClassName="gap-5 px-4 py-2 pb-10">
-      <View className="flex-row gap-3">
-        <Stat value={logs.length} label="kayıt" />
-        <Stat value={reworked.length} label="yeniden çerçevelenen" />
-        <Stat value={avgShift > 0 ? `−${avgShift}` : "0"} label="ort. inanç düşüşü" accent />
+    <ScrollView className="flex-1" contentContainerClassName="gap-5 px-4 pb-10 pt-2">
+      {/* Düşünce çalışması */}
+      <View className="gap-3">
+        <SectionHeader title="Düşünce çalışması" />
+        <View className="flex-row gap-3">
+          <Stat value={logs.length} label="kayıt" />
+          <Stat value={reworked.length} label="yeniden çerçevelenen" />
+          <Stat
+            value={avgShift > 0 ? `−${avgShift}` : "0"}
+            label="ort. inanç düşüşü"
+            accent
+          />
+        </View>
+
+        {avgShift > 0 ? (
+          <Card>
+            <Text className="font-inter text-sm leading-relaxed text-fog-300">
+              Bir düşünceyle çalıştığında, ona olan inancın ortalama{" "}
+              <Text className="font-inter-semibold text-sage-400">
+                {avgShift} puan
+              </Text>{" "}
+              düşüyor. Bu, beynin ilk ürettiği şeyin kesin gerçek olmadığının
+              kanıtı — senin verinle.
+            </Text>
+          </Card>
+        ) : null}
       </View>
 
-      {avgShift > 0 ? (
-        <Card>
-          <Text className="text-sm leading-relaxed text-fog-300">
-            Bir düşünceyle çalıştığında, ona olan inancın ortalama{" "}
-            <Text className="font-semibold text-sage-400">{avgShift} puan</Text>{" "}
-            düşüyor. Bu, beynin ilk ürettiği şeyin kesin gerçek olmadığının kanıtı
-            — senin verinle.
-          </Text>
-        </Card>
+      {/* Kehanet payı */}
+      {resolved.length > 0 ? (
+        <View className="gap-3">
+          <SectionHeader title="Beklenen vs Gerçek" />
+          <View className="flex-row gap-3">
+            <Stat value={experiments.length} label="deney" />
+            <Stat value={resolved.length} label="sonuçlanan" />
+            <Stat
+              value={avgGap > 0 ? `+${avgGap}` : `${avgGap}`}
+              label="ort. kehanet payı"
+              accent={avgGap > 0}
+            />
+          </View>
+          {avgGap > 0 ? (
+            <Card>
+              <Text className="font-inter text-sm leading-relaxed text-fog-300">
+                Beynin felaket senaryoları, gerçeğin ortalama{" "}
+                <Text className="font-inter-semibold text-sage-400">
+                  {avgGap} puan üstünde
+                </Text>{" "}
+                çıkıyor. Bir dahaki felaket tahmininde bu sayıyı hatırla.
+              </Text>
+            </Card>
+          ) : null}
+        </View>
       ) : null}
 
+      {/* Çarpıtma frekansı */}
       {ranked.length > 0 ? (
-        <Card>
-          <Text className="mb-4 text-sm font-medium text-fog-300">
-            En sık düştüğün tuzaklar
-          </Text>
-          <View className="gap-3">
-            {ranked.map((d) => (
-              <View key={d.id}>
-                <View className="mb-1 flex-row items-baseline justify-between">
-                  <Text className="text-sm text-fog-100">{d.name}</Text>
-                  <Text className="text-xs text-fog-600">{d.n}×</Text>
+        <View className="gap-3">
+          <SectionHeader title="En sık düştüğün tuzaklar" />
+          <Card>
+            <View className="gap-3.5">
+              {ranked.map((d) => (
+                <View key={d.id}>
+                  <View className="mb-1.5 flex-row items-baseline justify-between">
+                    <Text className="font-inter-medium text-sm text-fog-100">
+                      {d.name}
+                    </Text>
+                    <Text
+                      className="font-inter text-xs text-fog-600"
+                      style={{ fontVariant: ["tabular-nums"] }}
+                    >
+                      {d.n}×
+                    </Text>
+                  </View>
+                  <View className="h-2 overflow-hidden rounded-full bg-ink-800">
+                    <View
+                      className="h-full rounded-full bg-sage-500"
+                      style={{ width: `${(d.n / maxCount) * 100}%` }}
+                    />
+                  </View>
                 </View>
-                <View className="h-2 overflow-hidden rounded-full bg-ink-800">
-                  <View
-                    className="h-full rounded-full bg-sage-500"
-                    style={{ width: `${(d.n / maxCount) * 100}%` }}
-                  />
-                </View>
-              </View>
-            ))}
-          </View>
-        </Card>
+              ))}
+            </View>
+          </Card>
+        </View>
       ) : null}
     </ScrollView>
   );
@@ -92,15 +149,16 @@ function Stat({
   accent?: boolean;
 }) {
   return (
-    <Card className="flex-1 items-center p-4">
+    <Card className="flex-1 items-center px-2 py-4">
       <Text
         className={
-          "text-2xl font-semibold " + (accent ? "text-sage-400" : "text-fog-100")
+          "font-inter-bold text-2xl " + (accent ? "text-sage-400" : "text-fog-100")
         }
+        style={{ fontVariant: ["tabular-nums"] }}
       >
         {value}
       </Text>
-      <Text className="mt-1 text-center text-[11px] leading-tight text-fog-600">
+      <Text className="mt-1 text-center font-inter text-[11px] leading-tight text-fog-600">
         {label}
       </Text>
     </Card>

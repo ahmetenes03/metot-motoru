@@ -37,3 +37,24 @@ export interface Distortion {
   short: string;
   example: string;
 }
+
+/**
+ * Beklenen vs Gerçek deneyi (Burns'ün Pleasure-Predicting tekniğinin genelleştirilmişi).
+ * Akış: kaygı/kaçınma anında tahmin yazılır → olay yaşanır → sonuç kaydedilir →
+ * beynin kehaneti ile gerçek yan yana konur. Kanıt birikir.
+ */
+export interface Experiment {
+  id: string;
+  createdAt: number;
+  /** Ne yapacaksın / neyle yüzleşeceksin */
+  plan: string;
+  /** Beynin senaryosu — tam olarak ne olacağını söylüyor? */
+  prediction: string;
+  /** 0-100 — beklenen kötülük/zorluk */
+  predictedSeverity: number;
+  /** Sonuçlandırıldıysa: gerçekte ne oldu */
+  outcome?: string;
+  /** 0-100 — gerçekte ne kadar kötüydü */
+  actualSeverity?: number;
+  resolvedAt?: number;
+}

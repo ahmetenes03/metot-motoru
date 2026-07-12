@@ -6,24 +6,37 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { MoodLog } from "../types";
-import { getMoodLogs, saveMoodLog, deleteMoodLog } from "./storage";
+import type { MoodLog, Experiment } from "../types";
+import {
+  getMoodLogs,
+  saveMoodLog,
+  deleteMoodLog,
+  getExperiments,
+  saveExperiment,
+  deleteExperiment,
+} from "./storage";
 
 type Store = {
   logs: MoodLog[];
+  experiments: Experiment[];
   loading: boolean;
-  add: (log: MoodLog) => Promise<void>;
-  remove: (id: string) => Promise<void>;
+  addLog: (log: MoodLog) => Promise<void>;
+  removeLog: (id: string) => Promise<void>;
+  upsertExperiment: (exp: Experiment) => Promise<void>;
+  removeExperiment: (id: string) => Promise<void>;
 };
 
 const Ctx = createContext<Store | null>(null);
 
-export function MoodLogProvider({ children }: { children: ReactNode }) {
+export function StoreProvider({ children }: { children: ReactNode }) {
   const [logs, setLogs] = useState<MoodLog[]>([]);
+  const [experiments, setExperiments] = useState<Experiment[]>([]);
   const [loading, setLoading] = useState(true);
 
   const reload = useCallback(async () => {
-    setLogs(await getMoodLogs());
+    const [l, e] = await Promise.all([getMoodLogs(), getExperiments()]);
+    setLogs(l);
+    setExperiments(e);
     setLoading(false);
   }, []);
 
@@ -31,7 +44,7 @@ export function MoodLogProvider({ children }: { children: ReactNode }) {
     reload();
   }, [reload]);
 
-  const add = useCallback(
+  const addLog = useCallback(
     async (log: MoodLog) => {
       await saveMoodLog(log);
       await reload();
@@ -39,7 +52,7 @@ export function MoodLogProvider({ children }: { children: ReactNode }) {
     [reload]
   );
 
-  const remove = useCallback(
+  const removeLog = useCallback(
     async (id: string) => {
       await deleteMoodLog(id);
       await reload();
@@ -47,15 +60,41 @@ export function MoodLogProvider({ children }: { children: ReactNode }) {
     [reload]
   );
 
+  const upsertExperiment = useCallback(
+    async (exp: Experiment) => {
+      await saveExperiment(exp);
+      await reload();
+    },
+    [reload]
+  );
+
+  const removeExperiment = useCallback(
+    async (id: string) => {
+      await deleteExperiment(id);
+      await reload();
+    },
+    [reload]
+  );
+
   return (
-    <Ctx.Provider value={{ logs, loading, add, remove }}>
+    <Ctx.Provider
+      value={{
+        logs,
+        experiments,
+        loading,
+        addLog,
+        removeLog,
+        upsertExperiment,
+        removeExperiment,
+      }}
+    >
       {children}
     </Ctx.Provider>
   );
 }
 
-export function useMoodLogs(): Store {
+export function useStore(): Store {
   const ctx = useContext(Ctx);
-  if (!ctx) throw new Error("useMoodLogs must be used within MoodLogProvider");
+  if (!ctx) throw new Error("useStore must be used within StoreProvider");
   return ctx;
 }
