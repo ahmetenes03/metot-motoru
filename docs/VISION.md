@@ -54,6 +54,7 @@ modülünün kanıt arşivi bu işlevin ilk hali.)
 
 1. ✅ Günlük Ruh Hali Kaydı (Burns üçlü sütun) — v0.1
 2. ✅ Beklenen vs Gerçek deney modülü — v0.2
+2b. ✅ Ruh Hali Ölçümü (PHQ-9, kitabın "önce ölç" ilkesi) — v0.4
 3. ⬜ Şifreleme + güvenli depolama
 4. ⬜ Yedekleme / dışa aktarma (local-first'ün Aşil topuğu)
 5. ⬜ Aktivasyon stratejisi (bildirim / rutin çıpası)

@@ -6,7 +6,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { MoodLog, Experiment } from "../types";
+import type { MoodLog, Experiment, CheckIn } from "../types";
 import {
   getMoodLogs,
   saveMoodLog,
@@ -14,16 +14,22 @@ import {
   getExperiments,
   saveExperiment,
   deleteExperiment,
+  getCheckIns,
+  saveCheckIn,
+  deleteCheckIn,
 } from "./storage";
 
 type Store = {
   logs: MoodLog[];
   experiments: Experiment[];
+  checkIns: CheckIn[];
   loading: boolean;
   addLog: (log: MoodLog) => Promise<void>;
   removeLog: (id: string) => Promise<void>;
   upsertExperiment: (exp: Experiment) => Promise<void>;
   removeExperiment: (id: string) => Promise<void>;
+  addCheckIn: (c: CheckIn) => Promise<void>;
+  removeCheckIn: (id: string) => Promise<void>;
   /** Depodan yeniden yükle (ör. yedek içe aktarımından sonra) */
   refresh: () => Promise<void>;
 };
@@ -33,12 +39,18 @@ const Ctx = createContext<Store | null>(null);
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [logs, setLogs] = useState<MoodLog[]>([]);
   const [experiments, setExperiments] = useState<Experiment[]>([]);
+  const [checkIns, setCheckIns] = useState<CheckIn[]>([]);
   const [loading, setLoading] = useState(true);
 
   const reload = useCallback(async () => {
-    const [l, e] = await Promise.all([getMoodLogs(), getExperiments()]);
+    const [l, e, c] = await Promise.all([
+      getMoodLogs(),
+      getExperiments(),
+      getCheckIns(),
+    ]);
     setLogs(l);
     setExperiments(e);
+    setCheckIns(c);
     setLoading(false);
   }, []);
 
@@ -46,35 +58,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     reload();
   }, [reload]);
 
-  const addLog = useCallback(
-    async (log: MoodLog) => {
-      await saveMoodLog(log);
-      await reload();
-    },
-    [reload]
-  );
-
-  const removeLog = useCallback(
-    async (id: string) => {
-      await deleteMoodLog(id);
-      await reload();
-    },
-    [reload]
-  );
-
-  const upsertExperiment = useCallback(
-    async (exp: Experiment) => {
-      await saveExperiment(exp);
-      await reload();
-    },
-    [reload]
-  );
-
-  const removeExperiment = useCallback(
-    async (id: string) => {
-      await deleteExperiment(id);
-      await reload();
-    },
+  const wrap = useCallback(
+    <A,>(fn: (a: A) => Promise<void>) =>
+      async (a: A) => {
+        await fn(a);
+        await reload();
+      },
     [reload]
   );
 
@@ -83,11 +72,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       value={{
         logs,
         experiments,
+        checkIns,
         loading,
-        addLog,
-        removeLog,
-        upsertExperiment,
-        removeExperiment,
+        addLog: wrap(saveMoodLog),
+        removeLog: wrap(deleteMoodLog),
+        upsertExperiment: wrap(saveExperiment),
+        removeExperiment: wrap(deleteExperiment),
+        addCheckIn: wrap(saveCheckIn),
+        removeCheckIn: wrap(deleteCheckIn),
         refresh: reload,
       }}
     >

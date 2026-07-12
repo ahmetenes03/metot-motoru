@@ -6,6 +6,31 @@
 
 ## Kaynak 1: David Burns — "İyi Hissetmek" (Feeling Good, 1980)
 
+### Araç: Burns Depresyon Ölçeği (BDC) → **Ruh Hali Ölçümü modülü — PHQ-9 ikamesiyle** (`src/components/CheckInModal.tsx`)
+
+Kitap ölçümle başlar: "ölçmediğini iyileştiremezsin." Burns okuyucuya önce
+BDC'yi uygulatır ve düzenli tekrarlatır — ilerleme hissi değil, ilerleme
+**verisi** ister. Uygulamadaki karşılığı İlerleme sekmesinin tepesindeki
+ölçüm kartıdır.
+
+**Neden BDC değil PHQ-9:** BDC telif korumalıdır; uygulamaya (hele mağaza
+hedefi varken) birebir koymak telif ihlali olur. PHQ-9 (Kroenke ve ark., 2001)
+**kamu malıdır**, dünyada en yaygın kullanılan depresyon ölçümüdür ve Türkçe
+geçerlik çalışması vardır. İşlev birebir aynıdır: son 2 haftanın yükünü
+sayıya döker, trend izlenir.
+
+| Özellik | Uygulamadaki hali |
+|---|---|
+| 9 madde, 0-3 sıklık | Adım adım akış: ekranda tek soru, seçince otomatik ilerler (~9 dokunuş) |
+| Toplam 0-27 | Sonuç ekranı: büyük sayı + bant (minimal/hafif/orta/orta-şiddetli/şiddetli) |
+| Yorum | Teşhis dili YOK: "iki haftalık fotoğraf; değerli olan trend" |
+| 9. madde (kendine zarar) | >0 işaretlenirse sakin güvenlik kartı: uzmana/yakına danış + acilde 112 |
+| Trend | İlerleme kartında son 8 ölçümün mini bar grafiği + "X gün önce ölçüldü" |
+| Ritim | 7 günden eskiyse nazik hatırlatma ("haftalık ritim en sağlıklısı") |
+
+**Sınır:** Uygulama teşhis koymaz, sonuç metinleri bunu her ekranda söyler.
+Yüksek bantlarda uzmana yönlendirme metni vardır ama alarm/panik dili yoktur.
+
 Bilişsel Davranışçı Terapi'nin (BDT/CBT) en yaygın öz-yardım uyarlaması.
 Çekirdek iddia: duyguları olaylar değil, olaylara dair **otomatik düşünceler**
 üretir; düşünceler sistematik hatalar (bilişsel çarpıtmalar) içerir; çarpıtmayı

@@ -39,6 +39,19 @@ export interface Distortion {
 }
 
 /**
+ * Periyodik ruh hali ölçümü (PHQ-9 — Burns'ün BDC'sinin kamu malı muadili).
+ * Amaç teşhis değil: iki haftalık fotoğraf + zaman içinde trend.
+ */
+export interface CheckIn {
+  id: string;
+  createdAt: number;
+  scale: "phq9";
+  /** 9 cevap, her biri 0-3 */
+  answers: number[];
+  total: number;
+}
+
+/**
  * Beklenen vs Gerçek deneyi (Burns'ün Pleasure-Predicting tekniğinin genelleştirilmişi).
  * Akış: kaygı/kaçınma anında tahmin yazılır → olay yaşanır → sonuç kaydedilir →
  * beynin kehaneti ile gerçek yan yana konur. Kanıt birikir.

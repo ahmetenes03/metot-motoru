@@ -1,10 +1,15 @@
+import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { useStore } from "../lib/store";
 import { DISTORTIONS } from "../data/distortions";
-import { Card, EmptyState, SectionHeader } from "../components/ui";
+import { phq9Band } from "../data/phq9";
+import { Button, Card, EmptyState, SectionHeader } from "../components/ui";
+import { CheckInModal } from "../components/CheckInModal";
+import { cx } from "../lib/utils";
 
 export function Progress() {
-  const { logs, experiments } = useStore();
+  const { logs, experiments, checkIns } = useStore();
+  const [measureOpen, setMeasureOpen] = useState(false);
 
   const allThoughts = logs.flatMap((l) => l.thoughts);
   const reworked = allThoughts.filter((t) => t.beliefAfter != null);
@@ -51,17 +56,47 @@ export function Progress() {
         )
       : 0;
 
-  if (logs.length === 0 && experiments.length === 0) {
+  // Ölçüm verileri
+  const latest = checkIns[0];
+  const daysSince = latest
+    ? Math.floor((Date.now() - latest.createdAt) / 86_400_000)
+    : null;
+  const trend = [...checkIns].slice(0, 8).reverse(); // eskiden yeniye son 8
+
+  if (logs.length === 0 && experiments.length === 0 && checkIns.length === 0) {
     return (
-      <EmptyState
-        title="Henüz veri yok."
-        body="Kayıt ve deneyler biriktikçe örüntülerin burada belirginleşecek."
-      />
+      <View className="flex-1">
+        <CheckInModal visible={measureOpen} onClose={() => setMeasureOpen(false)} />
+        <View className="px-4 pt-2">
+          <MeasureCard
+            latest={undefined}
+            daysSince={null}
+            trend={[]}
+            onStart={() => setMeasureOpen(true)}
+          />
+        </View>
+        <EmptyState
+          title="Henüz veri yok."
+          body="İlk ölçümünü yap; kayıt ve deneyler biriktikçe örüntülerin burada belirginleşecek."
+        />
+      </View>
     );
   }
 
   return (
     <ScrollView className="flex-1" contentContainerClassName="gap-5 px-4 pb-10 pt-2">
+      <CheckInModal visible={measureOpen} onClose={() => setMeasureOpen(false)} />
+
+      {/* Ölçüm — kitabın ilk adımı: ölçmediğini iyileştiremezsin */}
+      <View className="gap-3">
+        <SectionHeader title="Ruh hali ölçümü" hint="PHQ-9 · 2 haftalık fotoğraf" />
+        <MeasureCard
+          latest={latest}
+          daysSince={daysSince}
+          trend={trend}
+          onStart={() => setMeasureOpen(true)}
+        />
+      </View>
       {/* Düşünce çalışması */}
       <View className="gap-3">
         <SectionHeader title="Düşünce çalışması" />
@@ -163,6 +198,79 @@ export function Progress() {
         </View>
       ) : null}
     </ScrollView>
+  );
+}
+
+function MeasureCard({
+  latest,
+  daysSince,
+  trend,
+  onStart,
+}: {
+  latest: import("../types").CheckIn | undefined;
+  daysSince: number | null;
+  trend: import("../types").CheckIn[];
+  onStart: () => void;
+}) {
+  return (
+    <Card className="gap-4">
+      {latest ? (
+        <View className="flex-row items-end justify-between">
+          <View>
+            <View className="flex-row items-baseline gap-2">
+              <Text
+                className="font-inter-bold text-3xl text-fog-50"
+                style={{ fontVariant: ["tabular-nums"] }}
+              >
+                {latest.total}
+              </Text>
+              <Text className="font-inter text-xs text-fog-600">
+                / 27 · {phq9Band(latest.total).label}
+              </Text>
+            </View>
+            <Text className="mt-1 font-inter text-[11px] text-fog-600">
+              {daysSince === 0
+                ? "bugün ölçüldü"
+                : daysSince === 1
+                ? "dün ölçüldü"
+                : `${daysSince} gün önce ölçüldü`}
+            </Text>
+          </View>
+
+          {/* Mini trend: son 8 ölçüm */}
+          {trend.length > 1 ? (
+            <View className="flex-row items-end gap-1.5">
+              {trend.map((c) => (
+                <View key={c.id} className="items-center gap-1">
+                  <View
+                    className={cx(
+                      "w-3 rounded-t",
+                      c.id === latest.id ? "bg-sage-400" : "bg-ink-600"
+                    )}
+                    style={{ height: 6 + (c.total / 27) * 42 }}
+                  />
+                </View>
+              ))}
+            </View>
+          ) : null}
+        </View>
+      ) : (
+        <Text className="font-inter text-sm leading-relaxed text-fog-300">
+          Burns'ün ilk kuralı: ölçmediğini iyileştiremezsin. 9 soru, bir
+          dakikadan kısa — iki haftalık fotoğrafını çek, trendi burada izle.
+        </Text>
+      )}
+      <Button
+        variant={latest && daysSince != null && daysSince < 7 ? "subtle" : "primary"}
+        label={latest ? "Yeni ölçüm yap" : "İlk ölçümü yap"}
+        onPress={onStart}
+      />
+      {latest && daysSince != null && daysSince >= 7 ? (
+        <Text className="font-inter text-[11px] text-fog-600">
+          Haftalık ritim en sağlıklısı — yeni bir ölçümün zamanı gelmiş.
+        </Text>
+      ) : null}
+    </Card>
   );
 }
 

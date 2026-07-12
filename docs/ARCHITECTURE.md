@@ -41,8 +41,8 @@ docs/                   # BU klasör — her karar buraya
 ## Veri Modeli
 
 Tek kaynak: `src/types.ts`. Depolama anahtarları versiyonlu (`metot.moodLogs.v1`,
-`metot.experiments.v1`) — şema değişirse yeni anahtar + migrasyon yaz, eskiyi
-sessizce bozma.
+`metot.experiments.v1`, `metot.checkins.v1`) — şema değişirse yeni anahtar +
+migrasyon yaz, eskiyi sessizce bozma.
 
 ## Kritik Teknik Kararlar ve Tuzaklar
 

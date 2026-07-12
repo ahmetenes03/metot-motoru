@@ -1,11 +1,12 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import type { MoodLog, Experiment } from "../types";
+import type { MoodLog, Experiment, CheckIn } from "../types";
 
 // Local-first: her şey cihazda AsyncStorage'da. Bulut yok.
 // (İleride şifreleme + expo-sqlite / secure-store ile sertleştirilecek — bkz docs/ARCHITECTURE.md)
 
 const MOOD_KEY = "metot.moodLogs.v1";
 const EXP_KEY = "metot.experiments.v1";
+const CHECKIN_KEY = "metot.checkins.v1";
 
 async function readList<T>(key: string): Promise<T[]> {
   try {
@@ -55,5 +56,26 @@ export async function deleteExperiment(id: string): Promise<void> {
   await AsyncStorage.setItem(
     EXP_KEY,
     JSON.stringify(all.filter((e) => e.id !== id))
+  );
+}
+
+/* ---------- Check-ins (PHQ-9 ölçümleri) ---------- */
+
+export async function getCheckIns(): Promise<CheckIn[]> {
+  const arr = await readList<CheckIn>(CHECKIN_KEY);
+  return arr.sort((a, b) => b.createdAt - a.createdAt);
+}
+
+export async function saveCheckIn(c: CheckIn): Promise<void> {
+  const all = await getCheckIns();
+  const next = [c, ...all.filter((x) => x.id !== c.id)];
+  await AsyncStorage.setItem(CHECKIN_KEY, JSON.stringify(next));
+}
+
+export async function deleteCheckIn(id: string): Promise<void> {
+  const all = await getCheckIns();
+  await AsyncStorage.setItem(
+    CHECKIN_KEY,
+    JSON.stringify(all.filter((c) => c.id !== id))
   );
 }

@@ -1,6 +1,13 @@
 import { Platform } from "react-native";
-import type { MoodLog, Experiment } from "../types";
-import { getMoodLogs, getExperiments, saveMoodLog, saveExperiment } from "./storage";
+import type { MoodLog, Experiment, CheckIn } from "../types";
+import {
+  getMoodLogs,
+  getExperiments,
+  getCheckIns,
+  saveMoodLog,
+  saveExperiment,
+  saveCheckIn,
+} from "./storage";
 
 /**
  * Yedekleme: veriler cihazda yaşıyor (local-first) — bu dosya, kullanıcının
@@ -16,6 +23,8 @@ interface BackupFile {
   exportedAt: number;
   moodLogs: MoodLog[];
   experiments: Experiment[];
+  /** v1 yedeklerinde olmayabilir */
+  checkIns?: CheckIn[];
 }
 
 function fileName(): string {
@@ -25,13 +34,18 @@ function fileName(): string {
 }
 
 export async function exportBackup(): Promise<{ ok: boolean; message: string }> {
-  const [moodLogs, experiments] = await Promise.all([getMoodLogs(), getExperiments()]);
+  const [moodLogs, experiments, checkIns] = await Promise.all([
+    getMoodLogs(),
+    getExperiments(),
+    getCheckIns(),
+  ]);
   const payload: BackupFile = {
     app: "metot-motoru",
     version: FORMAT_VERSION,
     exportedAt: Date.now(),
     moodLogs,
     experiments,
+    checkIns,
   };
   const json = JSON.stringify(payload, null, 2);
 
@@ -62,7 +76,7 @@ export async function exportBackup(): Promise<{ ok: boolean; message: string }> 
   });
   return {
     ok: true,
-    message: `${moodLogs.length} kayıt + ${experiments.length} deney dışa aktarıldı.`,
+    message: `${moodLogs.length} kayıt + ${experiments.length} deney + ${checkIns.length} ölçüm dışa aktarıldı.`,
   };
 }
 
@@ -96,12 +110,14 @@ export async function importBackup(): Promise<{ ok: boolean; message: string }> 
   }
 
   // Birleştirme: mevcut kayıtlar korunur, yedekten sadece YENİ id'ler eklenir.
-  const [existingLogs, existingExps] = await Promise.all([
+  const [existingLogs, existingExps, existingChecks] = await Promise.all([
     getMoodLogs(),
     getExperiments(),
+    getCheckIns(),
   ]);
   const logIds = new Set(existingLogs.map((l) => l.id));
   const expIds = new Set(existingExps.map((e) => e.id));
+  const checkIds = new Set(existingChecks.map((c) => c.id));
 
   let addedLogs = 0;
   for (const log of data.moodLogs) {
@@ -117,12 +133,20 @@ export async function importBackup(): Promise<{ ok: boolean; message: string }> 
       addedExps++;
     }
   }
+  let addedChecks = 0;
+  for (const c of data.checkIns ?? []) {
+    if (c?.id && !checkIds.has(c.id)) {
+      await saveCheckIn(c);
+      addedChecks++;
+    }
+  }
 
+  const added = addedLogs + addedExps + addedChecks;
   return {
     ok: true,
     message:
-      addedLogs + addedExps > 0
-        ? `${addedLogs} kayıt + ${addedExps} deney içe aktarıldı.`
+      added > 0
+        ? `${addedLogs} kayıt + ${addedExps} deney + ${addedChecks} ölçüm içe aktarıldı.`
         : "Yeni kayıt yok — her şey zaten mevcut.",
   };
 }

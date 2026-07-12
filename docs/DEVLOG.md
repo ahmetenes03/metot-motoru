@@ -3,6 +3,33 @@
 > Her önemli oturumun sonunda buraya tarihli kayıt düş: ne yapıldı, hangi karar
 > neden alındı, ne yarım kaldı. Gelecekteki oturumlar buradan devam eder.
 
+## 2026-07-12 — v0.4: Ruh Hali Ölçümü (kitabın 1. adımı geriye dolduruldu)
+
+**Bağlam:** Kullanıcı "kitabın sırasıyla mı gidiyoruz?" diye sordu — haklı
+tespit: Burns kitaba ölçekle başlar, biz üçlü sütunla başlamıştık. Ölçüm
+modülü eklendi.
+
+**Karar — BDC yerine PHQ-9:** BDC telif korumalı; PHQ-9 kamu malı, aynı işlev,
+Türkçe geçerli. Gerekçe ve eşleme tablosu METHODS.md'de.
+
+**Yapılan:**
+- `CheckIn` tipi + `metot.checkins.v1` anahtarı + store genişletmesi
+- `CheckInModal`: adım adım akış (tek soru/ekran, otomatik ilerleme, ilerleme
+  noktaları, geri düğmesi) → sonuç ekranı (toplam + bant + teşhis-değil notu)
+- 9. madde >0 ise güvenlik kartı (uzman/yakın + 112) — alarm dili yok
+- İlerleme sekmesi tepesine ölçüm kartı: son skor + bant + son 8 ölçümün mini
+  bar trendi + haftalık ritim hatırlatması; boş durumda "İlk ölçümü yap"
+- Yedekleme formatına checkIns eklendi (v1 yedekler tolere edilir), Veri
+  modalı sayaçları güncellendi
+- Web'de uçtan uca doğrulandı (9 cevap → 9/27 hafif → güvenlik kartı → kayıt
+  → kartta "bugün ölçüldü")
+
+**Not (Windows/Metro):** dosya değişiklikleri bazen watcher'a düşmüyor —
+doğrulama sunucusunu `-c` ile tazelemek gerekti.
+
+**Yarım / sonraki:** ölçüm geçmişi ayrı liste görünümü (şimdilik sadece trend
+barı), uygulama ikonu+splash, aktivasyon stratejisi, şifreleme.
+
 ## 2026-07-12 — v0.3: Burns sadakati tamam + yedekleme
 
 **Yapılan:**
