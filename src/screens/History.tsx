@@ -87,6 +87,31 @@ export function History() {
                     <Pill key={d}>{DISTORTION_MAP[d]?.name ?? d}</Pill>
                   ))}
                 </View>
+                {t.deepDive?.length ? (
+                  <View className="mt-2.5 rounded-2xl border border-line bg-ink-900 px-4 py-3">
+                    <Text className="mb-1.5 font-inter-semibold text-[10px] uppercase tracking-widest text-fog-600">
+                      Dikey ok
+                    </Text>
+                    {t.deepDive.map((step, i) => {
+                      const isCore = i === (t.deepDive?.length ?? 0) - 1;
+                      return (
+                        <Text
+                          key={i}
+                          className={
+                            "font-inter text-[13px] leading-relaxed " +
+                            (isCore
+                              ? "font-inter-medium text-sage-400"
+                              : "text-fog-500")
+                          }
+                          style={{ paddingLeft: i * 10 }}
+                        >
+                          ↓ {step}
+                          {isCore ? "  ·  çekirdek" : ""}
+                        </Text>
+                      );
+                    })}
+                  </View>
+                ) : null}
                 {t.rationalResponse ? (
                   <View className="mt-2.5 rounded-2xl bg-ink-900 px-4 py-3">
                     <Text className="font-inter text-[13px] italic leading-relaxed text-fog-500">

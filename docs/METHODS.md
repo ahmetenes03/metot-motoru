@@ -79,6 +79,26 @@ zihinsel filtre, olumluyu geçersiz kılma, sonuca atlama, büyütme/küçültme
 duygusal muhakeme, -meli/-malı, etiketleme, kişiselleştirme. Türkçe adlandırma
 kitabın çevirisiyle uyumlu; her birine günlük hayattan tek örnek eklendi.
 
+### Araç: Dikey Ok / Downward Arrow → **"Derine in"** (`src/components/DeepDiveModal.tsx`)
+
+Burns'ün çekirdek inanç keşif tekniği: otomatik düşünceyi çürütmeden önce
+"Bu doğru olsaydı, senin için ne anlama gelirdi? Neden bu kadar üzücü olurdu?"
+sorusu tekrarlanır; her cevap bir kat daha iner. Zincirin sonunda genelde
+"ben ...yım" / "insanlar ...meli" kalıbında bir **çekirdek inanç** çıkar.
+
+| Adım | Uygulamadaki karşılığı |
+|---|---|
+| Soru döngüsü | Modal: aynı soru, her cevap zincire eklenir ve yeni öznedir |
+| Durma kararı kullanıcının | "Bir kat daha in" vs "Çekirdeğe ulaştım — kaydet" |
+| Çekirdek inanç | Zincirin son halkası; düşünce kartında sage renkte gösterilir |
+| Arşiv | Kayıtta zincir girintili "↓" listesi, son halka "çekirdek" etiketli |
+| Yönlendirme | "2-4 katman yeter", "ilk aklına geleni yaz — mantıklı olması gerekmiyor" |
+
+**Sadakat notu:** Burns tekniği çoğunlukla -meli cümleleri ve mükemmeliyetçilik
+bölümlerinde kullanır; biz genel araç yaptık (her düşünceye uygulanabilir).
+Teknik bozulmadı, kapsamı genişledi. Çekirdek inançların zaman içindeki
+tekrarını İlerleme'de kümeleyip göstermek → yol haritasında.
+
 ## Ses ve Üslup Kuralları (terapötik bütünlük)
 
 - **Asla suçlama, asla yapay coşku.** "Harikasın!" yok; "Kayıt kayıttır" var.

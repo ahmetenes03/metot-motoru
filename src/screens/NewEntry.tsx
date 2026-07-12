@@ -13,6 +13,7 @@ import {
   TextArea,
 } from "../components/ui";
 import { DistortionPicker } from "../components/DistortionPicker";
+import { DeepDiveModal } from "../components/DeepDiveModal";
 
 const EMOTION_PRESETS = [
   "Kaygı",
@@ -47,6 +48,9 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
   const [emotions, setEmotions] = useState<Emotion[]>([]);
   const [thoughts, setThoughts] = useState<AutomaticThought[]>([newThought()]);
   const [saved, setSaved] = useState(false);
+  const [divingId, setDivingId] = useState<string | null>(null);
+
+  const divingThought = thoughts.find((t) => t.id === divingId);
 
   function toggleEmotion(name: string) {
     tapLight();
@@ -279,6 +283,44 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
                 />
               </Field>
 
+              {!lowEnergy && t.text.trim() ? (
+                <Pressable
+                  onPress={() => {
+                    tapLight();
+                    setDivingId(t.id);
+                  }}
+                  className={cx(
+                    "flex-row items-center justify-between rounded-2xl border px-4 py-3",
+                    t.deepDive?.length
+                      ? "border-sage-600/40 bg-sage-500/10"
+                      : "border-line bg-ink-900"
+                  )}
+                >
+                  <View className="flex-1 pr-3">
+                    {t.deepDive?.length ? (
+                      <>
+                        <Text className="font-inter text-[11px] text-fog-600">
+                          çekirdek inanç · {t.deepDive.length} katman
+                        </Text>
+                        <Text className="mt-0.5 font-inter-medium text-[13px] text-sage-400">
+                          “{t.deepDive[t.deepDive.length - 1]}”
+                        </Text>
+                      </>
+                    ) : (
+                      <>
+                        <Text className="font-inter-medium text-[13px] text-fog-300">
+                          Derine in
+                        </Text>
+                        <Text className="mt-0.5 font-inter text-[11px] text-fog-600">
+                          Bu düşüncenin altında ne var? (dikey ok)
+                        </Text>
+                      </>
+                    )}
+                  </View>
+                  <Text className="font-inter text-fog-600">⤵</Text>
+                </Pressable>
+              ) : null}
+
               {!lowEnergy ? (
                 <>
                   <View>
@@ -362,6 +404,17 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
       <View className="absolute inset-x-0 bottom-0 border-t border-line bg-ink-900/95 px-4 pb-3 pt-3">
         <Button label="Kaydet" disabled={!canSave} onPress={handleSave} />
       </View>
+
+      {/* Dikey ok modalı */}
+      <DeepDiveModal
+        visible={divingId != null}
+        thoughtText={divingThought?.text ?? ""}
+        initialChain={divingThought?.deepDive}
+        onSave={(chain) => {
+          if (divingId) updateThought(divingId, { deepDive: chain });
+        }}
+        onClose={() => setDivingId(null)}
+      />
     </View>
   );
 }

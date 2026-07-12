@@ -18,6 +18,11 @@ export interface AutomaticThought {
   rationalResponse: string;
   /** 0-100 — rasyonel cevaptan sonra inanç */
   beliefAfter?: number;
+  /**
+   * Dikey ok zinciri (Burns): "Bu doğru olsaydı, senin için ne anlama gelirdi?"
+   * sorusuyla katman katman inilen cevaplar. Son eleman = çekirdek inanç.
+   */
+  deepDive?: string[];
 }
 
 export interface MoodLog {

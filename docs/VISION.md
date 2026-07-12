@@ -50,6 +50,27 @@ modülünün kanıt arşivi bu işlevin ilk hali.)
   çıpası / tetikleyici stratejisi gerektirir. **HÂLÂ AÇIK SORU** — bildirim mi,
   rutin bağlama mı? Karar verilmedi.
 
+## Ürünleşme (2026-07-12 kararı)
+
+Bu uygulama bir ürün olabilir ve hedef **"wellness" kategorisidir** — tıbbi
+cihaz/dijital terapötik DEĞİL. Bunun pratik anlamı:
+
+- **İddia dili kuralları (yasak liste):** "tedavi eder", "iyileştirir", "teşhis",
+  "terapi yerine geçer" ifadeleri uygulama içinde ve pazarlamada ASLA kullanılmaz.
+  Serbest dil: "bilimsel temelli öz-yardım aracı", "BDT ilkelerine dayalı",
+  "günlük/kayıt/ölçüm aracı".
+- **Ölçüm sonuçları asla teşhis gibi sunulmaz** ("iki haftalık fotoğraf" dili).
+  Yüksek bantlarda uzmana yönlendirme var, panik dili yok.
+- **Telif hijyeni:** teknikler serbest, kitap metni kopyalanmaz, telifli ölçekler
+  (BDC) kullanılmaz (PHQ-9 kamu malı), "Feeling Good" markası pazarlamada geçmez.
+- **Satış farkları:** radikal mahremiyet ("hesap yok, sunucu yok, verin çıkmaz"),
+  anti-toksik-pozitiflik tonu, Türkçe BDT boşluğu, Beklenen vs Gerçek motoru.
+- **Model eğilimi:** tek seferlik ücret / abonesiz. Local-first = sıfır sunucu
+  maliyeti bunu mümkün kılıyor. Abonelik baskısı ürün ruhuna aykırı.
+- **v1.0 öncesi gerekenler:** onboarding/feragat ekranı ("terapi değildir" +
+  mahremiyet vaadi), uygulama ikonu, gizlilik politikası sayfası, mağaza
+  görselleri.
+
 ## Yol Haritası (kaba)
 
 1. ✅ Günlük Ruh Hali Kaydı (Burns üçlü sütun) — v0.1

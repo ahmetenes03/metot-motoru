@@ -3,6 +3,26 @@
 > Her önemli oturumun sonunda buraya tarihli kayıt düş: ne yapıldı, hangi karar
 > neden alındı, ne yarım kaldı. Gelecekteki oturumlar buradan devam eder.
 
+## 2026-07-12 — v0.5: Ürünleşme kararı + Dikey Ok
+
+**Ürünleşme:** kullanıcı "bu ürün olabilir mi?" diye sordu; karar VISION.md'ye
+yazıldı: wellness konumlandırması (tıbbi cihaz DEĞİL), iddia dili yasak listesi,
+tek seferlik ücret eğilimi, satış farkları (radikal mahremiyet, anti-toksik-
+pozitiflik, Türkçe BDT boşluğu). Mevcut "teşhis değil" dili zaten uyumluydu.
+
+**Dikey Ok modülü:**
+- `AutomaticThought.deepDive?: string[]` (opsiyonel — eski kayıtlar bozulmaz)
+- `DeepDiveModal`: soru döngüsü ("Bu doğru olsaydı ne anlama gelirdi?"),
+  zincir görünümü, "bir kat daha in" / "çekirdeğe ulaştım" akışı
+- Düşünce kartında "Derine in ⤵" girişi; zincir varsa çekirdek inanç sage
+  renkte kartta görünür; Arşiv'de girintili ↓ zinciri
+- Web'de uçtan uca doğrulandı (2 katmanlı zincir → kartta "çekirdek inanç ·
+  2 katman")
+
+**Not:** Metro'nun Windows watcher'ı bu oturumda İKİ kez dosya değişikliğini
+kaçırdı — doğrulama öncesi web sunucusunu `-c` ile taze başlatmak artık
+standart adım (CLAUDE.md doğrulama akışına uygun).
+
 ## 2026-07-12 — v0.4: Ruh Hali Ölçümü (kitabın 1. adımı geriye dolduruldu)
 
 **Bağlam:** Kullanıcı "kitabın sırasıyla mı gidiyoruz?" diye sordu — haklı
