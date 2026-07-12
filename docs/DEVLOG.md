@@ -3,6 +3,22 @@
 > Her önemli oturumun sonunda buraya tarihli kayıt düş: ne yapıldı, hangi karar
 > neden alındı, ne yarım kaldı. Gelecekteki oturumlar buradan devam eder.
 
+## 2026-07-12 — v0.6: Erteleme modülü + AI yönü notu
+
+**Erteleme modülü** (5. sekme "Görev"): Burns'ün erteleme-karşıtı çizelgesi +
+TIC-TOC. Görev → (opsiyonel) engelleyici düşünce/göreve dönük cevap → küçük
+adımlar (her biri beklenen zorluk clay + tatmin amber) → adım işaretlenince
+gerçek zorluk/tatmin (sage) → "%X daha kolaydı" rozeti. İlerleme'ye erteleme
+istatistikleri (ort. beklenenden kolay/tatmin). Yeni tip TaskPlan/TaskStep,
+`metot.tasks.v1`, store+backup genişletildi. Web'de uçtan uca doğrulandı.
+
+**Navigasyon:** 4 → 5 sekme. İleride sekmeler kalabalıklaşırsa "Araçlar" hub'ı
+düşünülebilir (şimdilik 5 sekme kabul edilebilir; not ARCHITECTURE'a düşülmeli).
+
+**AI sorusu:** kullanıcı AI entegrasyonunu sordu. Karar değil ama yön VISION'a
+yazıldı: mahremiyet kırmızı çizgisi (cihaz-üstü öncelik, bulut ancak açık
+rıza+opsiyonel), AI "mercek" olur çekirdek olmaz, terapi botu olmaz.
+
 ## 2026-07-12 — v0.5: Ürünleşme kararı + Dikey Ok
 
 **Ürünleşme:** kullanıcı "bu ürün olabilir mi?" diye sordu; karar VISION.md'ye

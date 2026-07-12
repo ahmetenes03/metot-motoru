@@ -72,6 +72,30 @@ tekniklerden biri.
 çünkü hedef kullanım senaryomuz kaygı/kaçınma (sosyal fobi, erteleme). Tatmin
 versiyonu ileride "aktivite planlama" modülüyle gelebilir.
 
+### Araç: Erteleme-karşıtı çizelge + TIC-TOC → **Görev/Erteleme modülü** (`src/screens/Tasks.tsx`)
+
+Burns'ün erteleme bölümünün iki ana aracı tek modülde:
+
+1. **TIC-TOC** (Task-Interfering vs Task-Oriented Cognitions): erteleten düşünce
+   ("çok karmaşık, nereden başlayacağımı bilmiyorum") ile göreve dönük cevap
+   ("tamamını değil, sadece ilk klasörü açmam yeterli") yan yana yazılır.
+2. **Anti-Procrastination Sheet**: görev küçük adımlara bölünür; her adımın
+   **beklenen zorluğu ve tatmini** (0-100) ÖNCEDEN yazılır; adım yapılınca
+   **gerçek** değerler girilir.
+
+| Burns adımı | Uygulamadaki karşılığı |
+|---|---|
+| Görevi seç | "Neyi erteliyorsun?" |
+| TIC-TOC (opsiyonel) | "Seni durduran düşünce" + "Göreve dönük cevap" |
+| Küçük adımlara böl | Adım listesi ("olabildiğince küçük" yönlendirmesi) |
+| Beklenen zorluk + tatmin | Her adımda clay (zorluk) + amber (tatmin) kaydırıcı |
+| Gerçek zorluk + tatmin | Adım kutucuğu işaretlenince sonuçlandırma formu (sage) |
+| İçgörü | "%X daha kolaydı" rozeti + İlerleme'de "korktuğundan %X kolay, %Y daha tatmin edici" |
+
+**Sadakat notu:** Burns tatmin/zorluk tahminini erteleme bağlamında kullanır;
+biz birebir koruduk. "Başlayamam / anlamsız" kehanetini adım-bazlı kanıtla
+çürütmek, Beklenen vs Gerçek motorunun görev alanına taşınmış hâlidir.
+
 ### 10 Bilişsel Çarpıtma (`src/data/distortions.ts`)
 
 Burns'ün orijinal listesi birebir korunur: ya hep ya hiç, aşırı genelleme,

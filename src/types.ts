@@ -44,6 +44,35 @@ export interface Distortion {
 }
 
 /**
+ * Erteleme-karşıtı çizelge (Burns): büyük görev küçük adımlara bölünür,
+ * her adımın beklenen zorluğu ve tatmini (0-100) ÖNCEDEN yazılır, adım
+ * yapıldıktan sonra gerçek değerler girilir. TIC-TOC: seni durduran düşünce
+ * (task-interfering) ile göreve dönük cevap (task-oriented) yan yana konur.
+ */
+export interface TaskStep {
+  id: string;
+  text: string;
+  /** 0-100 — beklenen zorluk */
+  predictedDifficulty: number;
+  /** 0-100 — beklenen tatmin */
+  predictedSatisfaction: number;
+  actualDifficulty?: number;
+  actualSatisfaction?: number;
+  doneAt?: number;
+}
+
+export interface TaskPlan {
+  id: string;
+  createdAt: number;
+  task: string;
+  /** TIC — seni durduran, göreve engel olan düşünce (opsiyonel) */
+  blockingThought?: string;
+  /** TOC — göreve dönük, işi yapmaya yardımcı cevap (opsiyonel) */
+  taskOrientedResponse?: string;
+  steps: TaskStep[];
+}
+
+/**
  * Periyodik ruh hali ölçümü (PHQ-9 — Burns'ün BDC'sinin kamu malı muadili).
  * Amaç teşhis değil: iki haftalık fotoğraf + zaman içinde trend.
  */

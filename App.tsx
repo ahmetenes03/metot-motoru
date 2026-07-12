@@ -16,6 +16,7 @@ import {
 import {
   PenLine,
   FlaskConical,
+  ListChecks,
   Archive,
   TrendingUp,
   Settings2,
@@ -24,17 +25,19 @@ import { DataModal } from "./src/components/DataModal";
 import { StoreProvider } from "./src/lib/store";
 import { NewEntry } from "./src/screens/NewEntry";
 import { Experiments } from "./src/screens/Experiments";
+import { Tasks } from "./src/screens/Tasks";
 import { History } from "./src/screens/History";
 import { Progress } from "./src/screens/Progress";
 import { colors } from "./src/theme/tokens";
 import { tapLight } from "./src/lib/haptics";
 import { cx } from "./src/lib/utils";
 
-type Tab = "new" | "experiments" | "history" | "progress";
+type Tab = "new" | "experiments" | "tasks" | "history" | "progress";
 
 const TABS: { id: Tab; label: string; Icon: typeof PenLine }[] = [
   { id: "new", label: "Kayıt", Icon: PenLine },
   { id: "experiments", label: "Deney", Icon: FlaskConical },
+  { id: "tasks", label: "Görev", Icon: ListChecks },
   { id: "history", label: "Arşiv", Icon: Archive },
   { id: "progress", label: "İlerleme", Icon: TrendingUp },
 ];
@@ -42,6 +45,7 @@ const TABS: { id: Tab; label: string; Icon: typeof PenLine }[] = [
 const TITLES: Record<Tab, { title: string; sub: string }> = {
   new: { title: "Günlük Kayıt", sub: "olay · duygu · düşünce" },
   experiments: { title: "Beklenen vs Gerçek", sub: "beynin kehanetlerini test et" },
+  tasks: { title: "Erteleme", sub: "böl, tahmin et, çürüt" },
   history: { title: "Arşiv", sub: "kanıtların birikiyor" },
   progress: { title: "İlerleme", sub: "örüntüler ve kanıt" },
 };
@@ -110,6 +114,7 @@ function Root() {
         <View className="flex-1">
           {tab === "new" ? <NewEntry onSaved={() => setTab("history")} /> : null}
           {tab === "experiments" ? <Experiments /> : null}
+          {tab === "tasks" ? <Tasks /> : null}
           {tab === "history" ? <History /> : null}
           {tab === "progress" ? <Progress /> : null}
         </View>

@@ -8,7 +8,7 @@ import { CheckInModal } from "../components/CheckInModal";
 import { cx } from "../lib/utils";
 
 export function Progress() {
-  const { logs, experiments, checkIns } = useStore();
+  const { logs, experiments, checkIns, taskPlans } = useStore();
   const [measureOpen, setMeasureOpen] = useState(false);
 
   const allThoughts = logs.flatMap((l) => l.thoughts);
@@ -56,6 +56,29 @@ export function Progress() {
         )
       : 0;
 
+  // Görev istatistikleri: adımların zorluk/tatmin tahmin hatası
+  const doneSteps = taskPlans
+    .flatMap((p) => p.steps)
+    .filter((s) => s.doneAt != null);
+  const avgDiffGap =
+    doneSteps.length > 0
+      ? Math.round(
+          doneSteps.reduce(
+            (s, x) => s + (x.predictedDifficulty - (x.actualDifficulty ?? 0)),
+            0
+          ) / doneSteps.length
+        )
+      : 0;
+  const avgSatGap =
+    doneSteps.length > 0
+      ? Math.round(
+          doneSteps.reduce(
+            (s, x) => s + ((x.actualSatisfaction ?? 0) - x.predictedSatisfaction),
+            0
+          ) / doneSteps.length
+        )
+      : 0;
+
   // Ölçüm verileri
   const latest = checkIns[0];
   const daysSince = latest
@@ -63,7 +86,12 @@ export function Progress() {
     : null;
   const trend = [...checkIns].slice(0, 8).reverse(); // eskiden yeniye son 8
 
-  if (logs.length === 0 && experiments.length === 0 && checkIns.length === 0) {
+  if (
+    logs.length === 0 &&
+    experiments.length === 0 &&
+    checkIns.length === 0 &&
+    taskPlans.length === 0
+  ) {
     return (
       <View className="flex-1">
         <CheckInModal visible={measureOpen} onClose={() => setMeasureOpen(false)} />
@@ -160,6 +188,46 @@ export function Progress() {
                   {avgGap} puan üstünde
                 </Text>{" "}
                 çıkıyor. Bir dahaki felaket tahmininde bu sayıyı hatırla.
+              </Text>
+            </Card>
+          ) : null}
+        </View>
+      ) : null}
+
+      {/* Erteleme — adım tahmin hatası */}
+      {doneSteps.length > 0 ? (
+        <View className="gap-3">
+          <SectionHeader title="Erteleme" />
+          <View className="flex-row gap-3">
+            <Stat value={taskPlans.length} label="görev" />
+            <Stat value={doneSteps.length} label="biten adım" />
+            <Stat
+              value={avgDiffGap > 0 ? `−${avgDiffGap}` : `${avgDiffGap}`}
+              label="beklenenden kolay"
+              accent={avgDiffGap > 0}
+            />
+          </View>
+          {avgDiffGap > 0 || avgSatGap > 0 ? (
+            <Card>
+              <Text className="font-inter text-sm leading-relaxed text-fog-300">
+                Yaptığın adımlar, korktuğundan ortalama{" "}
+                {avgDiffGap > 0 ? (
+                  <Text className="font-inter-semibold text-sage-400">
+                    %{avgDiffGap} daha kolay
+                  </Text>
+                ) : (
+                  "benzer zorlukta"
+                )}
+                {avgSatGap > 0 ? (
+                  <>
+                    {" "}
+                    çıkıyor ve beklediğinden{" "}
+                    <Text className="font-inter-semibold text-sage-400">
+                      %{avgSatGap} daha tatmin edici
+                    </Text>
+                  </>
+                ) : null}
+                . "Başlayamam" hissi, verinle çürüyor.
               </Text>
             </Card>
           ) : null}

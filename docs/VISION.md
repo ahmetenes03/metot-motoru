@@ -83,3 +83,31 @@ cihaz/dijital terapötik DEĞİL. Bunun pratik anlamı:
    fayda-maliyet analizi
 7. ⬜ Alışkanlık/bağımlılık modülü (Atomik Alışkanlıklar) — sonra
 8. ⬜ Mağaza yayını (EAS altyapısı hazır)
+
+## AI Entegrasyonu (araştırma yönü — henüz karar değil)
+
+Kullanıcı sordu: sistem ileride kişiselleştirilip bir AI'a bağlanabilir mi?
+Cevap: teknik olarak evet, ama **manifestonun kalbiyle (veri cihazdan çıkmaz)
+doğrudan çarpışıyor** — bu yüzden dikkatli tasarlanmalı, çekirdeğe zorla
+sokulmamalı.
+
+**AI'ın gerçekten katabileceği değer:**
+- Uyarlanabilir Sokratik sorgu (dikey ok'un sabit sorusu yerine bağlama göre
+  soru üreten bir sürüm)
+- Otomatik çarpıtma önerisi ("bu düşünce 'sonuca atlama'ya benziyor, katılıyor
+  musun?")
+- Kayıtlar arası örüntü yüzeye çıkarma ("son 5 çekirdek inancın hep 'değersizim'
+  etrafında")
+- Kişiye özel, nazik prompt/özet
+
+**Kırmızı çizgiler:**
+- **Mahremiyet:** bulut AI = en mahrem veriyi sunucuya göndermek. Varsayılan
+  ASLA bu olamaz. Sıralama: (1) cihaz-üstü küçük model tercih, (2) mümkün
+  değilse özellik-bazlı, açık rıza ile, tek seferlik ve şeffaf bulut çağrısı,
+  (3) local-first varsayılanı her zaman korunur — AI opsiyonel bir "mercek",
+  çekirdek değil.
+- **Konumlandırma:** AI terapi/tavsiye veren bir sohbet botuna dönüşmemeli —
+  bu wellness sınırını aşar (bkz. Ürünleşme). AI yalnızca kullanıcının kendi
+  verisini ona geri yansıtan bir araç olmalı, otorite değil.
+- **Halüsinasyon riski:** hassas bağlamda uydurma çıktı zararlı olabilir; her
+  AI çıktısı "öneri, kesin değil" çerçevesinde sunulmalı.

@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import type { MoodLog, Experiment, CheckIn } from "../types";
+import type { MoodLog, Experiment, CheckIn, TaskPlan } from "../types";
 
 // Local-first: her şey cihazda AsyncStorage'da. Bulut yok.
 // (İleride şifreleme + expo-sqlite / secure-store ile sertleştirilecek — bkz docs/ARCHITECTURE.md)
@@ -7,6 +7,7 @@ import type { MoodLog, Experiment, CheckIn } from "../types";
 const MOOD_KEY = "metot.moodLogs.v1";
 const EXP_KEY = "metot.experiments.v1";
 const CHECKIN_KEY = "metot.checkins.v1";
+const TASK_KEY = "metot.tasks.v1";
 
 async function readList<T>(key: string): Promise<T[]> {
   try {
@@ -77,5 +78,26 @@ export async function deleteCheckIn(id: string): Promise<void> {
   await AsyncStorage.setItem(
     CHECKIN_KEY,
     JSON.stringify(all.filter((c) => c.id !== id))
+  );
+}
+
+/* ---------- Task plans (Erteleme-karşıtı çizelge) ---------- */
+
+export async function getTaskPlans(): Promise<TaskPlan[]> {
+  const arr = await readList<TaskPlan>(TASK_KEY);
+  return arr.sort((a, b) => b.createdAt - a.createdAt);
+}
+
+export async function saveTaskPlan(t: TaskPlan): Promise<void> {
+  const all = await getTaskPlans();
+  const next = [t, ...all.filter((x) => x.id !== t.id)];
+  await AsyncStorage.setItem(TASK_KEY, JSON.stringify(next));
+}
+
+export async function deleteTaskPlan(id: string): Promise<void> {
+  const all = await getTaskPlans();
+  await AsyncStorage.setItem(
+    TASK_KEY,
+    JSON.stringify(all.filter((t) => t.id !== id))
   );
 }

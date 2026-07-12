@@ -6,7 +6,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { MoodLog, Experiment, CheckIn } from "../types";
+import type { MoodLog, Experiment, CheckIn, TaskPlan } from "../types";
 import {
   getMoodLogs,
   saveMoodLog,
@@ -17,12 +17,16 @@ import {
   getCheckIns,
   saveCheckIn,
   deleteCheckIn,
+  getTaskPlans,
+  saveTaskPlan,
+  deleteTaskPlan,
 } from "./storage";
 
 type Store = {
   logs: MoodLog[];
   experiments: Experiment[];
   checkIns: CheckIn[];
+  taskPlans: TaskPlan[];
   loading: boolean;
   addLog: (log: MoodLog) => Promise<void>;
   removeLog: (id: string) => Promise<void>;
@@ -30,6 +34,8 @@ type Store = {
   removeExperiment: (id: string) => Promise<void>;
   addCheckIn: (c: CheckIn) => Promise<void>;
   removeCheckIn: (id: string) => Promise<void>;
+  upsertTaskPlan: (t: TaskPlan) => Promise<void>;
+  removeTaskPlan: (id: string) => Promise<void>;
   /** Depodan yeniden yükle (ör. yedek içe aktarımından sonra) */
   refresh: () => Promise<void>;
 };
@@ -40,17 +46,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [logs, setLogs] = useState<MoodLog[]>([]);
   const [experiments, setExperiments] = useState<Experiment[]>([]);
   const [checkIns, setCheckIns] = useState<CheckIn[]>([]);
+  const [taskPlans, setTaskPlans] = useState<TaskPlan[]>([]);
   const [loading, setLoading] = useState(true);
 
   const reload = useCallback(async () => {
-    const [l, e, c] = await Promise.all([
+    const [l, e, c, t] = await Promise.all([
       getMoodLogs(),
       getExperiments(),
       getCheckIns(),
+      getTaskPlans(),
     ]);
     setLogs(l);
     setExperiments(e);
     setCheckIns(c);
+    setTaskPlans(t);
     setLoading(false);
   }, []);
 
@@ -73,6 +82,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         logs,
         experiments,
         checkIns,
+        taskPlans,
         loading,
         addLog: wrap(saveMoodLog),
         removeLog: wrap(deleteMoodLog),
@@ -80,6 +90,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         removeExperiment: wrap(deleteExperiment),
         addCheckIn: wrap(saveCheckIn),
         removeCheckIn: wrap(deleteCheckIn),
+        upsertTaskPlan: wrap(saveTaskPlan),
+        removeTaskPlan: wrap(deleteTaskPlan),
         refresh: reload,
       }}
     >

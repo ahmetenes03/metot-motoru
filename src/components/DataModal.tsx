@@ -14,7 +14,12 @@ export function DataModal({
   visible: boolean;
   onClose: () => void;
 }) {
-  const { logs, experiments, checkIns, refresh } = useStore();
+  const { logs, experiments, checkIns, taskPlans, refresh } = useStore();
+  const empty =
+    logs.length === 0 &&
+    experiments.length === 0 &&
+    checkIns.length === 0 &&
+    taskPlans.length === 0;
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ ok: boolean; message: string } | null>(
     null
@@ -70,10 +75,14 @@ export function DataModal({
             ,{" "}
             <Text className="font-inter-semibold text-fog-300">
               {experiments.length} deney
+            </Text>
+            ,{" "}
+            <Text className="font-inter-semibold text-fog-300">
+              {checkIns.length} ölçüm
             </Text>{" "}
             ve{" "}
             <Text className="font-inter-semibold text-fog-300">
-              {checkIns.length} ölçüm
+              {taskPlans.length} görev
             </Text>
             . Hiçbir veri buluta gitmez — yedeği sen alır, nereye
             koyacağına sen karar verirsin.
@@ -83,12 +92,7 @@ export function DataModal({
             <Button
               label="Yedeği dışa aktar (.json)"
               onPress={handleExport}
-              disabled={
-                busy ||
-                (logs.length === 0 &&
-                  experiments.length === 0 &&
-                  checkIns.length === 0)
-              }
+              disabled={busy || empty}
             />
             <Button
               variant="subtle"
