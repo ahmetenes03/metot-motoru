@@ -13,7 +13,14 @@ import {
   Inter_600SemiBold,
   Inter_700Bold,
 } from "@expo-google-fonts/inter";
-import { PenLine, FlaskConical, Archive, TrendingUp } from "lucide-react-native";
+import {
+  PenLine,
+  FlaskConical,
+  Archive,
+  TrendingUp,
+  Settings2,
+} from "lucide-react-native";
+import { DataModal } from "./src/components/DataModal";
 import { StoreProvider } from "./src/lib/store";
 import { NewEntry } from "./src/screens/NewEntry";
 import { Experiments } from "./src/screens/Experiments";
@@ -63,6 +70,7 @@ export default function App() {
 
 function Root() {
   const [tab, setTab] = useState<Tab>("new");
+  const [dataOpen, setDataOpen] = useState(false);
   const { title, sub } = TITLES[tab];
 
   return (
@@ -74,15 +82,29 @@ function Root() {
             <Text className="font-inter-bold text-[22px] tracking-tight text-fog-50">
               {title}
             </Text>
-            <View className="flex-row items-center gap-1.5 rounded-full border border-line bg-ink-850 px-3 py-1.5">
-              <View className="h-1.5 w-1.5 rounded-full bg-sage-500" />
-              <Text className="font-inter text-[10px] text-fog-600">
-                cihazında kalır
-              </Text>
+            <View className="flex-row items-center gap-2">
+              <View className="flex-row items-center gap-1.5 rounded-full border border-line bg-ink-850 px-3 py-1.5">
+                <View className="h-1.5 w-1.5 rounded-full bg-sage-500" />
+                <Text className="font-inter text-[10px] text-fog-600">
+                  cihazında kalır
+                </Text>
+              </View>
+              <Pressable
+                onPress={() => {
+                  tapLight();
+                  setDataOpen(true);
+                }}
+                hitSlop={8}
+                className="h-8 w-8 items-center justify-center rounded-full border border-line bg-ink-850"
+              >
+                <Settings2 size={15} color={colors.fog500} />
+              </Pressable>
             </View>
           </View>
           <Text className="mt-0.5 font-inter text-[13px] text-fog-600">{sub}</Text>
         </View>
+
+        <DataModal visible={dataOpen} onClose={() => setDataOpen(false)} />
 
         {/* İçerik */}
         <View className="flex-1">

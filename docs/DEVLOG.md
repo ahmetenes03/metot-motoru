@@ -3,6 +3,32 @@
 > Her önemli oturumun sonunda buraya tarihli kayıt düş: ne yapıldı, hangi karar
 > neden alındı, ne yarım kaldı. Gelecekteki oturumlar buradan devam eder.
 
+## 2026-07-12 — v0.3: Burns sadakati tamam + yedekleme
+
+**Yapılan:**
+- **Duygu yeniden puanlama** ("04 — Yeniden puanla"): rasyonel cevap yazılınca
+  beliriyor; her duygu önce değeriyle birlikte sage kaydırıcıda yeniden
+  puanlanıyor. Burns'ün üçlü sütun tekniği artık %100 sadakatle eşleniyor
+  (METHODS.md güncellendi). Arşiv rozetlerinde önce→sonra; İlerleme'de
+  "ort. duygu yatışması".
+- **Yedekleme** (`src/lib/backup.ts` + başlıktaki dişli → Veri modalı):
+  JSON dışa aktarma (paylaşım sayfası; hedefi kullanıcı seçer — local-first
+  ilkesi korunur) + id-bazlı birleştirmeli içe aktarma (mevcut kayıtlar asla
+  ezilmez). Web'de indirme/fetch fallback'i. Yeni bağımlılıklar:
+  expo-file-system (legacy API), expo-sharing, expo-document-picker.
+- Store'a `refresh()` eklendi (içe aktarım sonrası yeniden yükleme).
+
+**Neden şimdi:** kullanıcı gerçek veri girmeye başlıyor ve veri Expo Go'nun
+deposunda — "verileri temizle" tek hamlede günlüğü silebilir. Yedek almadan
+gerçek kullanım sorumsuzluk olurdu.
+
+**Doğrulama notu:** Browser pane'in sentetik tıklaması RN-web Pressable'ları
+tetiklemiyor (kod hatası DEĞİL — JS ile gerçek pointer olayları gönderilince
+çalışıyor; telefonda sorun yok). Web doğrulaması JS-dispatch ile yapıldı.
+
+**Yarım / sonraki:** uygulama ikonu+splash, aktivasyon stratejisi (hâlâ açık),
+şifreleme, dikey ok tekniği.
+
 ## 2026-07-12 — v0.2: Tasarım sistemi + Beklenen vs Gerçek
 
 **Yapılan:**

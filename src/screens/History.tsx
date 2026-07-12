@@ -52,8 +52,9 @@ export function History() {
           {log.emotions.length > 0 ? (
             <View className="mb-3 flex-row flex-wrap gap-2">
               {log.emotions.map((e) => (
-                <Pill key={e.name} tone="clay">
+                <Pill key={e.name} tone={e.after != null && e.after < e.before ? "sage" : "clay"}>
                   {e.name} · %{e.before}
+                  {e.after != null ? ` → %${e.after}` : ""}
                 </Pill>
               ))}
             </View>

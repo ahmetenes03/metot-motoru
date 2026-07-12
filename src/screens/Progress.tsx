@@ -18,6 +18,18 @@ export function Progress() {
         )
       : 0;
 
+  // Duygu yatışması: yeniden puanlanan duygularda önce→sonra farkı
+  const reRatedEmotions = logs
+    .flatMap((l) => l.emotions)
+    .filter((e) => e.after != null);
+  const avgRelief =
+    reRatedEmotions.length > 0
+      ? Math.round(
+          reRatedEmotions.reduce((s, e) => s + (e.before - (e.after ?? 0)), 0) /
+            reRatedEmotions.length
+        )
+      : 0;
+
   // Çarpıtma frekansı
   const counts = new Map<string, number>();
   for (const t of allThoughts)
@@ -63,15 +75,30 @@ export function Progress() {
           />
         </View>
 
-        {avgShift > 0 ? (
+        {avgShift > 0 || avgRelief > 0 ? (
           <Card>
             <Text className="font-inter text-sm leading-relaxed text-fog-300">
-              Bir düşünceyle çalıştığında, ona olan inancın ortalama{" "}
-              <Text className="font-inter-semibold text-sage-400">
-                {avgShift} puan
-              </Text>{" "}
-              düşüyor. Bu, beynin ilk ürettiği şeyin kesin gerçek olmadığının
-              kanıtı — senin verinle.
+              {avgShift > 0 ? (
+                <>
+                  Bir düşünceyle çalıştığında, ona olan inancın ortalama{" "}
+                  <Text className="font-inter-semibold text-sage-400">
+                    {avgShift} puan
+                  </Text>{" "}
+                  düşüyor.
+                </>
+              ) : null}
+              {avgShift > 0 && avgRelief > 0 ? " " : ""}
+              {avgRelief > 0 ? (
+                <>
+                  Duyguların da çalışma sonunda ortalama{" "}
+                  <Text className="font-inter-semibold text-sage-400">
+                    {avgRelief} puan
+                  </Text>{" "}
+                  yatışıyor.
+                </>
+              ) : null}{" "}
+              Bu, beynin ilk ürettiği şeyin kesin gerçek olmadığının kanıtı —
+              senin verinle.
             </Text>
           </Card>
         ) : null}

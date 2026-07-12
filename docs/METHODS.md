@@ -20,10 +20,10 @@ yakalayıp rasyonel cevap üretmek duyguyu ölçülebilir biçimde değiştirir.
 | Otomatik düşünceyi yaz + inanç % | "03 — Düşünce" + inanç kaydırıcısı | birebir |
 | Çarpıtmayı tespit et (10 tip) | Örnekli çarpıtma kartları | 10 çarpıtma birebir; kuru liste yerine örnekli kart (friction kararı) |
 | Rasyonel cevap yaz | "Rasyonel cevap" alanı; "bir arkadaşın söyleseydi?" yönlendirmesi Burns'ün double-standard tekniği | birebir |
-| İnancı ve duyguyu yeniden puanla | "Şimdi ne kadar inanıyorsun?" kaydırıcısı | inanç yeniden puanlanıyor; duygunun yeniden puanlanması TODO |
+| İnancı ve duyguyu yeniden puanla | "Şimdi ne kadar inanıyorsun?" kaydırıcısı + "04 — Yeniden puanla" bölümü (rasyonel cevap yazılınca beliriyor; her duygu için önce değeri gösterilir, sonrası sage kaydırıcıyla girilir) | birebir — sadakat açığı 2026-07-12'de kapatıldı |
 
-**Bilinen sadakat açığı:** Burns, çalışma sonrası duyguların da yeniden
-puanlanmasını ister. Şu an sadece inanç yeniden puanlanıyor. → yol haritasında.
+Arşiv duygu rozetlerinde önce→sonra gösterilir; İlerleme "ort. duygu
+yatışması"nı raporlar.
 
 ### Araç: Pleasure-Predicting Sheet + Davranışsal Deney → **Deney modülü** (`src/screens/Experiments.tsx`)
 

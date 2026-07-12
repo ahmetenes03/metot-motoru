@@ -61,6 +61,10 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
     setEmotions((prev) => prev.map((e) => (e.name === name ? { ...e, before } : e)));
   }
 
+  function setEmotionAfter(name: string, after: number) {
+    setEmotions((prev) => prev.map((e) => (e.name === name ? { ...e, after } : e)));
+  }
+
   function updateThought(id: string, patch: Partial<AutomaticThought>) {
     setThoughts((prev) => prev.map((t) => (t.id === id ? { ...t, ...patch } : t)));
   }
@@ -81,6 +85,12 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
   }
 
   const canSave = event.trim().length > 0 || thoughts.some((t) => t.text.trim());
+
+  // Burns'ün kapanış adımı: rasyonel cevap yazıldıysa duyguları yeniden puanlat
+  const showReRate =
+    !lowEnergy &&
+    emotions.length > 0 &&
+    thoughts.some((t) => t.rationalResponse.trim().length > 0);
 
   async function handleSave() {
     const log: MoodLog = {
@@ -313,6 +323,39 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
             />
           ) : null}
         </View>
+
+        {/* 04 — Duyguları yeniden puanla (Burns'ün kapanış adımı) */}
+        {showReRate ? (
+          <Card>
+            <SectionHeader index="04" title="Yeniden puanla" hint="çalışmadan sonra" />
+            <Text className="mb-4 font-inter text-[13px] leading-relaxed text-fog-500">
+              Rasyonel cevabını yazdın. Şimdi aynı duygulara tekrar bak — şu an
+              ne şiddette?
+            </Text>
+            <View className="gap-3.5">
+              {emotions.map((e) => (
+                <View key={e.name}>
+                  <View className="mb-1 flex-row items-baseline justify-between">
+                    <Text className="font-inter-medium text-xs text-fog-500">
+                      {e.name}
+                    </Text>
+                    <Text
+                      className="font-inter text-[11px] text-fog-600"
+                      style={{ fontVariant: ["tabular-nums"] }}
+                    >
+                      önce %{e.before}
+                    </Text>
+                  </View>
+                  <Slider
+                    accent="sage"
+                    value={e.after ?? e.before}
+                    onChange={(v) => setEmotionAfter(e.name, v)}
+                  />
+                </View>
+              ))}
+            </View>
+          </Card>
+        ) : null}
       </ScrollView>
 
       {/* Sabit kaydet çubuğu */}

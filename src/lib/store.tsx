@@ -24,6 +24,8 @@ type Store = {
   removeLog: (id: string) => Promise<void>;
   upsertExperiment: (exp: Experiment) => Promise<void>;
   removeExperiment: (id: string) => Promise<void>;
+  /** Depodan yeniden yükle (ör. yedek içe aktarımından sonra) */
+  refresh: () => Promise<void>;
 };
 
 const Ctx = createContext<Store | null>(null);
@@ -86,6 +88,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         removeLog,
         upsertExperiment,
         removeExperiment,
+        refresh: reload,
       }}
     >
       {children}

@@ -23,9 +23,10 @@ src/
   data/distortions.ts   # Burns'ün 10 çarpıtması
   lib/
     storage.ts          # AsyncStorage CRUD (anahtarlar: metot.*.v1)
-    store.tsx           # StoreProvider + useStore()
+    store.tsx           # StoreProvider + useStore() (+refresh: içe aktarım sonrası)
     utils.ts            # uid, formatDate (Intl KULLANMA — aşağıya bak), cx
     haptics.ts          # dokunuş geri bildirimi (web'de no-op)
+    backup.ts           # JSON dışa/içe aktarma (paylaşım sayfası; buluta otomatik gönderim YOK)
   components/
     ui.tsx              # Button, Card, SectionHeader, Field, TextArea, Slider, Pill, EmptyState
     DistortionPicker.tsx
@@ -63,6 +64,14 @@ sessizce bozma.
    Browser pane'de takılıyor → read_page/get_page_text ile doğrula.
 8. **babel.config.js özel** (NativeWind jsxImportSource) → `babel-preset-expo`
    açık devDependency olmak zorunda.
+9. **expo-file-system SDK 54:** varsayılan import YENİ API; biz `expo-file-system/legacy`
+   kullanıyoruz (`backup.ts`). Yeni API'ye geçiş bilinçli ertelendi.
+10. **Yedek dosya formatı:** `{app:"metot-motoru", version:1, exportedAt, moodLogs,
+    experiments}`. İçe aktarım id bazlı birleştirir — mevcut kayıtlar asla ezilmez.
+11. **Kullanıcının ağı:** Wi-Fi "Public" profilde ve Node için Inbound BLOCK kuralları
+    vardı → LAN bu yüzden çalışmıyordu. Kullanıcıya Allow + Private komutları verildi;
+    LAN URL: exp://192.168.1.6:8081 (elle giriş çalışıyor; dev-server listesi o cihazda
+    güvenilmez çıktı).
 
 ## Geliştirme Komutları
 
