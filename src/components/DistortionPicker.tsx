@@ -1,0 +1,78 @@
+import { useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import { DISTORTIONS } from "../data/distortions";
+import { cx } from "../lib/utils";
+
+// Kuru onay kutusu değil: dokununca örnek gösteren kartlar.
+export function DistortionPicker({
+  selected,
+  onToggle,
+}: {
+  selected: string[];
+  onToggle: (id: string) => void;
+}) {
+  const [open, setOpen] = useState<string | null>(null);
+
+  return (
+    <View className="gap-2">
+      {DISTORTIONS.map((d) => {
+        const on = selected.includes(d.id);
+        const isOpen = open === d.id;
+        return (
+          <View
+            key={d.id}
+            className={cx(
+              "rounded-xl border",
+              on ? "border-sage-600 bg-sage-500/10" : "border-line bg-ink-900"
+            )}
+          >
+            <View className="flex-row items-start gap-2 p-3">
+              <Pressable
+                onPress={() => onToggle(d.id)}
+                className="flex-1 flex-row items-start gap-3"
+              >
+                <View
+                  className={cx(
+                    "mt-0.5 h-5 w-5 items-center justify-center rounded-md border",
+                    on ? "border-sage-500 bg-sage-500" : "border-ink-600"
+                  )}
+                >
+                  {on ? (
+                    <Text className="text-[11px] font-bold text-ink-950">✓</Text>
+                  ) : null}
+                </View>
+                <View className="flex-1">
+                  <Text
+                    className={cx(
+                      "text-sm font-medium",
+                      on ? "text-fog-100" : "text-fog-300"
+                    )}
+                  >
+                    {d.name}
+                  </Text>
+                  <Text className="mt-0.5 text-xs leading-snug text-fog-600">
+                    {d.short}
+                  </Text>
+                </View>
+              </Pressable>
+              <Pressable
+                onPress={() => setOpen(isOpen ? null : d.id)}
+                hitSlop={8}
+                className="rounded-md px-2 py-0.5"
+              >
+                <Text className="text-xs text-fog-600">{isOpen ? "−" : "?"}</Text>
+              </Pressable>
+            </View>
+            {isOpen ? (
+              <View className="border-t border-line px-3 py-2.5">
+                <Text className="text-xs italic leading-relaxed text-fog-500">
+                  {d.example}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
