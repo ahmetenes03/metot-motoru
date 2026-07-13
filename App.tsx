@@ -23,6 +23,7 @@ import {
 } from "lucide-react-native";
 import { DataModal } from "./src/components/DataModal";
 import { Onboarding } from "./src/components/Onboarding";
+import { BrandMark } from "./src/components/BrandMark";
 import { getOnboarded, setOnboarded } from "./src/lib/storage";
 import { StoreProvider } from "./src/lib/store";
 import { NewEntry } from "./src/screens/NewEntry";
@@ -102,9 +103,12 @@ function Root({ onReplayOnboarding }: { onReplayOnboarding: () => void }) {
         {/* Başlık */}
         <View className="px-5 pb-4 pt-3">
           <View className="flex-row items-center justify-between">
-            <Text className="font-inter-bold text-[22px] tracking-tight text-fog-50">
-              {title}
-            </Text>
+            <View className="flex-row items-center gap-2.5">
+              <BrandMark size={20} />
+              <Text className="font-inter-bold text-[22px] tracking-tight text-fog-50">
+                {title}
+              </Text>
+            </View>
             <View className="flex-row items-center gap-2">
               <View className="flex-row items-center gap-1.5 rounded-full border border-line bg-ink-850 px-3 py-1.5">
                 <View className="h-1.5 w-1.5 rounded-full bg-sage-500" />

@@ -1,4 +1,6 @@
 import { Alert, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import Animated from "react-native-reanimated";
+import { cardEnter } from "../lib/motion";
 import { useStore } from "../lib/store";
 import { DISTORTION_MAP } from "../data/distortions";
 import { formatDate } from "../lib/utils";
@@ -29,8 +31,9 @@ export function History() {
 
   return (
     <ScrollView className="flex-1" contentContainerClassName="gap-4 px-4 pb-10 pt-2">
-      {logs.map((log) => (
-        <Card key={log.id}>
+      {logs.map((log, cardIndex) => (
+        <Animated.View key={log.id} entering={cardEnter(cardIndex)}>
+        <Card>
           <View className="mb-3 flex-row items-center justify-between">
             <Text className="font-inter text-xs text-fog-600">
               {formatDate(log.createdAt)}
@@ -123,6 +126,7 @@ export function History() {
             );
           })}
         </Card>
+        </Animated.View>
       ))}
     </ScrollView>
   );

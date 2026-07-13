@@ -7,6 +7,7 @@ import { ShieldCheck, NotebookPen, BatteryLow, Info } from "lucide-react-native"
 import { colors } from "../theme/tokens";
 import { tapLight, tapMedium } from "../lib/haptics";
 import { Button } from "./ui";
+import { BrandMark } from "./BrandMark";
 import { cx } from "../lib/utils";
 
 type Slide = {
@@ -59,9 +60,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
         {/* Üst: marka + atla */}
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center gap-2">
-            <View className="h-7 w-7 items-center justify-center rounded-lg bg-ink-800">
-              <Text className="text-sage-400">▟</Text>
-            </View>
+            <BrandMark size={18} />
             <Text className="font-inter-semibold text-[13px] text-fog-300">
               Metot Motoru
             </Text>

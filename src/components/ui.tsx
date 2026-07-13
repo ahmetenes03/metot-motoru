@@ -7,6 +7,7 @@ import {
   PanResponder,
   type TextInputProps,
 } from "react-native";
+import Svg, { Circle, Path } from "react-native-svg";
 import { cx } from "../lib/utils";
 import { colors } from "../theme/tokens";
 import { tapLight } from "../lib/haptics";
@@ -263,6 +264,28 @@ export function EmptyState({
 }) {
   return (
     <View className="flex-1 items-center justify-center gap-2 px-10">
+      {/* Sakin geometri: kesikli çember içinde yükselen çizgi + kanıt noktası */}
+      <Svg width={104} height={104} viewBox="0 0 104 104" style={{ marginBottom: 10 }}>
+        <Circle
+          cx={52}
+          cy={52}
+          r={44}
+          fill="none"
+          stroke={colors.ink600}
+          strokeWidth={1.5}
+          strokeDasharray="3 7"
+          strokeLinecap="round"
+        />
+        <Path
+          d="M 30 66 L 46 52 L 58 58 L 72 40"
+          fill="none"
+          stroke={colors.sage600}
+          strokeWidth={4}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <Circle cx={72} cy={40} r={5} fill={colors.amber} />
+      </Svg>
       <Text className="font-inter-medium text-[15px] text-fog-300">
         {title}
       </Text>

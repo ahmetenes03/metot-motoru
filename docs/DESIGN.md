@@ -47,12 +47,38 @@ Inter (Google Fonts, statik ağırlıklar). NativeWind sınıfları:
 - **TextArea:** bg-ink-900 (kart içinde bir katman koyu), rounded-2xl,
   seçim rengi sage.
 
+## Marka İşareti ve İkon Ailesi
+
+**Konsept:** "M" (Metot) harfinin sağ bacağı eksik bırakılır; onu kehribar bir
+**kanıt noktası** tamamlar. Hikâye: *yöntemi kanıt tamamlar* — uygulamanın tüm
+felsefesi tek görselde. Sage gradyan (4a7d72→8fc4b6) + amber nokta, koyu radyal
+zemin (#141b24→#07090d), zarif ince halka.
+
+- Üretim: `scripts/make-icons.js` (`node scripts/make-icons.js`) — @resvg/resvg-js
+  ile SVG→PNG. Üretilenler: icon, android adaptive (fore/back/monochrome),
+  splash-icon, favicon.
+- **Geometri iki yerde:** `scripts/make-icons.js` + `src/components/BrandMark.tsx`
+  (header'daki canlı SVG) — değiştirirsen ikisini de güncelle.
+- Android 13+ temalı ikon monochrome varyantla destekleniyor.
+- Splash: koyu zemin (#0b0f14) + contain işaret — açılışta uygulamanın zeminiyle
+  kesintisiz birleşir.
+- **Launcher ikonu Expo Go'da görünmez** — gerçek ikon dev-build/preview APK'da
+  ve mağaza sürümünde görünür. Splash Expo Go'da da görünür.
+
+## Boş Durum İllüstrasyonu
+
+Kesikli çember (belirsizlik) içinde yükselen sage çizgi + amber kanıt noktası —
+"kanıt burada birikecek". `ui.tsx EmptyState` içinde inline SVG; ayrı asset yok.
+
 ## Hareket ve Dokunuş
 
 - Haptik: seçimlerde `selectionAsync`, mod değişiminde medium impact,
   kayıtta `notificationAsync(Success)` (`src/lib/haptics.ts`, web'de no-op).
-- Animasyon: v0.2'de bilinçli olarak minimal. Sonraki cila turu: reanimated ile
-  kart giriş animasyonları (FadeInDown, stagger), kaydet onayında scale-in.
+- Animasyon (v0.8, `src/lib/motion.ts`): kartlar `FadeInDown` 280ms + 45ms
+  stagger (maks 8 kart — uzun listede bekletme yok); onay anları `ZoomIn.springify`.
+  **Web'de bilinçli kapalı** (reanimated giriş animasyonları web'de kararsız;
+  helper Platform kontrolüyle undefined döner). Kural: hareket kısa, yumuşak,
+  gösterişsiz — asla dikkat çekmek için değil, hiyerarşi hissettirmek için.
 
 ## Ses ve Üslup (UX yazımı)
 

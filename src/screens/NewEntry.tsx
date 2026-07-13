@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
+import Animated from "react-native-reanimated";
+import { popEnter } from "../lib/motion";
 import type { AutomaticThought, Emotion, MoodLog } from "../types";
 import { uid, cx } from "../lib/utils";
 import { useStore } from "../lib/store";
@@ -125,9 +127,11 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
   if (saved) {
     return (
       <View className="flex-1 items-center justify-center gap-4 px-10">
-        <View className="h-16 w-16 items-center justify-center rounded-full bg-sage-500/15">
-          <Text className="text-2xl text-sage-400">✓</Text>
-        </View>
+        <Animated.View entering={popEnter()}>
+          <View className="h-16 w-16 items-center justify-center rounded-full bg-sage-500/15">
+            <Text className="text-2xl text-sage-400">✓</Text>
+          </View>
+        </Animated.View>
         <Text className="font-inter-semibold text-lg text-fog-100">
           Kaydedildi.
         </Text>

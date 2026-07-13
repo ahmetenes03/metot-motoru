@@ -3,6 +3,25 @@
 > Her önemli oturumun sonunda buraya tarihli kayıt düş: ne yapıldı, hangi karar
 > neden alındı, ne yarım kaldı. Gelecekteki oturumlar buradan devam eder.
 
+## 2026-07-12 — v0.8: Marka kimliği + hareket katmanı
+
+**İkon ailesi:** "eksik M'yi kanıt noktası tamamlar" konsepti. `scripts/make-icons.js`
+(@resvg/resvg-js) tek komutla 6 asset üretiyor: icon, android adaptive
+fore/back/monochrome (Android 13+ temalı ikon dahil), splash-icon, favicon.
+app.json: splash (koyu zemin + contain) + adaptiveIcon renkleri bağlandı.
+Not: launcher ikonu Expo Go'da görünmez — dev-build/preview APK'da görünür.
+
+**Hareket katmanı** (`src/lib/motion.ts`): kart girişleri FadeInDown 280ms +
+45ms stagger (Arşiv/Deney/Görev), kaydet onayı ZoomIn spring. Web'de bilinçli
+kapalı (Platform kontrolü) — reanimated giriş animasyonları web'de kararsız.
+
+**Header/onboarding markası:** "▟" placeholder gitti; `BrandMark.tsx` (canlı SVG,
+ikonla aynı geometri). Boş durumlara geometrik illüstrasyon (kesikli çember +
+yükselen çizgi + kanıt noktası) — EmptyState'e gömülü.
+
+**Doğrulama:** web'de render + no-crash doğrulandı (animasyonlar native-only
+olduğu için görsel doğrulaması telefonda). tsc temiz.
+
 ## 2026-07-12 — v0.7: Onboarding + feragat ekranı; AI opt-in kararı
 
 **AI kararı:** kullanıcı "bulut AI yapalım, kullanan kabul ederek kullanır"

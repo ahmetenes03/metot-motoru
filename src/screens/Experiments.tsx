@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Alert, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import Animated from "react-native-reanimated";
+import { cardEnter } from "../lib/motion";
 import type { Experiment } from "../types";
 import { uid, formatDate, cx } from "../lib/utils";
 import { useStore } from "../lib/store";
@@ -68,8 +70,9 @@ export function Experiments() {
       {open.length > 0 ? (
         <View className="gap-3">
           <SectionHeader title="Bekleyen tahminler" hint={`${open.length}`} />
-          {open.map((e) => (
-            <Card key={e.id} className="gap-3">
+          {open.map((e, i) => (
+            <Animated.View key={e.id} entering={cardEnter(i)}>
+            <Card className="gap-3">
               <View className="flex-row items-center justify-between">
                 <Text className="font-inter text-xs text-fog-600">
                   {formatDate(e.createdAt)}
@@ -113,6 +116,7 @@ export function Experiments() {
                 />
               )}
             </Card>
+            </Animated.View>
           ))}
         </View>
       ) : null}
@@ -120,10 +124,11 @@ export function Experiments() {
       {closed.length > 0 ? (
         <View className="gap-3">
           <SectionHeader title="Kanıt arşivi" hint={`${closed.length}`} />
-          {closed.map((e) => {
+          {closed.map((e, i) => {
             const gap = e.predictedSeverity - (e.actualSeverity ?? 0);
             return (
-              <Card key={e.id} className="gap-3">
+              <Animated.View key={e.id} entering={cardEnter(i)}>
+              <Card className="gap-3">
                 <View className="flex-row items-center justify-between">
                   <Text className="font-inter text-xs text-fog-600">
                     {formatDate(e.createdAt)}
@@ -162,6 +167,7 @@ export function Experiments() {
                   />
                 </View>
               </Card>
+              </Animated.View>
             );
           })}
         </View>

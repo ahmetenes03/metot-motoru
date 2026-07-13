@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Alert, Platform, Pressable, ScrollView, Text, View } from "react-native";
-import { Plus, Check } from "lucide-react-native";
+import Animated from "react-native-reanimated";
+import { Check } from "lucide-react-native";
+import { cardEnter } from "../lib/motion";
 import type { TaskPlan, TaskStep } from "../types";
 import { uid, formatDate, cx } from "../lib/utils";
 import { useStore } from "../lib/store";
@@ -65,13 +67,14 @@ export function Tasks() {
         />
       ) : null}
 
-      {taskPlans.map((plan) => (
-        <TaskCard
-          key={plan.id}
-          plan={plan}
-          onChange={upsertTaskPlan}
-          onDelete={() => confirmDelete(plan.id)}
-        />
+      {taskPlans.map((plan, i) => (
+        <Animated.View key={plan.id} entering={cardEnter(i)}>
+          <TaskCard
+            plan={plan}
+            onChange={upsertTaskPlan}
+            onDelete={() => confirmDelete(plan.id)}
+          />
+        </Animated.View>
       ))}
     </ScrollView>
   );
