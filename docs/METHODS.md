@@ -123,6 +123,21 @@ bölümlerinde kullanır; biz genel araç yaptık (her düşünceye uygulanabili
 Teknik bozulmadı, kapsamı genişledi. Çekirdek inançların zaman içindeki
 tekrarını İlerleme'de kümeleyip göstermek → yol haritasında.
 
+### Katman: Düğüm Çözücü → **sıfır kararlı giriş** (`src/components/KnotModal.tsx`)
+
+Bu bir terapötik teknik değil, **orkestrasyon katmanı**: kriz anında araç seçme
+kararını ortadan kaldırır. Dayandığı ilkeler: bilişsel boşaltma (cognitive
+offloading — çalışma belleğini kağıda devretmek) ve dışsallaştırma; ayrıştırma
+adımı ise parçaları kanıta dayalı araçlara yönlendirir (duygu/düşünce → üçlü
+sütun kaydı, iş → erteleme çizelgesi adımı, senaryo → davranışsal deney).
+
+Kurallar:
+- Döküm kaydı `lowEnergy: true` işaretlenir — döküm anı tanım gereği düşük
+  kapasite anıdır, suçlama dili tetiklenmez.
+- "Şimdi çalış" seçilirse o düşünce otomatik kayda YAZILMAZ (çift kayıt önlenir);
+  form önden doldurulur.
+- İleride opt-in AI ayrıştırmayı önerebilir; manuel yol her zaman kalır.
+
 ## Ses ve Üslup Kuralları (terapötik bütünlük)
 
 - **Asla suçlama, asla yapay coşku.** "Harikasın!" yok; "Kayıt kayıttır" var.

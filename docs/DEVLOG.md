@@ -3,6 +3,31 @@
 > Her önemli oturumun sonunda buraya tarihli kayıt düş: ne yapıldı, hangi karar
 > neden alındı, ne yarım kaldı. Gelecekteki oturumlar buradan devam eder.
 
+## 2026-07-13 — v0.10: Düğüm Çözücü (sıfır kararlı kriz girişi)
+
+**Bağlam:** Kurucu kendi durumunu tarif etti (beyin "yanması", overthink,
+plan-kurma tuzağı, kaçınma, her şeyin birbirine karışması) ve net ihtiyaç çıktı:
+kriz anında araç SEÇMEK bile imkânsız — sıfır kararlı tek kapı gerek. VISION'a
+"Durum-Bazlı Giriş" bölümü eklendi.
+
+**Modül (`KnotModal.tsx` + Kayıt'ta 🧶 kapı):**
+- Dök: tek textarea, "cümle kurma, düzeltme yok" — satır satır böler
+- Ayrıştır: parça başına TEK dokunuş — Duygu / Düşünce / Yapılacak iş /
+  Felaket senaryosu / at
+- Yerleştir: duygu+düşünce → "Zihin dökümü" kaydı (lowEnergy:true), iş →
+  Görev adımı, senaryo → Deney tahmini
+- Sonuç: "Kafanda sıfır parça kaldı" + nereye gittiği listesi + "şimdi çalış"
+  (formu önden doldurur; o düşünce çift kayıt olmasın diye otomatik kayda
+  yazılmaz) / "bugünlük yeter"
+- Dağıtım, kullanıcı seçimini yaptıktan SONRA yapılır (erken dispatch çift
+  kayıt yaratıyordu — düzeltildi)
+
+**Doğrulama:** web'de uçtan uca — 4 satır döküm → sınıflandırma → Görev'de adım,
+Deney'de 2 tahmin, formda prefill doğrulandı.
+
+**Backlog'a (VISION):** plan tuzağı uyarısı, tek küçük adım kuralı, sessiz
+başarılar galerisi; AI ayrıştırma önerisi (opt-in) ilk AI adayı.
+
 ## 2026-07-12 — v0.9: Premium polish v2 (mikro-etkileşim + gradyan + yüzen tab bar)
 
 - **PressableScale**: basışta yaylanan dokunuş (0.965, spring) — Button'ın yeni

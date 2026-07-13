@@ -16,6 +16,7 @@ import {
 } from "../components/ui";
 import { DistortionPicker } from "../components/DistortionPicker";
 import { DeepDiveModal } from "../components/DeepDiveModal";
+import { KnotModal } from "../components/KnotModal";
 
 const EMOTION_PRESETS = [
   "Kaygı",
@@ -51,6 +52,7 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
   const [thoughts, setThoughts] = useState<AutomaticThought[]>([newThought()]);
   const [saved, setSaved] = useState(false);
   const [divingId, setDivingId] = useState<string | null>(null);
+  const [knotOpen, setKnotOpen] = useState(false);
 
   const divingThought = thoughts.find((t) => t.id === divingId);
 
@@ -151,6 +153,27 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
         contentContainerClassName="gap-5 px-4 pb-32 pt-2"
         keyboardShouldPersistTaps="handled"
       >
+        {/* Sıfır kararlı kriz kapısı: Düğüm Çözücü */}
+        <Pressable
+          onPress={() => {
+            tapMedium();
+            setKnotOpen(true);
+          }}
+          className="flex-row items-center gap-3.5 rounded-3xl border border-sage-600/40 bg-sage-500/10 p-4"
+        >
+          <View className="h-10 w-10 items-center justify-center rounded-full bg-sage-500/20">
+            <Text className="text-lg">🧶</Text>
+          </View>
+          <View className="flex-1">
+            <Text className="font-inter-medium text-sm text-fog-100">
+              Kafan mı karıştı?
+            </Text>
+            <Text className="mt-0.5 font-inter text-xs text-fog-600">
+              Her şeyi dök — ayırmayı ben yaparım. Hiçbir şey seçmene gerek yok.
+            </Text>
+          </View>
+        </Pressable>
+
         {/* Düşük enerji modu */}
         <Pressable
           onPress={() => {
@@ -408,6 +431,17 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
       <View className="absolute inset-x-0 bottom-0 border-t border-line bg-ink-900/95 px-4 pb-3 pt-3">
         <Button label="Kaydet" disabled={!canSave} onPress={handleSave} />
       </View>
+
+      {/* Düğüm Çözücü */}
+      <KnotModal
+        visible={knotOpen}
+        onClose={() => setKnotOpen(false)}
+        onWorkThought={(thoughtText) => {
+          // Döküm sonrası "şimdi çalış": form o düşünceyle önden doldurulur
+          setEvent("Zihin dökümü");
+          setThoughts([{ ...newThought(), text: thoughtText }]);
+        }}
+      />
 
       {/* Dikey ok modalı */}
       <DeepDiveModal

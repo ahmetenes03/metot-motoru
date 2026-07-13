@@ -42,6 +42,28 @@ Dünyanın görmediği ama birey için devasa olan mikro zaferler (o toplantıda
 almak, o telefona cevap vermek) kayda geçer. (Henüz ayrı modül değil; Deney
 modülünün kanıt arşivi bu işlevin ilk hali.)
 
+## Durum-Bazlı Giriş: "Düğüm Çözücü" (2026-07-12 — kurucunun kendi tarifinden)
+
+Kurucunun birebir tarifi: beyin "yanıyor", aynı anda çok şey dönüyor, plan
+kurmak yapmaktan kolay, her şey birbirine karışıyor — ve tam o anda araç
+SEÇMEK bile imkânsız bir karar. Uygulama araç-bazlı (Kayıt/Deney/Görev) ama
+kriz anı araç bilmez.
+
+**Çözüm — sıfır kararlı kapı:** "Kafan mı karıştı?" → tek akış:
+1. **Dök:** her şeyi alt alta, düzensiz, cümlesiz yaz (beyin boşaltma).
+2. **Ayrıştır:** uygulama her parçayı tek tek sorar — duygu mu, düşünce mü,
+   yapılacak iş mi, felaket senaryosu mu? Parça başına TEK dokunuş.
+3. **Yerleştir:** duygular+düşünceler → Kayıt, işler → Görev adımları,
+   senaryolar → Deney tahmini. Kafada 0 parça kalır; her şey yerinde.
+4. İsterse en ağır düşünceyle hemen çalışır, istemezse "bugünlük yeter".
+
+Bu, "kapıdaki friction" sorusunun UYGULAMA İÇİ cevabıdır (dış tetik/bildirim
+sorusu hâlâ açık). İleride opt-in AI'ın ilk görevi de bu ayrıştırmayı
+önermek olacak (kullanıcı onaylar) — manuel yol her zaman kalır.
+
+Backlog (aynı tariften): Görev'de "plan tuzağı" uyarısı (plan yapmak yapmanın
+yerine geçtiğinde), "tek küçük adım" kuralı, sessiz başarılar galerisi.
+
 ## İki Friction Ayrımı (kritik ürün içgörüsü)
 
 - **İçerideki friction**: uygulama açıldıktan sonraki zorluk → UX ile çözülür
