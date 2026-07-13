@@ -66,6 +66,11 @@ migrasyon yaz, eskiyi sessizce bozma.
    açık devDependency olmak zorunda.
 9. **expo-file-system SDK 54:** varsayılan import YENİ API; biz `expo-file-system/legacy`
    kullanıyoruz (`backup.ts`). Yeni API'ye geçiş bilinçli ertelendi.
+9b. **SDK değişiminde transitive native bağımlılıklara dikkat:** 57→54 düşüşünde
+   `react-native-worklets` 0.8'de kalmıştı (reanimated "0.5-0.8" kabul ettiği için
+   `expo install --fix` görmedi) → Expo Go'da "Runtime not ready". Çözüm:
+   `npx expo install react-native-worklets` ile 0.5.1'e sabitleyip AÇIK bağımlılık
+   yapmak. Native tarafı olan her transitive paket için aynı risk geçerli.
 10. **Yedek dosya formatı:** `{app:"metot-motoru", version:1, exportedAt, moodLogs,
     experiments}`. İçe aktarım id bazlı birleştirir — mevcut kayıtlar asla ezilmez.
 11. **Kullanıcının ağı:** Wi-Fi "Public" profilde ve Node için Inbound BLOCK kuralları
