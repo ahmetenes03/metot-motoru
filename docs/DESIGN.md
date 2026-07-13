@@ -37,12 +37,21 @@ Inter (Google Fonts, statik ağırlıklar). NativeWind sınıfları:
 
 ## Bileşen Kuralları (`src/components/ui.tsx`)
 
-- **Card:** rounded-3xl, border-line, bg-ink-850, p-5. Gölge YOK — koyu temada
-  yükseklik katman rengiyle verilir.
-- **Button:** 52px yükseklik (dokunma hedefi), rounded-2xl. primary=sage dolgu
-  (metin ink-950), subtle=ink-800+border, ghost=şeffaf. Her basış hafif haptik.
+- **PressableScale (v0.9):** tüm butonların temeli — basışta 0.965'e yaylanır
+  (spring: damping 22, stiffness 380). Mikro-etkileşim + haptik birlikte "premium
+  dokunuş"un çekirdeği. Yeni dokunulabilir yüzeylerde Pressable yerine bunu kullan.
+- **Card:** rounded-3xl, border-line, bg-ink-850, p-5 + **ışık kenarı**: üst iç
+  kenarda 1px fog-100/10 çizgi ("üstten vuran ışık"). Gölge YOK — koyu temada
+  yükseklik katman rengi + ışık kenarıyla verilir.
+- **Button:** 52px, rounded-2xl. primary=**sage dikey gradyan** (#6fb3a2→#4f8578,
+  metin ink-950), subtle=ink-800+border, ghost=şeffaf. Basış = yay + haptik.
 - **Slider:** özel PanResponder; 5'lik adım, adımda haptik tick; 44px dokunma
-  alanı; değer her zaman sağda tabular.
+  alanı; dolgu **yatay gradyan** (accent koyudan açığa), başparmakta iç nokta;
+  değer her zaman sağda tabular.
+- **Ring:** dairesel gösterge (SVG) — PHQ skoru gibi "X / maks" değerler için.
+  Yuvarlak uç, ink-700 ray üstünde accent yay.
+- **Tab bar (v0.9):** yüzen hap — kenarlıklı ink-850 kapsül içinde, aktif sekme
+  ink-700 hap zeminli. Kenardan kenara düz bar YOK.
 - **Pill:** tone varyantları (neutral/sage/clay/amber) — rozet dili.
 - **TextArea:** bg-ink-900 (kart içinde bir katman koyu), rounded-2xl,
   seçim rengi sage.

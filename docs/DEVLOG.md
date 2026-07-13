@@ -3,6 +3,20 @@
 > Her önemli oturumun sonunda buraya tarihli kayıt düş: ne yapıldı, hangi karar
 > neden alındı, ne yarım kaldı. Gelecekteki oturumlar buradan devam eder.
 
+## 2026-07-12 — v0.9: Premium polish v2 (mikro-etkileşim + gradyan + yüzen tab bar)
+
+- **PressableScale**: basışta yaylanan dokunuş (0.965, spring) — Button'ın yeni
+  temeli; haptikle birleşik. Reanimated useAnimatedStyle (web'de de çalışır;
+  sadece *entering* animasyonları web'de kapalıydı).
+- **Gradyanlar** (expo-linear-gradient): primary buton sage dikey gradyan;
+  slider dolgusu accent-bazlı yatay gradyan + başparmakta iç nokta.
+- **Card ışık kenarı**: üst iç kenarda 1px fog-100/10 — "üstten vuran ışık".
+- **Yüzen hap tab bar**: kenardan kenara bar yerine kapsül; aktif sekme hap zeminli.
+- **Ring** bileşeni: PHQ ölçüm kartında skor artık dairesel göstergede (X/27).
+- **Onboarding**: slayt değişiminde yumuşak giriş (native).
+- Doğrulama: tsc temiz; web'de render + gradyan DOM kontrolü ✓. Animasyon hissi
+  telefonda değerlendirilecek.
+
 ## 2026-07-12 — v0.8: Marka kimliği + hareket katmanı
 
 **İkon ailesi:** "eksik M'yi kanıt noktası tamamlar" konsepti. `scripts/make-icons.js`

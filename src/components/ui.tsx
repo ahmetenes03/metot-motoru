@@ -7,6 +7,12 @@ import {
   PanResponder,
   type TextInputProps,
 } from "react-native";
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withSpring,
+} from "react-native-reanimated";
+import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle, Path } from "react-native-svg";
 import { cx } from "../lib/utils";
 import { colors } from "../theme/tokens";
@@ -18,7 +24,58 @@ const ACCENTS = {
   amber: colors.amber,
 } as const;
 
+// Kaydırıcı/dolgu gradyanları — koyudan açığa, soldan sağa
+const GRADS: Record<Accent, readonly [string, string]> = {
+  sage: ["#4a7d72", "#6fb3a2"],
+  clay: ["#9f5546", "#cb7b69"],
+  amber: ["#b3873a", "#e2b45e"],
+};
+
 type Accent = keyof typeof ACCENTS;
+
+const PRESS_SPRING = { damping: 22, stiffness: 380, mass: 0.7 } as const;
+
+/* ---------- PressableScale: basınca yaylanan dokunuş ---------- */
+
+export function PressableScale({
+  children,
+  onPress,
+  disabled,
+  className,
+  hitSlop,
+  haptic = true,
+}: {
+  children: ReactNode;
+  onPress?: () => void;
+  disabled?: boolean;
+  className?: string;
+  hitSlop?: number;
+  haptic?: boolean;
+}) {
+  const scale = useSharedValue(1);
+  const aStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+  return (
+    <Pressable
+      onPress={() => {
+        if (haptic) tapLight();
+        onPress?.();
+      }}
+      onPressIn={() => {
+        scale.value = withSpring(0.965, PRESS_SPRING);
+      }}
+      onPressOut={() => {
+        scale.value = withSpring(1, PRESS_SPRING);
+      }}
+      disabled={disabled}
+      hitSlop={hitSlop}
+      className={className}
+    >
+      <Animated.View style={aStyle}>{children}</Animated.View>
+    </Pressable>
+  );
+}
 
 /* ---------- Button ---------- */
 
@@ -35,36 +92,56 @@ export function Button({
   disabled?: boolean;
   className?: string;
 }) {
-  const box = {
-    primary: "bg-sage-500 active:bg-sage-600",
-    subtle: "bg-ink-800 border border-line active:bg-ink-700",
-    ghost: "active:bg-ink-800",
-  }[variant];
-  const text = {
-    primary: "text-ink-950 font-inter-semibold",
-    subtle: "text-fog-100 font-inter-medium",
-    ghost: "text-fog-300 font-inter-medium",
-  }[variant];
+  const inner =
+    variant === "primary" ? (
+      <LinearGradient
+        colors={["#6fb3a2", "#4f8578"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 1 }}
+        style={{
+          height: 52,
+          borderRadius: 16,
+          alignItems: "center",
+          justifyContent: "center",
+          paddingHorizontal: 20,
+        }}
+      >
+        <Text className="font-inter-semibold text-[15px] text-ink-950">
+          {label}
+        </Text>
+      </LinearGradient>
+    ) : (
+      <View
+        className={cx(
+          "h-[52px] items-center justify-center rounded-2xl px-5",
+          variant === "subtle" && "border border-line bg-ink-800"
+        )}
+      >
+        <Text
+          className={cx(
+            "text-[15px]",
+            variant === "subtle"
+              ? "font-inter-medium text-fog-100"
+              : "font-inter-medium text-fog-300"
+          )}
+        >
+          {label}
+        </Text>
+      </View>
+    );
+
   return (
-    <Pressable
-      onPress={() => {
-        tapLight();
-        onPress?.();
-      }}
+    <PressableScale
+      onPress={onPress}
       disabled={disabled}
-      className={cx(
-        "h-[52px] items-center justify-center rounded-2xl px-5",
-        box,
-        disabled && "opacity-40",
-        className
-      )}
+      className={cx(disabled && "opacity-40", className)}
     >
-      <Text className={cx("text-[15px]", text)}>{label}</Text>
-    </Pressable>
+      {inner}
+    </PressableScale>
   );
 }
 
-/* ---------- Card ---------- */
+/* ---------- Card: ışık kenarı (üstten vuran ışık) ---------- */
 
 export function Card({
   children,
@@ -76,10 +153,14 @@ export function Card({
   return (
     <View
       className={cx(
-        "rounded-3xl border border-line bg-ink-850 p-5",
+        "relative overflow-hidden rounded-3xl border border-line bg-ink-850 p-5",
         className
       )}
     >
+      <View
+        pointerEvents="none"
+        className="absolute left-4 right-4 top-0 h-px bg-fog-100/10"
+      />
       {children}
     </View>
   );
@@ -233,15 +314,19 @@ export function Slider({
         {...responder.panHandlers}
       >
         <View className="h-2 overflow-hidden rounded-full bg-ink-700">
-          <View
-            className="h-full rounded-full"
-            style={{ width: `${value}%`, backgroundColor: color }}
+          <LinearGradient
+            colors={GRADS[accent]}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+            style={{ width: `${value}%`, height: "100%", borderRadius: 999 }}
           />
         </View>
         <View
-          className="absolute h-6 w-6 rounded-full border-[3px] border-ink-900"
+          className="absolute h-6 w-6 items-center justify-center rounded-full border-[3px] border-ink-900"
           style={{ left: `${value}%`, marginLeft: -12, backgroundColor: color }}
-        />
+        >
+          <View className="h-1.5 w-1.5 rounded-full bg-ink-950/60" />
+        </View>
       </View>
       <Text
         className="w-12 text-right font-inter-semibold text-sm"
@@ -249,6 +334,65 @@ export function Slider({
       >
         {value}%
       </Text>
+    </View>
+  );
+}
+
+/* ---------- Dairesel gösterge ---------- */
+
+export function Ring({
+  value,
+  max,
+  size = 84,
+  accent = "sage",
+  label,
+}: {
+  value: number;
+  max: number;
+  size?: number;
+  accent?: Accent;
+  label?: string;
+}) {
+  const strokeW = 7;
+  const r = (size - strokeW) / 2 - 2;
+  const c = 2 * Math.PI * r;
+  const frac = Math.max(0, Math.min(1, max > 0 ? value / max : 0));
+  return (
+    <View style={{ width: size, height: size }} className="items-center justify-center">
+      <Svg
+        width={size}
+        height={size}
+        style={{ position: "absolute", transform: [{ rotate: "-90deg" }] }}
+      >
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          stroke={colors.ink700}
+          strokeWidth={strokeW}
+          fill="none"
+        />
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          stroke={ACCENTS[accent]}
+          strokeWidth={strokeW}
+          fill="none"
+          strokeLinecap="round"
+          strokeDasharray={`${c}`}
+          strokeDashoffset={c * (1 - frac)}
+        />
+      </Svg>
+      <Text
+        className="font-inter-bold text-[22px] text-fog-50"
+        style={{ fontVariant: ["tabular-nums"] }}
+      >
+        {value}
+      </Text>
+      {label ? (
+        <Text className="font-inter text-[9px] text-fog-600">{label}</Text>
+      ) : null}
     </View>
   );
 }

@@ -149,37 +149,46 @@ function Root({ onReplayOnboarding }: { onReplayOnboarding: () => void }) {
           {tab === "progress" ? <Progress /> : null}
         </View>
 
-        {/* Alt sekme çubuğu */}
-        <View className="flex-row border-t border-line bg-ink-900 px-2 pb-1 pt-2">
-          {TABS.map(({ id, label, Icon }) => {
-            const active = tab === id;
-            return (
-              <Pressable
-                key={id}
-                onPress={() => {
-                  tapLight();
-                  setTab(id);
-                }}
-                className="flex-1 items-center gap-1 py-1.5"
-              >
-                <Icon
-                  size={21}
-                  strokeWidth={active ? 2.2 : 1.8}
-                  color={active ? colors.sage400 : colors.fog600}
-                />
-                <Text
-                  className={cx(
-                    "text-[10px]",
-                    active
-                      ? "font-inter-semibold text-sage-400"
-                      : "font-inter-medium text-fog-600"
-                  )}
+        {/* Yüzen hap sekme çubuğu */}
+        <View className="px-3 pb-2 pt-1.5">
+          <View className="flex-row rounded-[26px] border border-line bg-ink-850 p-1.5">
+            {TABS.map(({ id, label, Icon }) => {
+              const active = tab === id;
+              return (
+                <Pressable
+                  key={id}
+                  onPress={() => {
+                    tapLight();
+                    setTab(id);
+                  }}
+                  className="flex-1"
                 >
-                  {label}
-                </Text>
-              </Pressable>
-            );
-          })}
+                  <View
+                    className={cx(
+                      "items-center gap-1 rounded-[20px] py-2",
+                      active && "bg-ink-700"
+                    )}
+                  >
+                    <Icon
+                      size={20}
+                      strokeWidth={active ? 2.2 : 1.8}
+                      color={active ? colors.sage400 : colors.fog600}
+                    />
+                    <Text
+                      className={cx(
+                        "text-[10px]",
+                        active
+                          ? "font-inter-semibold text-sage-400"
+                          : "font-inter-medium text-fog-600"
+                      )}
+                    >
+                      {label}
+                    </Text>
+                  </View>
+                </Pressable>
+              );
+            })}
+          </View>
         </View>
       </View>
     </SafeAreaView>

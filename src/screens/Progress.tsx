@@ -3,7 +3,7 @@ import { ScrollView, Text, View } from "react-native";
 import { useStore } from "../lib/store";
 import { DISTORTIONS } from "../data/distortions";
 import { phq9Band } from "../data/phq9";
-import { Button, Card, EmptyState, SectionHeader } from "../components/ui";
+import { Button, Card, EmptyState, Ring, SectionHeader } from "../components/ui";
 import { CheckInModal } from "../components/CheckInModal";
 import { cx } from "../lib/utils";
 
@@ -283,20 +283,13 @@ function MeasureCard({
   return (
     <Card className="gap-4">
       {latest ? (
-        <View className="flex-row items-end justify-between">
-          <View>
-            <View className="flex-row items-baseline gap-2">
-              <Text
-                className="font-inter-bold text-3xl text-fog-50"
-                style={{ fontVariant: ["tabular-nums"] }}
-              >
-                {latest.total}
-              </Text>
-              <Text className="font-inter text-xs text-fog-600">
-                / 27 · {phq9Band(latest.total).label}
-              </Text>
-            </View>
-            <Text className="mt-1 font-inter text-[11px] text-fog-600">
+        <View className="flex-row items-center gap-4">
+          <Ring value={latest.total} max={27} label="/ 27" />
+          <View className="flex-1">
+            <Text className="font-inter-semibold text-[15px] text-fog-100">
+              {phq9Band(latest.total).label}
+            </Text>
+            <Text className="mt-0.5 font-inter text-[11px] text-fog-600">
               {daysSince === 0
                 ? "bugün ölçüldü"
                 : daysSince === 1

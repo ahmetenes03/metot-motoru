@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
+import Animated from "react-native-reanimated";
 import {
   SafeAreaView,
 } from "react-native-safe-area-context";
+import { cardEnter } from "../lib/motion";
 import { ShieldCheck, NotebookPen, BatteryLow, Info } from "lucide-react-native";
 import { colors } from "../theme/tokens";
 import { tapLight, tapMedium } from "../lib/haptics";
@@ -72,8 +74,9 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
           ) : null}
         </View>
 
-        {/* Orta: içerik */}
-        <View className="flex-1 justify-center gap-6 py-8">
+        {/* Orta: içerik (slayt değişince yumuşak giriş) */}
+        <Animated.View key={i} entering={cardEnter(0)} style={{ flex: 1 }}>
+          <View className="flex-1 justify-center gap-6 py-8">
           <View className="h-14 w-14 items-center justify-center rounded-2xl border border-line bg-ink-850">
             <slide.Icon size={26} color={colors.sage400} strokeWidth={1.8} />
           </View>
@@ -83,7 +86,8 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
           <Text className="font-inter text-[15px] leading-relaxed text-fog-300">
             {slide.body}
           </Text>
-        </View>
+          </View>
+        </Animated.View>
 
         {/* Alt: göstergeler + buton */}
         <View className="gap-6">
