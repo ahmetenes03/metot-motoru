@@ -28,3 +28,11 @@ export function formatDate(ts: number): string {
 export function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(" ");
 }
+
+/**
+ * Türkçe-doğru büyük harf: i→İ, ı→I. CSS `uppercase` (textTransform) Türkçe
+ * bilmez ("tahminler"→"TAHMINLER" yapar) — başlıklarda BUNU kullan, class değil.
+ */
+export function trUpper(s: string): string {
+  return s.replace(/i/g, "İ").replace(/ı/g, "I").toUpperCase();
+}

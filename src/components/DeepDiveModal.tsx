@@ -70,7 +70,7 @@ export function DeepDiveModal({
             </Pressable>
           </View>
 
-          <ScrollView
+          <ScrollView showsVerticalScrollIndicator={false}
             className="flex-1"
             contentContainerClassName="pb-10"
             keyboardShouldPersistTaps="handled"

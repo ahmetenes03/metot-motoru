@@ -161,7 +161,7 @@ export function CheckInModal({
               </Text>
             </>
           ) : (
-            <ScrollView contentContainerClassName="pb-10">
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerClassName="pb-10">
               {/* Sonuç */}
               <View className="items-center py-6">
                 <Text

@@ -3,7 +3,7 @@ import { Alert, Platform, Pressable, ScrollView, Text, View } from "react-native
 import Animated from "react-native-reanimated";
 import { cardEnter } from "../lib/motion";
 import type { Experiment } from "../types";
-import { uid, formatDate, cx } from "../lib/utils";
+import { uid, formatDate, cx, trUpper } from "../lib/utils";
 import { useStore } from "../lib/store";
 import { notifySuccess, tapLight } from "../lib/haptics";
 import {
@@ -11,6 +11,7 @@ import {
   Card,
   EmptyState,
   Field,
+  HintCard,
   Pill,
   SectionHeader,
   Slider,
@@ -42,11 +43,19 @@ export function Experiments() {
   }
 
   return (
-    <ScrollView
+    <ScrollView showsVerticalScrollIndicator={false}
       className="flex-1"
       contentContainerClassName="gap-5 px-4 pb-28 pt-2"
       keyboardShouldPersistTaps="handled"
     >
+      <HintCard
+        steps={[
+          "Bir şeyden kaçınmak üzereyken ya da felaket senaryosu dönerken: ne olacağını düşünüyorsan onu YAZ ve mühürle.",
+          "Olay yaşandıktan sonra dön, gerçekte ne olduğunu ekle.",
+          "Uygulama ikisini yan yana koyar — beynin kehanet payı sayıya dönüşür ve kanıt arşivinde birikir.",
+        ]}
+      />
+
       {creating ? (
         <NewExperimentForm
           onCancel={() => setCreating(false)}
@@ -87,8 +96,8 @@ export function Experiments() {
               </Text>
 
               <View className="rounded-2xl bg-ink-900 px-4 py-3">
-                <Text className="mb-1 font-inter-semibold text-[10px] uppercase tracking-widest text-clay">
-                  Beynin senaryosu · %{e.predictedSeverity} kötü
+                <Text className="mb-1 font-inter-semibold text-[10px] tracking-widest text-clay">
+                  BEYNİN SENARYOSU · %{e.predictedSeverity} KÖTÜ
                 </Text>
                 <Text className="font-inter text-sm italic leading-relaxed text-fog-300">
                   “{e.prediction}”
@@ -194,11 +203,11 @@ function CompareRow({
       <View className="mb-1.5 flex-row items-center justify-between">
         <Text
           className={cx(
-            "font-inter-semibold text-[10px] uppercase tracking-widest",
+            "font-inter-semibold text-[10px] tracking-widest",
             labelColor
           )}
         >
-          {label}
+          {trUpper(label)}
         </Text>
         <Text
           className={cx("font-inter-semibold text-xs", labelColor)}

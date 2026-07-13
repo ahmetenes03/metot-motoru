@@ -13,6 +13,7 @@ import {
   Card,
   EmptyState,
   Field,
+  HintCard,
   Pill,
   SectionHeader,
   Slider,
@@ -42,11 +43,19 @@ export function Tasks() {
   }
 
   return (
-    <ScrollView
+    <ScrollView showsVerticalScrollIndicator={false}
       className="flex-1"
       contentContainerClassName="gap-5 px-4 pb-28 pt-2"
       keyboardShouldPersistTaps="handled"
     >
+      <HintCard
+        steps={[
+          "Ertelediğin işi yaz; seni durduran düşünce varsa onu da adlandır.",
+          "İşi utanç verecek kadar KÜÇÜK adımlara böl — 'klasörü aç' kadar küçük. Her adımın zorluk ve tatmin tahminini işaretle.",
+          "Adımı yapınca kutucuğa dokun, gerçeği gir. Beklenen ile gerçek arasındaki fark, 'başlayamam' hissinin kanıtlı cevabıdır.",
+        ]}
+      />
+
       {creating ? (
         <NewTaskForm
           onCancel={() => setCreating(false)}
@@ -131,8 +140,8 @@ function TaskCard({
         <View className="gap-2">
           {plan.blockingThought ? (
             <View className="rounded-2xl bg-ink-900 px-4 py-3">
-              <Text className="mb-1 font-inter-semibold text-[10px] uppercase tracking-widest text-clay">
-                Seni durduran düşünce
+              <Text className="mb-1 font-inter-semibold text-[10px] tracking-widest text-clay">
+                SENİ DURDURAN DÜŞÜNCE
               </Text>
               <Text className="font-inter text-[13px] italic leading-relaxed text-fog-300">
                 “{plan.blockingThought}”
@@ -141,8 +150,8 @@ function TaskCard({
           ) : null}
           {plan.taskOrientedResponse ? (
             <View className="rounded-2xl bg-ink-900 px-4 py-3">
-              <Text className="mb-1 font-inter-semibold text-[10px] uppercase tracking-widest text-sage-400">
-                Göreve dönük cevap
+              <Text className="mb-1 font-inter-semibold text-[10px] tracking-widest text-sage-400">
+                GÖREVE DÖNÜK CEVAP
               </Text>
               <Text className="font-inter text-[13px] leading-relaxed text-fog-300">
                 {plan.taskOrientedResponse}

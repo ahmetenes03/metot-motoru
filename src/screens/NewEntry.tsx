@@ -10,6 +10,7 @@ import {
   Button,
   Card,
   Field,
+  HintCard,
   SectionHeader,
   Slider,
   TextArea,
@@ -148,11 +149,20 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
 
   return (
     <View className="flex-1">
-      <ScrollView
+      <ScrollView showsVerticalScrollIndicator={false}
         className="flex-1"
         contentContainerClassName="gap-5 px-4 pb-32 pt-2"
         keyboardShouldPersistTaps="handled"
       >
+        <HintCard
+          steps={[
+            "Seni sarsan olayı kısaca yaz, hissettiğin duyguları seç ve şiddetini işaretle.",
+            "Aklından geçen düşünceyi OLDUĞU GİBİ yaz; hangi düşünce tuzağına benzediğini seç (kartlardaki ? işaretinde örnekler var).",
+            "'Bir arkadaşın söyleseydi ne derdin?' — rasyonel cevabını yaz ve inancını yeniden puanla. Düşüş, senin toplanmış kanıtındır.",
+            "Kafan çok karışıksa hiçbirini yapma: üstteki 🧶 kapıdan her şeyi dök, ayırmayı uygulama yapar.",
+          ]}
+        />
+
         {/* Sıfır kararlı kriz kapısı: Düğüm Çözücü */}
         <Pressable
           onPress={() => {

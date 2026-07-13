@@ -26,6 +26,11 @@ Her anlamlı değişiklikte, AYNI oturumda:
 - `Alert.alert` web'de çalışmaz → `Platform.OS === "web"` dalı zorunlu.
 - Metin bileşenlerinde font sınıfı zorunlu: `font-inter[-medium|-semibold|-bold]`;
   sayılarda `fontVariant: ["tabular-nums"]`.
+- **CSS `uppercase` class'ı YASAK** — Türkçe i→İ dönüşümünü bozar ("TAHMINLER").
+  Dinamik metin için `trUpper()` (utils), literal için metni doğru Türkçe büyük
+  harfle yaz ("BEYNİN SENARYOSU").
+- Arbitrary NativeWind değerleri (`rounded-[20px]` gibi) güvenilmez —
+  standart token ya da `style={{borderRadius}}` kullan.
 - Depolama anahtarları versiyonlu (`metot.*.v1`) — şema değişimi = yeni anahtar
   + migrasyon.
 

@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
   Pressable,
   Text,
@@ -14,7 +14,8 @@ import Animated, {
 } from "react-native-reanimated";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle, Path } from "react-native-svg";
-import { cx } from "../lib/utils";
+import { HelpCircle } from "lucide-react-native";
+import { cx, trUpper } from "../lib/utils";
 import { colors } from "../theme/tokens";
 import { tapLight } from "../lib/haptics";
 
@@ -184,8 +185,8 @@ export function SectionHeader({
           {index}
         </Text>
       ) : null}
-      <Text className="font-inter-semibold text-[13px] uppercase tracking-widest text-fog-500">
-        {title}
+      <Text className="font-inter-semibold text-[13px] tracking-widest text-fog-500">
+        {trUpper(title)}
       </Text>
       {hint ? (
         <Text className="ml-auto font-inter text-[11px] text-fog-600">
@@ -392,6 +393,50 @@ export function Ring({
       </Text>
       {label ? (
         <Text className="font-inter text-[9px] text-fog-600">{label}</Text>
+      ) : null}
+    </View>
+  );
+}
+
+/* ---------- Nasıl çalışır? (katlanır rehber) ---------- */
+
+export function HintCard({ steps }: { steps: string[] }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <View className="overflow-hidden rounded-2xl border border-line bg-ink-850/60">
+      <Pressable
+        onPress={() => {
+          tapLight();
+          setOpen((v) => !v);
+        }}
+        className="flex-row items-center justify-between px-4 py-3"
+      >
+        <View className="flex-row items-center gap-2">
+          <HelpCircle size={14} color={colors.fog600} />
+          <Text className="font-inter-medium text-[12px] text-fog-500">
+            Nasıl çalışır?
+          </Text>
+        </View>
+        <Text className="font-inter text-[12px] text-fog-600">
+          {open ? "kapat" : "göster"}
+        </Text>
+      </Pressable>
+      {open ? (
+        <View className="gap-2 border-t border-line px-4 py-3.5">
+          {steps.map((s, i) => (
+            <View key={i} className="flex-row gap-2.5">
+              <Text
+                className="font-inter-semibold text-[12px] text-sage-500"
+                style={{ fontVariant: ["tabular-nums"] }}
+              >
+                {i + 1}
+              </Text>
+              <Text className="flex-1 font-inter text-[12px] leading-relaxed text-fog-300">
+                {s}
+              </Text>
+            </View>
+          ))}
+        </View>
       ) : null}
     </View>
   );

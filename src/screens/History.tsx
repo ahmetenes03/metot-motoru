@@ -30,7 +30,7 @@ export function History() {
   }
 
   return (
-    <ScrollView className="flex-1" contentContainerClassName="gap-4 px-4 pb-10 pt-2">
+    <ScrollView showsVerticalScrollIndicator={false} className="flex-1" contentContainerClassName="gap-4 px-4 pb-10 pt-2">
       {logs.map((log, cardIndex) => (
         <Animated.View key={log.id} entering={cardEnter(cardIndex)}>
         <Card>
@@ -92,8 +92,8 @@ export function History() {
                 </View>
                 {t.deepDive?.length ? (
                   <View className="mt-2.5 rounded-2xl border border-line bg-ink-900 px-4 py-3">
-                    <Text className="mb-1.5 font-inter-semibold text-[10px] uppercase tracking-widest text-fog-600">
-                      Dikey ok
+                    <Text className="mb-1.5 font-inter-semibold text-[10px] tracking-widest text-fog-600">
+                      DİKEY OK
                     </Text>
                     {t.deepDive.map((step, i) => {
                       const isCore = i === (t.deepDive?.length ?? 0) - 1;

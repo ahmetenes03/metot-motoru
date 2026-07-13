@@ -285,7 +285,7 @@ export function KnotModal({
           ) : null}
 
           {phase === "done" ? (
-            <ScrollView contentContainerClassName="pb-10">
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerClassName="pb-10">
               <Text className="mb-2 font-inter-bold text-[22px] leading-tight text-fog-50">
                 Kafanda sıfır parça kaldı.
               </Text>

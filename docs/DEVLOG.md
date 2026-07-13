@@ -3,6 +3,22 @@
 > Her önemli oturumun sonunda buraya tarihli kayıt düş: ne yapıldı, hangi karar
 > neden alındı, ne yarım kaldı. Gelecekteki oturumlar buradan devam eder.
 
+## 2026-07-14 — v0.11: Türkçe tipografi + tab radius + "Nasıl çalışır?" rehberleri
+
+Kullanıcı geri bildirimi üzerine düzeltme turu:
+- **Türkçe büyük harf hatası kökten çözüldü**: CSS `uppercase` i→İ bilmiyordu
+  ("BEKLEYEN TAHMINLER"). `trUpper()` util eklendi (i→İ, ı→I); SectionHeader
+  ve tüm etiketler düzeltildi. Kural CLAUDE.md + DESIGN.md'ye yazıldı.
+- **Seçili tab keskin köşe hatası**: `rounded-[26px]/[20px]` arbitrary
+  değerleri NativeWind derlemiyordu → `style={{borderRadius}}` ile garanti.
+  Kural: arbitrary NativeWind değeri kullanma.
+- **HintCard** ("Nasıl çalışır?" katlanır rehber): Kayıt, Deney, Görev
+  ekranlarının tepesinde — numaralı 3-4 adımda modülün nasıl kullanılacağı.
+  Kullanıcının "kişi neyin ne olduğunu bilsin" talebinin karşılığı.
+- Tüm ScrollView'larda kaydırma çubuğu gizlendi (akışkan görünüm).
+- Doğrulama: web'de İ'li başlıklar ("BEKLEYEN TAHMİNLER", "BEYNİN SENARYOSU"),
+  HintCard aç/kapa, tahmin oluşturma akışı ✓.
+
 ## 2026-07-13 — v0.10: Düğüm Çözücü (sıfır kararlı kriz girişi)
 
 **Bağlam:** Kurucu kendi durumunu tarif etti (beyin "yanması", overthink,

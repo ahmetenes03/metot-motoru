@@ -35,6 +35,17 @@ Inter (Google Fonts, statik ağırlıklar). NativeWind sınıfları:
 - Yardımcı: 11-13px, fog-500/600
 - Sayılar: her zaman `fontVariant: ["tabular-nums"]`
 
+## Türkçe Tipografi Kuralları (v0.11 — pazarlıksız)
+
+- **CSS `uppercase` YASAK**: textTransform Türkçe locale bilmez, i→I yapar
+  ("TAHMINLER"). Dinamik başlıkta `trUpper()` (utils: i→İ, ı→I), literalde
+  metni doğru Türkçe büyük harfle elle yaz.
+- Büyük harf sadece küçük etiketlerde (SectionHeader, kart üstü rozet
+  başlıkları); gövde metni her zaman cümle düzeninde.
+- UI metinlerinde büyük/küçük harf tutarlılığı: buton ve başlıklar cümle
+  düzeni ("Tahmini mühürle"), SCREAMING yalnızca 10-13px tracking-widest
+  etiketlerde.
+
 ## Bileşen Kuralları (`src/components/ui.tsx`)
 
 - **PressableScale (v0.9):** tüm butonların temeli — basışta 0.965'e yaylanır

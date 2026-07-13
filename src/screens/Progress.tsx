@@ -112,7 +112,7 @@ export function Progress() {
   }
 
   return (
-    <ScrollView className="flex-1" contentContainerClassName="gap-5 px-4 pb-10 pt-2">
+    <ScrollView showsVerticalScrollIndicator={false} className="flex-1" contentContainerClassName="gap-5 px-4 pb-10 pt-2">
       <CheckInModal visible={measureOpen} onClose={() => setMeasureOpen(false)} />
 
       {/* Ölçüm — kitabın ilk adımı: ölçmediğini iyileştiremezsin */}

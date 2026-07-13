@@ -151,7 +151,10 @@ function Root({ onReplayOnboarding }: { onReplayOnboarding: () => void }) {
 
         {/* Yüzen hap sekme çubuğu */}
         <View className="px-3 pb-2 pt-1.5">
-          <View className="flex-row rounded-[26px] border border-line bg-ink-850 p-1.5">
+          <View
+            className="flex-row border border-line bg-ink-850 p-1.5"
+            style={{ borderRadius: 26 }}
+          >
             {TABS.map(({ id, label, Icon }) => {
               const active = tab === id;
               return (
@@ -164,10 +167,8 @@ function Root({ onReplayOnboarding }: { onReplayOnboarding: () => void }) {
                   className="flex-1"
                 >
                   <View
-                    className={cx(
-                      "items-center gap-1 rounded-[20px] py-2",
-                      active && "bg-ink-700"
-                    )}
+                    className={cx("items-center gap-1 py-2", active && "bg-ink-700")}
+                    style={{ borderRadius: 20 }}
                   >
                     <Icon
                       size={20}
