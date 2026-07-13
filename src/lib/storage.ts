@@ -8,6 +8,7 @@ const MOOD_KEY = "metot.moodLogs.v1";
 const EXP_KEY = "metot.experiments.v1";
 const CHECKIN_KEY = "metot.checkins.v1";
 const TASK_KEY = "metot.tasks.v1";
+const ONBOARDED_KEY = "metot.onboarded.v1";
 
 async function readList<T>(key: string): Promise<T[]> {
   try {
@@ -100,4 +101,18 @@ export async function deleteTaskPlan(id: string): Promise<void> {
     TASK_KEY,
     JSON.stringify(all.filter((t) => t.id !== id))
   );
+}
+
+/* ---------- Onboarding bayrağı ---------- */
+
+export async function getOnboarded(): Promise<boolean> {
+  try {
+    return (await AsyncStorage.getItem(ONBOARDED_KEY)) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export async function setOnboarded(): Promise<void> {
+  await AsyncStorage.setItem(ONBOARDED_KEY, "1");
 }

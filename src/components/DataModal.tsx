@@ -10,9 +10,11 @@ import { cx } from "../lib/utils";
 export function DataModal({
   visible,
   onClose,
+  onReplayOnboarding,
 }: {
   visible: boolean;
   onClose: () => void;
+  onReplayOnboarding: () => void;
 }) {
   const { logs, experiments, checkIns, taskPlans, refresh } = useStore();
   const empty =
@@ -127,6 +129,14 @@ export function DataModal({
             e-postan, bilgisayarın) koy. Geri yükleme mevcut kayıtları silmez —
             sadece eksik olanları ekler.
           </Text>
+
+          <View className="mt-5 border-t border-line pt-4">
+            <Pressable onPress={onReplayOnboarding} hitSlop={6}>
+              <Text className="font-inter-medium text-[13px] text-fog-500">
+                Tanıtımı tekrar gör
+              </Text>
+            </Pressable>
+          </View>
         </View>
       </View>
     </Modal>

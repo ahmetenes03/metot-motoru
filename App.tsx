@@ -1,5 +1,5 @@
 import "./global.css";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import {
@@ -22,6 +22,8 @@ import {
   Settings2,
 } from "lucide-react-native";
 import { DataModal } from "./src/components/DataModal";
+import { Onboarding } from "./src/components/Onboarding";
+import { getOnboarded, setOnboarded } from "./src/lib/storage";
 import { StoreProvider } from "./src/lib/store";
 import { NewEntry } from "./src/screens/NewEntry";
 import { Experiments } from "./src/screens/Experiments";
@@ -57,22 +59,39 @@ export default function App() {
     Inter_600SemiBold,
     Inter_700Bold,
   });
+  // null = yükleniyor, false = onboarding göster, true = uygulama
+  const [onboarded, setOnboardedState] = useState<boolean | null>(null);
 
-  if (!fontsLoaded) {
+  useEffect(() => {
+    getOnboarded().then(setOnboardedState);
+  }, []);
+
+  const ready = fontsLoaded && onboarded !== null;
+
+  if (!ready) {
     return <View style={{ flex: 1, backgroundColor: colors.ink900 }} />;
   }
 
   return (
     <SafeAreaProvider>
-      <StoreProvider>
-        <Root />
-      </StoreProvider>
+      {onboarded ? (
+        <StoreProvider>
+          <Root onReplayOnboarding={() => setOnboardedState(false)} />
+        </StoreProvider>
+      ) : (
+        <Onboarding
+          onDone={() => {
+            setOnboarded();
+            setOnboardedState(true);
+          }}
+        />
+      )}
       <StatusBar style="light" />
     </SafeAreaProvider>
   );
 }
 
-function Root() {
+function Root({ onReplayOnboarding }: { onReplayOnboarding: () => void }) {
   const [tab, setTab] = useState<Tab>("new");
   const [dataOpen, setDataOpen] = useState(false);
   const { title, sub } = TITLES[tab];
@@ -108,7 +127,14 @@ function Root() {
           <Text className="mt-0.5 font-inter text-[13px] text-fog-600">{sub}</Text>
         </View>
 
-        <DataModal visible={dataOpen} onClose={() => setDataOpen(false)} />
+        <DataModal
+          visible={dataOpen}
+          onClose={() => setDataOpen(false)}
+          onReplayOnboarding={() => {
+            setDataOpen(false);
+            onReplayOnboarding();
+          }}
+        />
 
         {/* İçerik */}
         <View className="flex-1">

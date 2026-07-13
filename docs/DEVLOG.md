@@ -3,6 +3,20 @@
 > Her önemli oturumun sonunda buraya tarihli kayıt düş: ne yapıldı, hangi karar
 > neden alındı, ne yarım kaldı. Gelecekteki oturumlar buradan devam eder.
 
+## 2026-07-12 — v0.7: Onboarding + feragat ekranı; AI opt-in kararı
+
+**AI kararı:** kullanıcı "bulut AI yapalım, kullanan kabul ederek kullanır"
+dedi. VISION güncellendi: bulut AI OPT-IN modeliyle yapılacak, varsayılan kapalı,
+rıza anında ne gönderildiği şeffaf. Local-first çekirdek AI olmadan tam çalışır.
+
+**Onboarding (ilk açılış):** 4 slayt — (1) "bu bir iyi hisset uygulaması değil"
+manifesto, (2) mahremiyet vaadi, (3) düşük enerji/kanıt felsefesi, (4) feragat
+("terapi/tedavi yerine geçmez", 112). `metot.onboarded.v1` bayrağı; App yükleme
+sırasında font + bayrak birlikte beklenir. Dişli modalına "Tanıtımı tekrar gör".
+Ürünleşme kararının (wellness, "terapi değildir") ilk somut ürün karşılığı ve
+mahremiyet vaadinin ilk-izlenim anı. Web'de uçtan uca doğrulandı (ilk açılış →
+4 slayt → başla → uygulama; reload'da çıkmıyor; replay çalışıyor).
+
 ## 2026-07-12 — v0.6: Erteleme modülü + AI yönü notu
 
 **Erteleme modülü** (5. sekme "Görev"): Burns'ün erteleme-karşıtı çizelgesi +

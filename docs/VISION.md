@@ -73,6 +73,7 @@ cihaz/dijital terapötik DEĞİL. Bunun pratik anlamı:
 
 ## Yol Haritası (kaba)
 
+0. ✅ Onboarding + feragat ekranı (wellness çerçevesi, mahremiyet vaadi) — v0.7
 1. ✅ Günlük Ruh Hali Kaydı (Burns üçlü sütun) — v0.1
 2. ✅ Beklenen vs Gerçek deney modülü — v0.2
 2b. ✅ Ruh Hali Ölçümü (PHQ-9, kitabın "önce ölç" ilkesi) — v0.4
@@ -100,11 +101,14 @@ sokulmamalı.
   etrafında")
 - Kişiye özel, nazik prompt/özet
 
+**Karar (2026-07-12):** Bulut AI yapılacak, **açık rıza (opt-in) modeliyle** —
+kullanıcı özelliği bilinçli olarak kabul ederek açar. Varsayılan KAPALI; local-first
+akış AI olmadan tam çalışır. Rıza ekranı ne gönderildiğini net söyler.
+
 **Kırmızı çizgiler:**
-- **Mahremiyet:** bulut AI = en mahrem veriyi sunucuya göndermek. Varsayılan
-  ASLA bu olamaz. Sıralama: (1) cihaz-üstü küçük model tercih, (2) mümkün
-  değilse özellik-bazlı, açık rıza ile, tek seferlik ve şeffaf bulut çağrısı,
-  (3) local-first varsayılanı her zaman korunur — AI opsiyonel bir "mercek",
+- **Mahremiyet:** bulut AI = veriyi sunucuya göndermek. **Varsayılan asla açık
+  olamaz**; her zaman opt-in. Rıza anında hangi verinin gittiği şeffaf yazılır.
+  Cihaz-üstü model olgunlaşırsa ona kaydırılır. AI opsiyonel bir "mercek",
   çekirdek değil.
 - **Konumlandırma:** AI terapi/tavsiye veren bir sohbet botuna dönüşmemeli —
   bu wellness sınırını aşar (bkz. Ürünleşme). AI yalnızca kullanıcının kendi
