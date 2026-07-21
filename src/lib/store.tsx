@@ -6,7 +6,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { MoodLog, Experiment, CheckIn, TaskPlan, Victory } from "../types";
+import type { MoodLog, Experiment, CheckIn, TaskPlan, Victory, Habit } from "../types";
 import {
   getMoodLogs,
   saveMoodLog,
@@ -23,6 +23,9 @@ import {
   getVictories,
   saveVictory,
   deleteVictory,
+  getHabits,
+  saveHabit,
+  deleteHabit,
 } from "./storage";
 
 type Store = {
@@ -31,6 +34,7 @@ type Store = {
   checkIns: CheckIn[];
   taskPlans: TaskPlan[];
   victories: Victory[];
+  habits: Habit[];
   loading: boolean;
   addLog: (log: MoodLog) => Promise<void>;
   removeLog: (id: string) => Promise<void>;
@@ -42,6 +46,8 @@ type Store = {
   removeTaskPlan: (id: string) => Promise<void>;
   addVictory: (v: Victory) => Promise<void>;
   removeVictory: (id: string) => Promise<void>;
+  upsertHabit: (h: Habit) => Promise<void>;
+  removeHabit: (id: string) => Promise<void>;
   /** Depodan yeniden yükle (ör. yedek içe aktarımından sonra) */
   refresh: () => Promise<void>;
 };
@@ -54,21 +60,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [checkIns, setCheckIns] = useState<CheckIn[]>([]);
   const [taskPlans, setTaskPlans] = useState<TaskPlan[]>([]);
   const [victories, setVictories] = useState<Victory[]>([]);
+  const [habits, setHabits] = useState<Habit[]>([]);
   const [loading, setLoading] = useState(true);
 
   const reload = useCallback(async () => {
-    const [l, e, c, t, v] = await Promise.all([
+    const [l, e, c, t, v, h] = await Promise.all([
       getMoodLogs(),
       getExperiments(),
       getCheckIns(),
       getTaskPlans(),
       getVictories(),
+      getHabits(),
     ]);
     setLogs(l);
     setExperiments(e);
     setCheckIns(c);
     setTaskPlans(t);
     setVictories(v);
+    setHabits(h);
     setLoading(false);
   }, []);
 
@@ -93,6 +102,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         checkIns,
         taskPlans,
         victories,
+        habits,
         loading,
         addLog: wrap(saveMoodLog),
         removeLog: wrap(deleteMoodLog),
@@ -104,6 +114,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         removeTaskPlan: wrap(deleteTaskPlan),
         addVictory: wrap(saveVictory),
         removeVictory: wrap(deleteVictory),
+        upsertHabit: wrap(saveHabit),
+        removeHabit: wrap(deleteHabit),
         refresh: reload,
       }}
     >

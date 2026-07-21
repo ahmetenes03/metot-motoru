@@ -73,6 +73,34 @@ export interface TaskPlan {
 }
 
 /**
+ * Alışkanlık döngüsü (Atomic Habits + nüks önleme).
+ * type "build" = kazanılacak, "break" = bırakılacak (bağımlılık).
+ * STREAK YOK — kanıt modeli: toplam oy + direnme oranı (bkz. METHODS.md).
+ */
+export interface HabitEvent {
+  id: string;
+  at: number;
+  /** build: done · break: resisted (dürtüye direndim) | lapse (oldu) */
+  kind: "done" | "resisted" | "lapse";
+  /** lapse için: tetikleyici (utanç değil, veri) */
+  trigger?: string;
+}
+
+export interface Habit {
+  id: string;
+  createdAt: number;
+  type: "build" | "break";
+  name: string;
+  /** Kimlik cümlesi: "Ben ... biriyim" — her eylem bu kişiye bir oy */
+  identity?: string;
+  /** build: habit stacking çıpası · break: bilinen tetikleyici */
+  cue?: string;
+  /** build: 2 dakikalık ilk adım · break: ikame tepki */
+  plan?: string;
+  log: HabitEvent[];
+}
+
+/**
  * Sessiz Başarı — dünyanın görmediği ama kişi için devasa olan mikro zafer.
  * Çoğu otomatik türetilir (sonuçlanan deney, biten adım); bu tip elle
  * eklenenleri tutar.

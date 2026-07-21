@@ -3,6 +3,37 @@
 > Her önemli oturumun sonunda buraya tarihli kayıt düş: ne yapıldı, hangi karar
 > neden alındı, ne yarım kaldı. Gelecekteki oturumlar buradan devam eder.
 
+## 2026-07-22 — v0.14: Alışkanlık Döngüsü modülü (kur + kır, STREAK'SİZ)
+
+Kurucunun ikinci büyük hedefi: alışkanlık kazanmak + bağımlılıklardan kurtulmak.
+Bilimsel eşleme METHODS.md "Kaynak 2"de (Atomic Habits + dürtü sörfü + nüks
+önleme). 6. sekme: Döngü/Loops (Repeat ikonu).
+
+**Çekirdek tasarım kararları:**
+- **STREAK YOK** — kayma anında birikimi sıfırlayan zincir sayacı utanç üretir
+  (abstinence violation effect). Yerine: toplam oy, direnme oranı, 7 günlük
+  aktivite noktaları (zincir değil, görünürlük).
+- **Kimlik cümlesi** her yerde: kurulumda, kartta, dürtü anında ("her eylem
+  bu kişiye bir oy").
+- **Kur**: habit stacking çıpası + 2 dakikalık ilk adım; tek dokunuş "Bugün
+  yaptım". **Kır**: bilinen tetikleyici + ikame tepki; "Dürtü anı" ekranı
+  (dalga metni + kimlik + plan) → Direndim / Oldu.
+- **Kayma = veri**: tek soru (tetikleyici, HALT-temelli çipler + serbest metin),
+  utanç metni yok ("Kayma, nüks değildir"). Kartta TETİKLEYİCİ HARİTASI birikir.
+- Direnilen her dürtü otomatik Sessiz Başarılar'a düşer ("direndin").
+
+**Veri:** Habit/HabitEvent tipleri, metot.habits.v1, store+backup dahil.
+
+**Düzeltmeler:** İlerleme boş-durum kontrolü habits'i saymıyordu (eklendi);
+tetikleyici haritası etiketi toUpperCase ile Türkçe İ bozuyordu (literal
+TETİKLEYİCİ HARİTASI yapıldı — v0.11 kuralı kendi kodumuza da işledi).
+
+**Doğrulama:** web TR — Kır döngüsü kuruldu, Direndim → "Bir oy daha",
+Oldu → tetikleyici (Gece) → "direnme oranı %50 · 2 dürtü" + harita "Gece · 1×",
+İlerleme'de otomatik sessiz zafer. tsc temiz.
+
+**Not:** 6 sekme doldu — 7. araç gelirse tab bar yerine "Araçlar" hub'ı şart.
+
 ## 2026-07-22 — v0.13: i18n — Türkçe + İngilizce
 
 **Mimari** (`src/i18n.tsx`): hafif iki dilli katman — merkezi dev sözlük YOK;

@@ -25,6 +25,7 @@ import {
   PenLine,
   FlaskConical,
   ListChecks,
+  Repeat,
   Archive,
   TrendingUp,
   Settings2,
@@ -39,20 +40,22 @@ import { Experiments } from "./src/screens/Experiments";
 import { Tasks } from "./src/screens/Tasks";
 import { History } from "./src/screens/History";
 import { Progress } from "./src/screens/Progress";
+import { Habits } from "./src/screens/Habits";
 import { colors } from "./src/theme/tokens";
 import { tapLight } from "./src/lib/haptics";
 import { cx } from "./src/lib/utils";
 
-type Tab = "new" | "experiments" | "tasks" | "history" | "progress";
+type Tab = "new" | "experiments" | "tasks" | "habits" | "history" | "progress";
 
 function tabsFor(lang: Lang): { id: Tab; label: string; Icon: typeof PenLine }[] {
   const l = lang === "tr"
-    ? { new: "Kayıt", experiments: "Deney", tasks: "Görev", history: "Arşiv", progress: "İlerleme" }
-    : { new: "Log", experiments: "Test", tasks: "Tasks", history: "Archive", progress: "Progress" };
+    ? { new: "Kayıt", experiments: "Deney", tasks: "Görev", habits: "Döngü", history: "Arşiv", progress: "İlerleme" }
+    : { new: "Log", experiments: "Test", tasks: "Tasks", habits: "Loops", history: "Archive", progress: "Progress" };
   return [
     { id: "new", label: l.new, Icon: PenLine },
     { id: "experiments", label: l.experiments, Icon: FlaskConical },
     { id: "tasks", label: l.tasks, Icon: ListChecks },
+    { id: "habits", label: l.habits, Icon: Repeat },
     { id: "history", label: l.history, Icon: Archive },
     { id: "progress", label: l.progress, Icon: TrendingUp },
   ];
@@ -64,6 +67,7 @@ function titlesFor(lang: Lang): Record<Tab, { title: string; sub: string }> {
       new: { title: "Günlük Kayıt", sub: "olay · duygu · düşünce" },
       experiments: { title: "Beklenen vs Gerçek", sub: "beynin kehanetlerini test et" },
       tasks: { title: "Erteleme", sub: "böl, tahmin et, çürüt" },
+      habits: { title: "Alışkanlık Döngüsü", sub: "kur ya da kır — her eylem bir oy" },
       history: { title: "Arşiv", sub: "kanıtların birikiyor" },
       progress: { title: "İlerleme", sub: "örüntüler ve kanıt" },
     };
@@ -71,6 +75,7 @@ function titlesFor(lang: Lang): Record<Tab, { title: string; sub: string }> {
     new: { title: "Daily Log", sub: "event · feeling · thought" },
     experiments: { title: "Expected vs Real", sub: "test your brain's prophecies" },
     tasks: { title: "Procrastination", sub: "split, predict, refute" },
+    habits: { title: "Habit Loops", sub: "build or break — every action is a vote" },
     history: { title: "Archive", sub: "your evidence is piling up" },
     progress: { title: "Progress", sub: "patterns and proof" },
   };
@@ -192,6 +197,7 @@ function Root({ onReplayOnboarding }: { onReplayOnboarding: () => void }) {
           {tab === "new" ? <NewEntry onSaved={() => setTab("history")} /> : null}
           {tab === "experiments" ? <Experiments /> : null}
           {tab === "tasks" ? <Tasks /> : null}
+          {tab === "habits" ? <Habits /> : null}
           {tab === "history" ? <History /> : null}
           {tab === "progress" ? <Progress /> : null}
         </View>

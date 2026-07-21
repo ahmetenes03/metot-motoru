@@ -48,7 +48,7 @@ const STR = {
     wIntro: "Dünyanın görmediği ama senin için büyük olan anlar: yüzleştiğin senaryolar, bitirdiğin adımlar, bir de kimsenin bilmediği o anlar — onları buraya sen yaz.",
     wPh: "Örn: O telefona cevap verdim.",
     wSave: "Sessiz zaferi kaydet",
-    wSelf: "kendin ekledin", wFaced: "yüzleştin", wDid: "yaptın",
+    wSelf: "kendin ekledin", wFaced: "yüzleştin", wDid: "yaptın", wResisted: "direndin",
     wMore: "+ {n} zafer daha arşivde",
   },
   en: {
@@ -79,13 +79,13 @@ const STR = {
     wIntro: "Moments the world never sees but that are huge for you: scenarios you faced, steps you finished, and the ones nobody knows about — write those here yourself.",
     wPh: "E.g., I answered that phone call.",
     wSave: "Save the silent victory",
-    wSelf: "added by you", wFaced: "you faced it", wDid: "you did it",
+    wSelf: "added by you", wFaced: "you faced it", wDid: "you did it", wResisted: "you resisted",
     wMore: "+ {n} more victories in the archive",
   },
 } as const;
 
 export function Progress() {
-  const { logs, experiments, checkIns, taskPlans, victories, addVictory } = useStore();
+  const { logs, experiments, checkIns, taskPlans, victories, habits, addVictory } = useStore();
   const lang = useLang();
   const L = STR[lang];
   const DISTORTIONS = getDistortions(lang);
@@ -197,6 +197,16 @@ export function Progress() {
           src: L.wDid,
         }))
     ),
+    ...habits.flatMap((h) =>
+      h.log
+        .filter((e) => e.kind === "resisted")
+        .map((e) => ({
+          key: "h" + e.id,
+          date: e.at,
+          text: h.name,
+          src: L.wResisted,
+        }))
+    ),
   ].sort((a, b) => b.date - a.date);
 
   async function handleAddVictory() {
@@ -211,7 +221,8 @@ export function Progress() {
     logs.length === 0 &&
     experiments.length === 0 &&
     checkIns.length === 0 &&
-    taskPlans.length === 0
+    taskPlans.length === 0 &&
+    habits.length === 0
   ) {
     return (
       <View className="flex-1">

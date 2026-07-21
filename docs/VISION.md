@@ -104,7 +104,7 @@ cihaz/dijital terapötik DEĞİL. Bunun pratik anlamı:
 5. ⬜ Aktivasyon stratejisi (bildirim / rutin çıpası)
 6. ⬜ İyi Hissetmek derinleştirme: dikey ok tekniği, erteleme karşıtı çizelge,
    fayda-maliyet analizi
-7. ⬜ Alışkanlık/bağımlılık modülü (Atomik Alışkanlıklar) — sonra
+7. ✅ Alışkanlık/bağımlılık modülü (Döngü: kur+kır, streak'siz) — v0.14
 8. ⬜ Mağaza yayını (EAS altyapısı hazır)
 
 ## AI Entegrasyonu (araştırma yönü — henüz karar değil)

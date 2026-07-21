@@ -138,6 +138,32 @@ Kurallar:
   form önden doldurulur.
 - İleride opt-in AI ayrıştırmayı önerebilir; manuel yol her zaman kalır.
 
+## Kaynak 2: James Clear — "Atomik Alışkanlıklar" + dürtü yönetimi (BDT)
+
+### Araç: Alışkanlık Döngüsü → **Döngü modülü** (`src/screens/Habits.tsx`)
+
+İki mod: **Kur** (kazanılacak alışkanlık) ve **Kır** (bırakılacak
+alışkanlık/bağımlılık). Bilimsel dayanaklar ve eşleme:
+
+| İlke (kaynak) | Uygulamadaki karşılığı |
+|---|---|
+| Kimlik-temelli alışkanlık (Clear: "her eylem, olmak istediğin kişiye bir oy") | Kurulumda "Kim olmak istiyorsun?" cümlesi; kartta ve dürtü anında görünür; istatistik dili "oy" metaforu |
+| İşaret → istek → tepki → ödül döngüsü (Clear) | Kur: "Neyin ardından?" (habit stacking çıpası). Kır: "Bilinen tetikleyicin?" + "Yerine ne yapacaksın?" (ikame tepki) |
+| 2 dakika kuralı (Clear) | Kur formunda "İlk 2 dakikalık adım?" alanı + yönlendirme |
+| Dürtü sörfü / urge surfing (BDT-bağımlılık; Marlatt) | Kır alışkanlığında "Dürtü anı" ekranı: "dürtü bir dalgadır — tepe yapar, kırılır, iner" + kimlik cümlesi + ikame plan + iki çıkış: Direndim / Oldu |
+| Kayma (lapse) ≠ nüks; kayma veridir (nüks önleme modeli) | "Oldu" akışı TEK soru sorar: tetikleyici neydi? (HALT-temelli çipler). Utanç metni YOK; kartta tetikleyici frekansı birikir |
+
+### Bilinçli sadakat kararları (BOZMA değil, koruma):
+
+- **Streak/zincir YOK.** "X gün üst üste" sayacı, kayma anında tüm birikimi
+  sıfırlayarak utanç üretir ve bırakmayı tetikler (abstinence violation effect).
+  Yerine: **toplam oy** ("bu hafta 4 · toplam 23"), **direnme oranı**
+  ("dürtülerin %71'ine direndin") ve 7 günlük nokta satırı (aktivite göstergesi,
+  zincir değil).
+- Direnilen her dürtü **Sessiz Başarılar**'a düşer — dünyanın görmediği zafer.
+- Tetikleyici çipleri HALT genişletmesi: yalnızlık, stres, can sıkıntısı,
+  yorgunluk, açlık, sosyal ortam, telefon/ekran, gece.
+
 ## Ses ve Üslup Kuralları (terapötik bütünlük)
 
 - **Asla suçlama, asla yapay coşku.** "Harikasın!" yok; "Kayıt kayıttır" var.

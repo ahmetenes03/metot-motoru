@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import type { MoodLog, Experiment, CheckIn, TaskPlan, Victory } from "../types";
+import type { MoodLog, Experiment, CheckIn, TaskPlan, Victory, Habit } from "../types";
 
 // Local-first: her şey cihazda AsyncStorage'da. Bulut yok.
 // (İleride şifreleme + expo-sqlite / secure-store ile sertleştirilecek — bkz docs/ARCHITECTURE.md)
@@ -10,6 +10,7 @@ const CHECKIN_KEY = "metot.checkins.v1";
 const TASK_KEY = "metot.tasks.v1";
 const ONBOARDED_KEY = "metot.onboarded.v1";
 const VICTORY_KEY = "metot.victories.v1";
+const HABIT_KEY = "metot.habits.v1";
 
 async function readList<T>(key: string): Promise<T[]> {
   try {
@@ -124,6 +125,29 @@ export async function deleteVictory(id: string): Promise<void> {
   await AsyncStorage.setItem(
     VICTORY_KEY,
     JSON.stringify(all.filter((v) => v.id !== id))
+  );
+}
+
+/* ---------- Habits (Alışkanlık döngüleri) ---------- */
+
+export async function getHabits(): Promise<Habit[]> {
+  const arr = await readList<Habit>(HABIT_KEY);
+  return arr.sort((a, b) => b.createdAt - a.createdAt);
+}
+
+export async function saveHabit(h: Habit): Promise<void> {
+  const all = await getHabits();
+  await AsyncStorage.setItem(
+    HABIT_KEY,
+    JSON.stringify([h, ...all.filter((x) => x.id !== h.id)])
+  );
+}
+
+export async function deleteHabit(id: string): Promise<void> {
+  const all = await getHabits();
+  await AsyncStorage.setItem(
+    HABIT_KEY,
+    JSON.stringify(all.filter((h) => h.id !== id))
   );
 }
 
