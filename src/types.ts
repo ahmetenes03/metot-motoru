@@ -73,6 +73,17 @@ export interface TaskPlan {
 }
 
 /**
+ * Sessiz Başarı — dünyanın görmediği ama kişi için devasa olan mikro zafer.
+ * Çoğu otomatik türetilir (sonuçlanan deney, biten adım); bu tip elle
+ * eklenenleri tutar.
+ */
+export interface Victory {
+  id: string;
+  createdAt: number;
+  text: string;
+}
+
+/**
  * Periyodik ruh hali ölçümü (PHQ-9 — Burns'ün BDC'sinin kamu malı muadili).
  * Amaç teşhis değil: iki haftalık fotoğraf + zaman içinde trend.
  */

@@ -7,6 +7,10 @@ import { uid, formatDate, cx, trUpper } from "../lib/utils";
 import { useStore } from "../lib/store";
 import { notifySuccess, tapLight } from "../lib/haptics";
 import {
+  scheduleExperimentReminder,
+  cancelExperimentReminder,
+} from "../lib/notifications";
+import {
   Button,
   Card,
   EmptyState,
@@ -32,6 +36,7 @@ export function Experiments() {
   const closed = experiments.filter((e) => e.resolvedAt != null);
 
   function confirmDelete(id: string) {
+    cancelExperimentReminder(id);
     if (Platform.OS === "web") {
       removeExperiment(id);
       return;
@@ -61,6 +66,7 @@ export function Experiments() {
           onCancel={() => setCreating(false)}
           onSave={async (exp) => {
             await upsertExperiment(exp);
+            scheduleExperimentReminder(exp.id, exp.plan);
             notifySuccess();
             setCreating(false);
           }}
@@ -110,6 +116,7 @@ export function Experiments() {
                   onCancel={() => setResolving(null)}
                   onSave={async (exp) => {
                     await upsertExperiment(exp);
+                    cancelExperimentReminder(exp.id);
                     notifySuccess();
                     setResolving(null);
                   }}

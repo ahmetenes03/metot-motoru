@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import type { MoodLog, Experiment, CheckIn, TaskPlan } from "../types";
+import type { MoodLog, Experiment, CheckIn, TaskPlan, Victory } from "../types";
 
 // Local-first: her şey cihazda AsyncStorage'da. Bulut yok.
 // (İleride şifreleme + expo-sqlite / secure-store ile sertleştirilecek — bkz docs/ARCHITECTURE.md)
@@ -9,6 +9,7 @@ const EXP_KEY = "metot.experiments.v1";
 const CHECKIN_KEY = "metot.checkins.v1";
 const TASK_KEY = "metot.tasks.v1";
 const ONBOARDED_KEY = "metot.onboarded.v1";
+const VICTORY_KEY = "metot.victories.v1";
 
 async function readList<T>(key: string): Promise<T[]> {
   try {
@@ -100,6 +101,29 @@ export async function deleteTaskPlan(id: string): Promise<void> {
   await AsyncStorage.setItem(
     TASK_KEY,
     JSON.stringify(all.filter((t) => t.id !== id))
+  );
+}
+
+/* ---------- Victories (Sessiz Başarılar — elle eklenenler) ---------- */
+
+export async function getVictories(): Promise<Victory[]> {
+  const arr = await readList<Victory>(VICTORY_KEY);
+  return arr.sort((a, b) => b.createdAt - a.createdAt);
+}
+
+export async function saveVictory(v: Victory): Promise<void> {
+  const all = await getVictories();
+  await AsyncStorage.setItem(
+    VICTORY_KEY,
+    JSON.stringify([v, ...all.filter((x) => x.id !== v.id)])
+  );
+}
+
+export async function deleteVictory(id: string): Promise<void> {
+  const all = await getVictories();
+  await AsyncStorage.setItem(
+    VICTORY_KEY,
+    JSON.stringify(all.filter((v) => v.id !== id))
   );
 }
 

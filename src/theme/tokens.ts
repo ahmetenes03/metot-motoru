@@ -36,4 +36,7 @@ export const font = {
   medium: "Inter_500Medium",
   semibold: "Inter_600SemiBold",
   bold: "Inter_700Bold",
+  // Display yüzü — başlıklar ve büyük sayılar (marka karakteri)
+  display: "SpaceGrotesk_700Bold",
+  displayMedium: "SpaceGrotesk_500Medium",
 } as const;

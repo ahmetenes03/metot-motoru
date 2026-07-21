@@ -18,11 +18,27 @@ const TR_MONTHS = [
 ];
 
 // Intl'e bağımlı kalmadan biçimlendir — bazı native motorlarda Intl eksik olabilir.
+const TR_DAYS = [
+  "Pazar",
+  "Pazartesi",
+  "Salı",
+  "Çarşamba",
+  "Perşembe",
+  "Cuma",
+  "Cumartesi",
+];
+
 export function formatDate(ts: number): string {
   const d = new Date(ts);
   const hh = d.getHours().toString().padStart(2, "0");
   const mm = d.getMinutes().toString().padStart(2, "0");
   return `${d.getDate()} ${TR_MONTHS[d.getMonth()]} ${hh}:${mm}`;
+}
+
+/** "14 Temmuz Salı" — başlık üstü tarih satırı */
+export function formatDayLong(ts: number): string {
+  const d = new Date(ts);
+  return `${d.getDate()} ${TR_MONTHS[d.getMonth()]} ${TR_DAYS[d.getDay()]}`;
 }
 
 export function cx(...parts: Array<string | false | null | undefined>): string {

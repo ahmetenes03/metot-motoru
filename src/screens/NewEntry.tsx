@@ -18,6 +18,10 @@ import {
 import { DistortionPicker } from "../components/DistortionPicker";
 import { DeepDiveModal } from "../components/DeepDiveModal";
 import { KnotModal } from "../components/KnotModal";
+import {
+  PendingThoughtsModal,
+  pendingThoughtsOf,
+} from "../components/PendingThoughtsModal";
 
 const EMOTION_PRESETS = [
   "Kaygı",
@@ -46,7 +50,7 @@ function newThought(): AutomaticThought {
 }
 
 export function NewEntry({ onSaved }: { onSaved: () => void }) {
-  const { addLog } = useStore();
+  const { addLog, logs } = useStore();
   const [lowEnergy, setLowEnergy] = useState(false);
   const [event, setEvent] = useState("");
   const [emotions, setEmotions] = useState<Emotion[]>([]);
@@ -54,6 +58,9 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
   const [saved, setSaved] = useState(false);
   const [divingId, setDivingId] = useState<string | null>(null);
   const [knotOpen, setKnotOpen] = useState(false);
+  const [pendingOpen, setPendingOpen] = useState(false);
+
+  const pendingCount = pendingThoughtsOf(logs).length;
 
   const divingThought = thoughts.find((t) => t.id === divingId);
 
@@ -183,6 +190,30 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
             </Text>
           </View>
         </Pressable>
+
+        {/* Bekleyen düşünceler kuyruğu */}
+        {pendingCount > 0 ? (
+          <Pressable
+            onPress={() => {
+              tapLight();
+              setPendingOpen(true);
+            }}
+            className="flex-row items-center gap-3 rounded-2xl border border-line bg-ink-850/70 px-4 py-3"
+          >
+            <View className="h-6 min-w-6 items-center justify-center rounded-full bg-sage-500/15 px-1.5">
+              <Text
+                className="font-inter-semibold text-[12px] text-sage-400"
+                style={{ fontVariant: ["tabular-nums"] }}
+              >
+                {pendingCount}
+              </Text>
+            </View>
+            <Text className="flex-1 font-inter-medium text-[13px] text-fog-300">
+              işlenmemiş düşünce bekliyor
+            </Text>
+            <Text className="font-inter text-[12px] text-fog-600">çalış →</Text>
+          </Pressable>
+        ) : null}
 
         {/* Düşük enerji modu */}
         <Pressable
@@ -441,6 +472,16 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
       <View className="absolute inset-x-0 bottom-0 border-t border-line bg-ink-900/95 px-4 pb-3 pt-3">
         <Button label="Kaydet" disabled={!canSave} onPress={handleSave} />
       </View>
+
+      {/* Bekleyen düşünceler */}
+      <PendingThoughtsModal
+        visible={pendingOpen}
+        onClose={() => setPendingOpen(false)}
+        onPick={(thoughtText) => {
+          setEvent("Zihin dökümü");
+          setThoughts([{ ...newThought(), text: thoughtText }]);
+        }}
+      />
 
       {/* Düğüm Çözücü */}
       <KnotModal

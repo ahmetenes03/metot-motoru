@@ -386,7 +386,7 @@ export function Ring({
         />
       </Svg>
       <Text
-        className="font-inter-bold text-[22px] text-fog-50"
+        className="font-display text-[22px] text-fog-50"
         style={{ fontVariant: ["tabular-nums"] }}
       >
         {value}

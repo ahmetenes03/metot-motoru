@@ -3,6 +3,33 @@
 > Her önemli oturumun sonunda buraya tarihli kayıt düş: ne yapıldı, hangi karar
 > neden alındı, ne yarım kaldı. Gelecekteki oturumlar buradan devam eder.
 
+## 2026-07-22 — v0.12: Bekleyen düşünceler + Sessiz Başarılar + bildirimler + tasarım v3
+
+**Bekleyen düşünceler** (`PendingThoughtsModal.tsx`): işlenmemiş düşünceler
+(rasyonel cevapsız + çarpıtmasız + yeniden puansız) Kayıt'ta sayaçlı satır
+olarak görünür; seçilen düşünce KAYNAĞINDAN ÇIKARILIP forma taşınır — kuyruk
+gerçekten erir. Düğüm Çözücü'nün açık bıraktığı döngü kapandı.
+
+**Sessiz Başarılar** (İlerleme; manifesto 4. sütunu): otomatik türetilen
+(sonuçlanan deney "yüzleştin", biten adım "yaptın") + elle eklenen zaferler
+(`Victory` tipi, metot.victories.v1, yedeklemeye dahil). Son 8 gösterilir.
+
+**Bildirimler** (`src/lib/notifications.ts`, local — Expo Go'da çalışır):
+(1) haftalık ölçüm hatırlatması Pazar 20:00 (dişli modalında opt-in toggle,
+izin akışı orada); (2) deney mühürlenince +24s tek seferlik "tahminin
+bekliyor" (sonuçlanınca/silinince iptal; Düğüm senaryoları dahil).
+Web'de sessizce devre dışı. İzin istenmemişse deney hatırlatması sessiz kalır.
+
+**Tasarım v3:** Space Grotesk display fontu (başlıklar/büyük sayılar; tailwind
+font-display), dikey zemin gradyanı + %5 opasiteli dev marka filigranı,
+başlıkta Türkçe tarih satırı (formatDayLong — Intl'siz), aktif sekme sage
+hap (bg-sage-500/15 + sage-300 metin).
+
+**Doğrulama:** web uçtan uca — kuyruk (dök→sınıfla→kuyruk 1→seç→form doldu→
+kuyruk eridi), Sessiz Başarılar (manuel zafer "kendin ekledin" kaynağıyla
+listede), tarih satırı + gradyanlar render. Bildirimler yalnızca native —
+telefonda test edilecek.
+
 ## 2026-07-14 — v0.11: Türkçe tipografi + tab radius + "Nasıl çalışır?" rehberleri
 
 Kullanıcı geri bildirimi üzerine düzeltme turu:

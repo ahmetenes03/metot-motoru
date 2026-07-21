@@ -6,6 +6,7 @@ import { uid, cx } from "../lib/utils";
 import { useStore } from "../lib/store";
 import { colors } from "../theme/tokens";
 import { notifySuccess, tapLight } from "../lib/haptics";
+import { scheduleExperimentReminder } from "../lib/notifications";
 import { Button, PressableScale, SectionHeader, TextArea } from "./ui";
 
 /**
@@ -159,13 +160,15 @@ export function KnotModal({
 
     // Senaryolar → test edilecek tahminler
     for (const f of scenarios) {
+      const expId = uid();
       await upsertExperiment({
-        id: uid(),
+        id: expId,
         createdAt: now,
         plan: "Bu senaryoyu gerçekle test et",
         prediction: f.text,
         predictedSeverity: 70,
       });
+      scheduleExperimentReminder(expId, f.text);
     }
 
     setSaving(false);

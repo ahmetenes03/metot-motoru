@@ -165,7 +165,7 @@ export function CheckInModal({
               {/* Sonuç */}
               <View className="items-center py-6">
                 <Text
-                  className="font-inter-bold text-[56px] text-fog-50"
+                  className="font-display text-[56px] text-fog-50"
                   style={{ fontVariant: ["tabular-nums"] }}
                 >
                   {total}

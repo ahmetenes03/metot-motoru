@@ -80,7 +80,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
           <View className="h-14 w-14 items-center justify-center rounded-2xl border border-line bg-ink-850">
             <slide.Icon size={26} color={colors.sage400} strokeWidth={1.8} />
           </View>
-          <Text className="font-inter-bold text-[26px] leading-tight tracking-tight text-fog-50">
+          <Text className="font-display text-[27px] leading-tight tracking-tight text-fog-50">
             {slide.title}
           </Text>
           <Text className="font-inter text-[15px] leading-relaxed text-fog-300">

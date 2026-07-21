@@ -1,14 +1,16 @@
 import { Platform } from "react-native";
-import type { MoodLog, Experiment, CheckIn, TaskPlan } from "../types";
+import type { MoodLog, Experiment, CheckIn, TaskPlan, Victory } from "../types";
 import {
   getMoodLogs,
   getExperiments,
   getCheckIns,
   getTaskPlans,
+  getVictories,
   saveMoodLog,
   saveExperiment,
   saveCheckIn,
   saveTaskPlan,
+  saveVictory,
 } from "./storage";
 
 /**
@@ -28,6 +30,7 @@ interface BackupFile {
   /** eski yedeklerde olmayabilir */
   checkIns?: CheckIn[];
   taskPlans?: TaskPlan[];
+  victories?: Victory[];
 }
 
 function fileName(): string {
@@ -37,12 +40,14 @@ function fileName(): string {
 }
 
 export async function exportBackup(): Promise<{ ok: boolean; message: string }> {
-  const [moodLogs, experiments, checkIns, taskPlans] = await Promise.all([
-    getMoodLogs(),
-    getExperiments(),
-    getCheckIns(),
-    getTaskPlans(),
-  ]);
+  const [moodLogs, experiments, checkIns, taskPlans, victories] =
+    await Promise.all([
+      getMoodLogs(),
+      getExperiments(),
+      getCheckIns(),
+      getTaskPlans(),
+      getVictories(),
+    ]);
   const payload: BackupFile = {
     app: "metot-motoru",
     version: FORMAT_VERSION,
@@ -51,6 +56,7 @@ export async function exportBackup(): Promise<{ ok: boolean; message: string }> 
     experiments,
     checkIns,
     taskPlans,
+    victories,
   };
   const json = JSON.stringify(payload, null, 2);
 
@@ -154,6 +160,9 @@ export async function importBackup(): Promise<{ ok: boolean; message: string }> 
       await saveTaskPlan(t);
       addedTasks++;
     }
+  }
+  for (const v of data.victories ?? []) {
+    if (v?.id) await saveVictory(v);
   }
 
   const added = addedLogs + addedExps + addedChecks + addedTasks;

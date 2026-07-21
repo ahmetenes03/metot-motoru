@@ -35,6 +35,18 @@ Inter (Google Fonts, statik ağırlıklar). NativeWind sınıfları:
 - Yardımcı: 11-13px, fog-500/600
 - Sayılar: her zaman `fontVariant: ["tabular-nums"]`
 
+## Tasarım v3 İmza Katmanı (v0.12)
+
+- **Display yüzü:** Space Grotesk (500/700) — ekran başlıkları, büyük sayılar
+  (Stat, Ring, PHQ toplam), onboarding başlıkları. Gövde her zaman Inter.
+  İki yüzden fazlası YASAK.
+- **Zemin:** düz renk değil — dikey gradyan (#111823→#0b0f14→#07090d) +
+  sağ üstte %5 opasiteli dev marka filigranı. İçerik kartları bu zeminin
+  ÜSTÜNDE yüzer (tab bar bg-ink-850/90 yarı saydam).
+- **Başlıkta tarih satırı:** "22 Temmuz Salı" — mikro, tracking-widest, fog-600.
+- **Aktif sekme:** sage hap (bg-sage-500/15 + text-sage-300) — nötr gri değil,
+  marka rengi.
+
 ## Türkçe Tipografi Kuralları (v0.11 — pazarlıksız)
 
 - **CSS `uppercase` YASAK**: textTransform Türkçe locale bilmez, i→I yapar

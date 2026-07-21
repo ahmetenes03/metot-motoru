@@ -1,8 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
 import { X } from "lucide-react-native";
 import { useStore } from "../lib/store";
 import { exportBackup, importBackup } from "../lib/backup";
+import {
+  isWeeklyEnabled,
+  enableWeekly,
+  disableWeekly,
+} from "../lib/notifications";
+import { Platform } from "react-native";
 import { colors } from "../theme/tokens";
 import { Button, SectionHeader } from "./ui";
 import { cx } from "../lib/utils";
@@ -26,6 +32,27 @@ export function DataModal({
   const [status, setStatus] = useState<{ ok: boolean; message: string } | null>(
     null
   );
+  const [weeklyOn, setWeeklyOn] = useState(false);
+
+  useEffect(() => {
+    if (visible) isWeeklyEnabled().then(setWeeklyOn);
+  }, [visible]);
+
+  async function toggleWeekly() {
+    if (weeklyOn) {
+      await disableWeekly();
+      setWeeklyOn(false);
+      setStatus({ ok: true, message: "Haftalık hatırlatma kapatıldı." });
+    } else {
+      const ok = await enableWeekly();
+      setWeeklyOn(ok);
+      setStatus(
+        ok
+          ? { ok: true, message: "Her Pazar 20:00'de nazikçe hatırlatacağım." }
+          : { ok: false, message: "Bildirim izni verilmedi — ayarlardan açabilirsin." }
+      );
+    }
+  }
 
   async function handleExport() {
     setBusy(true);
@@ -129,6 +156,37 @@ export function DataModal({
             e-postan, bilgisayarın) koy. Geri yükleme mevcut kayıtları silmez —
             sadece eksik olanları ekler.
           </Text>
+
+          {Platform.OS !== "web" ? (
+            <View className="mt-5 border-t border-line pt-4">
+              <Pressable
+                onPress={toggleWeekly}
+                className="flex-row items-center justify-between"
+              >
+                <View className="flex-1 pr-3">
+                  <Text className="font-inter-medium text-[13px] text-fog-100">
+                    Haftalık ölçüm hatırlatması
+                  </Text>
+                  <Text className="mt-0.5 font-inter text-[11px] text-fog-600">
+                    Pazar 20:00 · tek bildirim, suçlama yok
+                  </Text>
+                </View>
+                <View
+                  className={cx(
+                    "h-6 w-11 justify-center rounded-full px-0.5",
+                    weeklyOn ? "bg-sage-500" : "bg-ink-700"
+                  )}
+                >
+                  <View
+                    className={cx(
+                      "h-5 w-5 rounded-full bg-ink-950",
+                      weeklyOn ? "self-end" : "self-start"
+                    )}
+                  />
+                </View>
+              </Pressable>
+            </View>
+          ) : null}
 
           <View className="mt-5 border-t border-line pt-4">
             <Pressable onPress={onReplayOnboarding} hitSlop={6}>

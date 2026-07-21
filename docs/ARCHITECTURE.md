@@ -26,6 +26,7 @@ src/
     store.tsx           # StoreProvider + useStore() (+refresh: içe aktarım sonrası)
     utils.ts            # uid, formatDate (Intl KULLANMA — aşağıya bak), cx
     haptics.ts          # dokunuş geri bildirimi (web'de no-op)
+    notifications.ts    # local hatırlatmalar (haftalık ölçüm + deney; web'de no-op)
     backup.ts           # JSON dışa/içe aktarma (paylaşım sayfası; buluta otomatik gönderim YOK)
   components/
     ui.tsx              # Button, Card, SectionHeader, Field, TextArea, Slider, Pill, EmptyState
@@ -41,7 +42,8 @@ docs/                   # BU klasör — her karar buraya
 ## Veri Modeli
 
 Tek kaynak: `src/types.ts`. Depolama anahtarları versiyonlu (`metot.moodLogs.v1`,
-`metot.experiments.v1`, `metot.checkins.v1`) — şema değişirse yeni anahtar +
+`metot.experiments.v1`, `metot.checkins.v1`, `metot.tasks.v1`,
+`metot.victories.v1`, `metot.reminders.v1`) — şema değişirse yeni anahtar +
 migrasyon yaz, eskiyi sessizce bozma.
 
 ## Kritik Teknik Kararlar ve Tuzaklar

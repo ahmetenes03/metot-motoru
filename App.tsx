@@ -14,6 +14,13 @@ import {
   Inter_700Bold,
 } from "@expo-google-fonts/inter";
 import {
+  SpaceGrotesk_500Medium,
+  SpaceGrotesk_700Bold,
+} from "@expo-google-fonts/space-grotesk";
+import { LinearGradient } from "expo-linear-gradient";
+import { initNotifications } from "./src/lib/notifications";
+import { formatDayLong } from "./src/lib/utils";
+import {
   PenLine,
   FlaskConical,
   ListChecks,
@@ -59,12 +66,15 @@ export default function App() {
     Inter_500Medium,
     Inter_600SemiBold,
     Inter_700Bold,
+    SpaceGrotesk_500Medium,
+    SpaceGrotesk_700Bold,
   });
   // null = yükleniyor, false = onboarding göster, true = uygulama
   const [onboarded, setOnboardedState] = useState<boolean | null>(null);
 
   useEffect(() => {
     getOnboarded().then(setOnboardedState);
+    initNotifications();
   }, []);
 
   const ready = fontsLoaded && onboarded !== null;
@@ -98,14 +108,29 @@ function Root({ onReplayOnboarding }: { onReplayOnboarding: () => void }) {
   const { title, sub } = TITLES[tab];
 
   return (
-    <SafeAreaView className="flex-1 bg-ink-900" edges={["top", "bottom"]}>
+    <SafeAreaView className="flex-1 bg-ink-950" edges={["top", "bottom"]}>
+      {/* Derin zemin: dikey gradyan + silik marka filigranı */}
+      <LinearGradient
+        colors={["#111823", "#0b0f14", "#07090d"]}
+        locations={[0, 0.45, 1]}
+        style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}
+      />
+      <View
+        pointerEvents="none"
+        style={{ position: "absolute", top: -60, right: -90, opacity: 0.05 }}
+      >
+        <BrandMark size={340} />
+      </View>
       <View className="mx-auto w-full max-w-2xl flex-1">
         {/* Başlık */}
         <View className="px-5 pb-4 pt-3">
+          <Text className="mb-1 font-inter-medium text-[11px] tracking-widest text-fog-600">
+            {formatDayLong(Date.now())}
+          </Text>
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-2.5">
               <BrandMark size={20} />
-              <Text className="font-inter-bold text-[22px] tracking-tight text-fog-50">
+              <Text className="font-display text-[24px] tracking-tight text-fog-50">
                 {title}
               </Text>
             </View>
@@ -152,7 +177,7 @@ function Root({ onReplayOnboarding }: { onReplayOnboarding: () => void }) {
         {/* Yüzen hap sekme çubuğu */}
         <View className="px-3 pb-2 pt-1.5">
           <View
-            className="flex-row border border-line bg-ink-850 p-1.5"
+            className="flex-row border border-line bg-ink-850/90 p-1.5"
             style={{ borderRadius: 26 }}
           >
             {TABS.map(({ id, label, Icon }) => {
@@ -167,7 +192,10 @@ function Root({ onReplayOnboarding }: { onReplayOnboarding: () => void }) {
                   className="flex-1"
                 >
                   <View
-                    className={cx("items-center gap-1 py-2", active && "bg-ink-700")}
+                    className={cx(
+                      "items-center gap-1 py-2",
+                      active && "bg-sage-500/15"
+                    )}
                     style={{ borderRadius: 20 }}
                   >
                     <Icon
@@ -179,7 +207,7 @@ function Root({ onReplayOnboarding }: { onReplayOnboarding: () => void }) {
                       className={cx(
                         "text-[10px]",
                         active
-                          ? "font-inter-semibold text-sage-400"
+                          ? "font-inter-semibold text-sage-300"
                           : "font-inter-medium text-fog-600"
                       )}
                     >

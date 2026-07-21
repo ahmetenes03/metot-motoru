@@ -1,14 +1,26 @@
 import { useState } from "react";
+import type { Victory } from "../types";
 import { ScrollView, Text, View } from "react-native";
 import { useStore } from "../lib/store";
 import { DISTORTIONS } from "../data/distortions";
 import { phq9Band } from "../data/phq9";
-import { Button, Card, EmptyState, Ring, SectionHeader } from "../components/ui";
+import {
+  Button,
+  Card,
+  EmptyState,
+  Ring,
+  SectionHeader,
+  TextArea,
+} from "../components/ui";
+import { uid } from "../lib/utils";
+import { formatDate } from "../lib/utils";
+import { notifySuccess } from "../lib/haptics";
 import { CheckInModal } from "../components/CheckInModal";
 import { cx } from "../lib/utils";
 
 export function Progress() {
-  const { logs, experiments, checkIns, taskPlans } = useStore();
+  const { logs, experiments, checkIns, taskPlans, victories, addVictory } = useStore();
+  const [victoryText, setVictoryText] = useState("");
   const [measureOpen, setMeasureOpen] = useState(false);
 
   const allThoughts = logs.flatMap((l) => l.thoughts);
@@ -85,6 +97,42 @@ export function Progress() {
     ? Math.floor((Date.now() - latest.createdAt) / 86_400_000)
     : null;
   const trend = [...checkIns].slice(0, 8).reverse(); // eskiden yeniye son 8
+
+  // Sessiz Başarılar: otomatik türetilen + elle eklenen mikro zaferler
+  const silentWins: { key: string; date: number; text: string; src: string }[] = [
+    ...victories.map((v) => ({
+      key: "v" + v.id,
+      date: v.createdAt,
+      text: v.text,
+      src: "kendin ekledin",
+    })),
+    ...experiments
+      .filter((e) => e.resolvedAt != null)
+      .map((e) => ({
+        key: "e" + e.id,
+        date: e.resolvedAt ?? 0,
+        text: e.plan === "Bu senaryoyu gerçekle test et" ? e.prediction : e.plan,
+        src: "yüzleştin",
+      })),
+    ...taskPlans.flatMap((p) =>
+      p.steps
+        .filter((st) => st.doneAt != null)
+        .map((st) => ({
+          key: "s" + st.id,
+          date: st.doneAt ?? 0,
+          text: st.text,
+          src: "yaptın",
+        }))
+    ),
+  ].sort((a, b) => b.date - a.date);
+
+  async function handleAddVictory() {
+    if (!victoryText.trim()) return;
+    const v: Victory = { id: uid(), createdAt: Date.now(), text: victoryText.trim() };
+    await addVictory(v);
+    notifySuccess();
+    setVictoryText("");
+  }
 
   if (
     logs.length === 0 &&
@@ -234,6 +282,54 @@ export function Progress() {
         </View>
       ) : null}
 
+      {/* Sessiz Başarılar — dünyanın görmediği zaferler */}
+      <View className="gap-3">
+        <SectionHeader title="Sessiz başarılar" hint={silentWins.length > 0 ? `${silentWins.length}` : undefined} />
+        <Card className="gap-3">
+          <Text className="font-inter text-[13px] leading-relaxed text-fog-500">
+            Dünyanın görmediği ama senin için büyük olan anlar: yüzleştiğin
+            senaryolar, bitirdiğin adımlar, bir de kimsenin bilmediği o anlar —
+            onları buraya sen yaz.
+          </Text>
+          <View className="gap-2">
+            <TextArea
+              value={victoryText}
+              onChangeText={setVictoryText}
+              placeholder="Örn: O telefona cevap verdim."
+              className="min-h-[48px]"
+            />
+            <Button
+              variant="subtle"
+              label="Sessiz zaferi kaydet"
+              disabled={!victoryText.trim()}
+              onPress={handleAddVictory}
+            />
+          </View>
+          {silentWins.length > 0 ? (
+            <View className="gap-2 border-t border-line pt-3">
+              {silentWins.slice(0, 8).map((w) => (
+                <View key={w.key} className="flex-row items-start gap-2.5">
+                  <View className="mt-1.5 h-1.5 w-1.5 rounded-full bg-amber" />
+                  <View className="flex-1">
+                    <Text className="font-inter text-[13px] leading-snug text-fog-100">
+                      {w.text}
+                    </Text>
+                    <Text className="mt-0.5 font-inter text-[11px] text-fog-600">
+                      {formatDate(w.date)} · {w.src}
+                    </Text>
+                  </View>
+                </View>
+              ))}
+              {silentWins.length > 8 ? (
+                <Text className="font-inter text-[11px] text-fog-600">
+                  + {silentWins.length - 8} zafer daha arşivde
+                </Text>
+              ) : null}
+            </View>
+          ) : null}
+        </Card>
+      </View>
+
       {/* Çarpıtma frekansı */}
       {ranked.length > 0 ? (
         <View className="gap-3">
@@ -348,7 +444,7 @@ function Stat({
     <Card className="flex-1 items-center px-2 py-4">
       <Text
         className={
-          "font-inter-bold text-2xl " + (accent ? "text-sage-400" : "text-fog-100")
+          "font-display text-2xl " + (accent ? "text-sage-400" : "text-fog-100")
         }
         style={{ fontVariant: ["tabular-nums"] }}
       >
