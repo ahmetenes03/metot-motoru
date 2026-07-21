@@ -6,6 +6,7 @@ import { useStore } from "../lib/store";
 import { colors } from "../theme/tokens";
 import { tapLight } from "../lib/haptics";
 import { PressableScale, SectionHeader } from "./ui";
+import { useLang } from "../i18n";
 
 /**
  * İşlenmemiş düşünceler kuyruğu: Düğüm Çözücü'nün (veya düşük enerji gününün)
@@ -43,6 +44,21 @@ export function PendingThoughtsModal({
 }) {
   const { logs, addLog } = useStore();
   const pending = pendingThoughtsOf(logs);
+  const lang = useLang();
+  const L = {
+    tr: {
+      title: "Bekleyen düşünceler",
+      intro:
+        "Döküp bıraktığın, henüz çalışılmamış düşünceler. Birini seç — forma taşıyayım, üzerinde çalış. Acele yok: burada durmaları da sorun değil.",
+      empty: "Kuyruk boş — her düşünceyle yüzleşilmiş.",
+    },
+    en: {
+      title: "Waiting thoughts",
+      intro:
+        "Thoughts you dumped but haven't worked on yet. Pick one — I'll carry it into the form. No rush: it's fine for them to sit here.",
+      empty: "The queue is empty — every thought has been faced.",
+    },
+  }[lang];
 
   async function pick(log: MoodLog, thought: AutomaticThought) {
     tapLight();
@@ -60,7 +76,7 @@ export function PendingThoughtsModal({
       <View className="flex-1 bg-ink-950/95">
         <View className="mx-auto w-full max-w-md flex-1 px-6 pt-16">
           <View className="mb-2 flex-row items-center justify-between">
-            <SectionHeader title="Bekleyen düşünceler" hint={`${pending.length}`} />
+            <SectionHeader title={L.title} hint={`${pending.length}`} />
             <Pressable
               onPress={onClose}
               hitSlop={10}
@@ -71,15 +87,13 @@ export function PendingThoughtsModal({
           </View>
 
           <Text className="mb-5 font-inter text-[13px] leading-relaxed text-fog-500">
-            Döküp bıraktığın, henüz çalışılmamış düşünceler. Birini seç — forma
-            taşıyayım, üzerinde çalış. Acele yok: burada durmaları da sorun
-            değil.
+            {L.intro}
           </Text>
 
           <ScrollView showsVerticalScrollIndicator={false} contentContainerClassName="gap-2.5 pb-10">
             {pending.length === 0 ? (
               <Text className="py-8 text-center font-inter text-[13px] text-fog-600">
-                Kuyruk boş — her düşünceyle yüzleşilmiş.
+                {L.empty}
               </Text>
             ) : (
               pending.map(({ log, thought }) => (

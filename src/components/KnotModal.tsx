@@ -8,6 +8,7 @@ import { colors } from "../theme/tokens";
 import { notifySuccess, tapLight } from "../lib/haptics";
 import { scheduleExperimentReminder } from "../lib/notifications";
 import { Button, PressableScale, SectionHeader, TextArea } from "./ui";
+import { useLang, type Lang } from "../i18n";
 
 /**
  * Düğüm Çözücü — sıfır kararlı kriz girişi.
@@ -20,42 +21,74 @@ type Kind = "emotion" | "thought" | "task" | "scenario" | "skip";
 type Frag = { text: string; kind?: Kind };
 type Phase = "dump" | "sort" | "done";
 
-const KIND_OPTIONS: {
-  kind: Kind;
-  label: string;
-  desc: string;
-  tone: string;
-  activeText: string;
-}[] = [
-  {
-    kind: "emotion",
-    label: "Duygu",
-    desc: "hissettiğim bir şey",
-    tone: "border-clay/50 bg-clay/10",
-    activeText: "text-fog-100",
+type KindOption = { kind: Kind; label: string; desc: string; tone: string };
+
+function kindOptions(lang: Lang): KindOption[] {
+  const tones = {
+    emotion: "border-clay/50 bg-clay/10",
+    thought: "border-line bg-ink-850",
+    task: "border-sage-600/50 bg-sage-500/10",
+    scenario: "border-amber/40 bg-amber/10",
+  } as const;
+  if (lang === "tr")
+    return [
+      { kind: "emotion", label: "Duygu", desc: "hissettiğim bir şey", tone: tones.emotion },
+      { kind: "thought", label: "Düşünce", desc: "kafamda dönen bir cümle", tone: tones.thought },
+      { kind: "task", label: "Yapılacak iş", desc: "yapmam gereken somut bir şey", tone: tones.task },
+      { kind: "scenario", label: "Felaket senaryosu", desc: "olacağından korktuğum şey", tone: tones.scenario },
+    ];
+  return [
+    { kind: "emotion", label: "Feeling", desc: "something I'm feeling", tone: tones.emotion },
+    { kind: "thought", label: "Thought", desc: "a sentence looping in my head", tone: tones.thought },
+    { kind: "task", label: "Task", desc: "something concrete I need to do", tone: tones.task },
+    { kind: "scenario", label: "Catastrophe scenario", desc: "something I fear will happen", tone: tones.scenario },
+  ];
+}
+
+const KNOT_STR = {
+  tr: {
+    title: "Düğüm çözücü",
+    dumpTitle: "Kafandakini olduğu gibi dök.",
+    dumpBody:
+      "Cümle kurma. Sıralama. Düzeltme yok. Her şeyi alt alta yaz — duygu, iş, korku, düşünce, ne varsa. Ayırma işini ben yapacağım.",
+    dumpPh: "rapor bitmedi\nkalbim sıkışıyor\nherkes benden iyi\nfaturayı ödemem lazım\nyarın rezil olacağım",
+    dumped: "Döktüm — ayrıştır",
+    whatIs: "Bu parça ne?",
+    skip: "bunu at — önemli değil",
+    doneTitle: "Kafanda sıfır parça kaldı.",
+    doneBody: "Hepsi yerinde — hiçbiri kaybolmadı, hiçbirini şu an taşıman gerekmiyor:",
+    sumEmotion: "duygu", sumEmotionDest: "Kayıt'a işlendi",
+    sumThought: "düşünce", sumThoughtDest: "Kayıt'a işlendi — istediğinde çalışırsın",
+    sumTask: "iş", sumTaskDest: "Görev'e adım olarak eklendi",
+    sumScenario: "senaryo", sumScenarioDest: "Deney'e tahmin olarak mühürlendi",
+    workNow: "En üstteki düşünceyle şimdi çalış",
+    enough: "Bugünlük bu kadar yeter",
+    dumpEvent: "Zihin dökümü",
+    fromDump: "Bu senaryoyu gerçekle test et",
+    fromDumpTask: "Zihin dökümünden gelenler",
   },
-  {
-    kind: "thought",
-    label: "Düşünce",
-    desc: "kafamda dönen bir cümle",
-    tone: "border-line bg-ink-850",
-    activeText: "text-fog-100",
+  en: {
+    title: "Knot untangler",
+    dumpTitle: "Dump what's in your head, as is.",
+    dumpBody:
+      "No sentences. No order. No editing. Write everything line by line — feelings, tasks, fears, thoughts, whatever's there. I'll do the sorting.",
+    dumpPh: "report isn't done\nmy chest feels tight\neveryone is better than me\nneed to pay that bill\nI'll embarrass myself tomorrow",
+    dumped: "Dumped — sort it",
+    whatIs: "What is this piece?",
+    skip: "toss this — not important",
+    doneTitle: "Zero pieces left in your head.",
+    doneBody: "Everything is in its place — nothing lost, nothing you have to carry right now:",
+    sumEmotion: "feeling", sumEmotionDest: "filed into Log",
+    sumThought: "thought", sumThoughtDest: "filed into Log — work on it whenever",
+    sumTask: "task", sumTaskDest: "added to Tasks as a step",
+    sumScenario: "scenario", sumScenarioDest: "sealed into Experiments as a prediction",
+    workNow: "Work on the top thought now",
+    enough: "That's enough for today",
+    dumpEvent: "Mind dump",
+    fromDump: "Test this scenario against reality",
+    fromDumpTask: "From the mind dump",
   },
-  {
-    kind: "task",
-    label: "Yapılacak iş",
-    desc: "yapmam gereken somut bir şey",
-    tone: "border-sage-600/50 bg-sage-500/10",
-    activeText: "text-fog-100",
-  },
-  {
-    kind: "scenario",
-    label: "Felaket senaryosu",
-    desc: "olacağından korktuğum şey",
-    tone: "border-amber/40 bg-amber/10",
-    activeText: "text-fog-100",
-  },
-];
+} as const;
 
 export function KnotModal({
   visible,
@@ -68,6 +101,9 @@ export function KnotModal({
   onWorkThought: (thought: string) => void;
 }) {
   const { addLog, upsertTaskPlan, upsertExperiment } = useStore();
+  const lang = useLang();
+  const L = KNOT_STR[lang];
+  const KIND_OPTIONS = kindOptions(lang);
   const [phase, setPhase] = useState<Phase>("dump");
   const [dump, setDump] = useState("");
   const [frags, setFrags] = useState<Frag[]>([]);
@@ -136,7 +172,7 @@ export function KnotModal({
       await addLog({
         id: uid(),
         createdAt: now,
-        event: "Zihin dökümü",
+        event: L.dumpEvent,
         emotions: emo,
         thoughts: th,
         lowEnergy: true, // döküm anı tanım gereği düşük kapasite anıdır — suçlama yok
@@ -148,7 +184,7 @@ export function KnotModal({
       await upsertTaskPlan({
         id: uid(),
         createdAt: now,
-        task: "Zihin dökümünden gelenler",
+        task: L.fromDumpTask,
         steps: tasks.map((f) => ({
           id: uid(),
           text: f.text,
@@ -164,7 +200,7 @@ export function KnotModal({
       await upsertExperiment({
         id: expId,
         createdAt: now,
-        plan: "Bu senaryoyu gerçekle test et",
+        plan: L.fromDump,
         prediction: f.text,
         predictedSeverity: 70,
       });
@@ -208,7 +244,7 @@ export function KnotModal({
             ) : (
               <View className="h-9 w-9" />
             )}
-            <SectionHeader title="Düğüm çözücü" />
+            <SectionHeader title={L.title} />
             <Pressable
               onPress={close}
               hitSlop={10}
@@ -221,22 +257,21 @@ export function KnotModal({
           {phase === "dump" ? (
             <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="pb-10">
               <Text className="mb-2 font-inter-bold text-[22px] leading-tight text-fog-50">
-                Kafandakini olduğu gibi dök.
+                {L.dumpTitle}
               </Text>
               <Text className="mb-5 font-inter text-[14px] leading-relaxed text-fog-500">
-                Cümle kurma. Sıralama. Düzeltme yok. Her şeyi alt alta yaz —
-                duygu, iş, korku, düşünce, ne varsa. Ayırma işini ben yapacağım.
+                {L.dumpBody}
               </Text>
               <TextArea
                 value={dump}
                 onChangeText={setDump}
                 autoFocus
                 className="min-h-[220px]"
-                placeholder={"rapor bitmedi\nkalbim sıkışıyor\nherkes benden iyi\nfaturayı ödemem lazım\nyarın rezil olacağım"}
+                placeholder={L.dumpPh}
               />
               <View className="mt-5">
                 <Button
-                  label="Döktüm — ayrıştır"
+                  label={L.dumped}
                   disabled={dump.trim().length === 0}
                   onPress={startSort}
                 />
@@ -247,7 +282,7 @@ export function KnotModal({
           {phase === "sort" && frag ? (
             <View className="flex-1">
               <Text className="mb-1 font-inter text-[12px] text-fog-600">
-                Bu parça ne?
+                {L.whatIs}
               </Text>
               <Text className="mb-6 font-inter-semibold text-[19px] leading-relaxed text-fog-100">
                 “{frag.text}”
@@ -273,7 +308,7 @@ export function KnotModal({
                 ))}
                 <Pressable onPress={() => pick("skip")} className="items-center py-2">
                   <Text className="font-inter text-[12px] text-fog-600">
-                    bunu at — önemli değil
+                    {L.skip}
                   </Text>
                 </Pressable>
               </View>
@@ -290,39 +325,38 @@ export function KnotModal({
           {phase === "done" ? (
             <ScrollView showsVerticalScrollIndicator={false} contentContainerClassName="pb-10">
               <Text className="mb-2 font-inter-bold text-[22px] leading-tight text-fog-50">
-                Kafanda sıfır parça kaldı.
+                {L.doneTitle}
               </Text>
               <Text className="mb-5 font-inter text-[14px] leading-relaxed text-fog-500">
-                Hepsi yerinde — hiçbiri kaybolmadı, hiçbirini şu an taşıman
-                gerekmiyor:
+                {L.doneBody}
               </Text>
 
               <View className="gap-2">
                 {counts.emotion > 0 ? (
-                  <SummaryRow n={counts.emotion} label="duygu" dest="Kayıt'a işlendi" />
+                  <SummaryRow n={counts.emotion} label={L.sumEmotion} dest={L.sumEmotionDest} />
                 ) : null}
                 {counts.thought > 0 ? (
-                  <SummaryRow n={counts.thought} label="düşünce" dest="Kayıt'a işlendi — istediğinde çalışırsın" />
+                  <SummaryRow n={counts.thought} label={L.sumThought} dest={L.sumThoughtDest} />
                 ) : null}
                 {counts.task > 0 ? (
-                  <SummaryRow n={counts.task} label="iş" dest="Görev'e adım olarak eklendi" />
+                  <SummaryRow n={counts.task} label={L.sumTask} dest={L.sumTaskDest} />
                 ) : null}
                 {counts.scenario > 0 ? (
-                  <SummaryRow n={counts.scenario} label="senaryo" dest="Deney'e tahmin olarak mühürlendi" />
+                  <SummaryRow n={counts.scenario} label={L.sumScenario} dest={L.sumScenarioDest} />
                 ) : null}
               </View>
 
               <View className="mt-6 gap-3">
                 {firstThought ? (
                   <Button
-                    label="En üstteki düşünceyle şimdi çalış"
+                    label={L.workNow}
                     disabled={saving}
                     onPress={() => handleFinish(true)}
                   />
                 ) : null}
                 <Button
                   variant="ghost"
-                  label="Bugünlük bu kadar yeter"
+                  label={L.enough}
                   disabled={saving}
                   onPress={() => handleFinish(false)}
                 />

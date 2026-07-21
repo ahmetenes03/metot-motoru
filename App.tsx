@@ -19,6 +19,7 @@ import {
 } from "@expo-google-fonts/space-grotesk";
 import { LinearGradient } from "expo-linear-gradient";
 import { initNotifications } from "./src/lib/notifications";
+import { LangProvider, loadStoredLang, useLang, type Lang } from "./src/i18n";
 import { formatDayLong } from "./src/lib/utils";
 import {
   PenLine,
@@ -44,21 +45,36 @@ import { cx } from "./src/lib/utils";
 
 type Tab = "new" | "experiments" | "tasks" | "history" | "progress";
 
-const TABS: { id: Tab; label: string; Icon: typeof PenLine }[] = [
-  { id: "new", label: "Kayıt", Icon: PenLine },
-  { id: "experiments", label: "Deney", Icon: FlaskConical },
-  { id: "tasks", label: "Görev", Icon: ListChecks },
-  { id: "history", label: "Arşiv", Icon: Archive },
-  { id: "progress", label: "İlerleme", Icon: TrendingUp },
-];
+function tabsFor(lang: Lang): { id: Tab; label: string; Icon: typeof PenLine }[] {
+  const l = lang === "tr"
+    ? { new: "Kayıt", experiments: "Deney", tasks: "Görev", history: "Arşiv", progress: "İlerleme" }
+    : { new: "Log", experiments: "Test", tasks: "Tasks", history: "Archive", progress: "Progress" };
+  return [
+    { id: "new", label: l.new, Icon: PenLine },
+    { id: "experiments", label: l.experiments, Icon: FlaskConical },
+    { id: "tasks", label: l.tasks, Icon: ListChecks },
+    { id: "history", label: l.history, Icon: Archive },
+    { id: "progress", label: l.progress, Icon: TrendingUp },
+  ];
+}
 
-const TITLES: Record<Tab, { title: string; sub: string }> = {
-  new: { title: "Günlük Kayıt", sub: "olay · duygu · düşünce" },
-  experiments: { title: "Beklenen vs Gerçek", sub: "beynin kehanetlerini test et" },
-  tasks: { title: "Erteleme", sub: "böl, tahmin et, çürüt" },
-  history: { title: "Arşiv", sub: "kanıtların birikiyor" },
-  progress: { title: "İlerleme", sub: "örüntüler ve kanıt" },
-};
+function titlesFor(lang: Lang): Record<Tab, { title: string; sub: string }> {
+  if (lang === "tr")
+    return {
+      new: { title: "Günlük Kayıt", sub: "olay · duygu · düşünce" },
+      experiments: { title: "Beklenen vs Gerçek", sub: "beynin kehanetlerini test et" },
+      tasks: { title: "Erteleme", sub: "böl, tahmin et, çürüt" },
+      history: { title: "Arşiv", sub: "kanıtların birikiyor" },
+      progress: { title: "İlerleme", sub: "örüntüler ve kanıt" },
+    };
+  return {
+    new: { title: "Daily Log", sub: "event · feeling · thought" },
+    experiments: { title: "Expected vs Real", sub: "test your brain's prophecies" },
+    tasks: { title: "Procrastination", sub: "split, predict, refute" },
+    history: { title: "Archive", sub: "your evidence is piling up" },
+    progress: { title: "Progress", sub: "patterns and proof" },
+  };
+}
 
 export default function App() {
   const [fontsLoaded] = useFonts({
@@ -71,13 +87,15 @@ export default function App() {
   });
   // null = yükleniyor, false = onboarding göster, true = uygulama
   const [onboarded, setOnboardedState] = useState<boolean | null>(null);
+  const [initialLang, setInitialLang] = useState<Lang | null>(null);
 
   useEffect(() => {
     getOnboarded().then(setOnboardedState);
+    loadStoredLang().then(setInitialLang);
     initNotifications();
   }, []);
 
-  const ready = fontsLoaded && onboarded !== null;
+  const ready = fontsLoaded && onboarded !== null && initialLang !== null;
 
   if (!ready) {
     return <View style={{ flex: 1, backgroundColor: colors.ink900 }} />;
@@ -85,6 +103,7 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
+      <LangProvider initial={initialLang as Lang}>
       {onboarded ? (
         <StoreProvider>
           <Root onReplayOnboarding={() => setOnboardedState(false)} />
@@ -97,6 +116,7 @@ export default function App() {
           }}
         />
       )}
+      </LangProvider>
       <StatusBar style="light" />
     </SafeAreaProvider>
   );
@@ -105,7 +125,9 @@ export default function App() {
 function Root({ onReplayOnboarding }: { onReplayOnboarding: () => void }) {
   const [tab, setTab] = useState<Tab>("new");
   const [dataOpen, setDataOpen] = useState(false);
-  const { title, sub } = TITLES[tab];
+  const lang = useLang();
+  const TABS = tabsFor(lang);
+  const { title, sub } = titlesFor(lang)[tab];
 
   return (
     <SafeAreaView className="flex-1 bg-ink-950" edges={["top", "bottom"]}>
@@ -138,7 +160,7 @@ function Root({ onReplayOnboarding }: { onReplayOnboarding: () => void }) {
               <View className="flex-row items-center gap-1.5 rounded-full border border-line bg-ink-850 px-3 py-1.5">
                 <View className="h-1.5 w-1.5 rounded-full bg-sage-500" />
                 <Text className="font-inter text-[10px] text-fog-600">
-                  cihazında kalır
+                  {lang === "tr" ? "cihazında kalır" : "stays on device"}
                 </Text>
               </View>
               <Pressable

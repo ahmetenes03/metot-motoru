@@ -28,6 +28,7 @@ src/
     haptics.ts          # dokunuş geri bildirimi (web'de no-op)
     notifications.ts    # local hatırlatmalar (haftalık ölçüm + deney; web'de no-op)
     backup.ts           # JSON dışa/içe aktarma (paylaşım sayfası; buluta otomatik gönderim YOK)
+  i18n.tsx              # tr/en dil katmanı: LangProvider + useLang + getCurrentLang
   components/
     ui.tsx              # Button, Card, SectionHeader, Field, TextArea, Slider, Pill, EmptyState
     DistortionPicker.tsx
@@ -43,7 +44,7 @@ docs/                   # BU klasör — her karar buraya
 
 Tek kaynak: `src/types.ts`. Depolama anahtarları versiyonlu (`metot.moodLogs.v1`,
 `metot.experiments.v1`, `metot.checkins.v1`, `metot.tasks.v1`,
-`metot.victories.v1`, `metot.reminders.v1`) — şema değişirse yeni anahtar +
+`metot.victories.v1`, `metot.reminders.v1`, `metot.lang.v1`) — şema değişirse yeni anahtar +
 migrasyon yaz, eskiyi sessizce bozma.
 
 ## Kritik Teknik Kararlar ve Tuzaklar

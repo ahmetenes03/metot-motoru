@@ -1,5 +1,6 @@
 import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { getCurrentLang } from "../i18n";
 
 /**
  * Nazik hatırlatmalar — az, suçlamasız, kapatılabilir.
@@ -76,10 +77,16 @@ export async function enableWeekly(): Promise<boolean> {
   const s = await readSettings();
   if (s.weeklyId) return true;
   const id = await N.scheduleNotificationAsync({
-    content: {
-      title: "Haftalık ölçüm zamanı",
-      body: "9 soru, bir dakikadan kısa. Trendine bir nokta daha ekle.",
-    },
+    content:
+      getCurrentLang() === "tr"
+        ? {
+            title: "Haftalık ölçüm zamanı",
+            body: "9 soru, bir dakikadan kısa. Trendine bir nokta daha ekle.",
+          }
+        : {
+            title: "Weekly check-in time",
+            body: "9 questions, under a minute. Add one more point to your trend.",
+          },
     trigger: {
       type: N.SchedulableTriggerInputTypes.WEEKLY,
       weekday: 1, // Pazar
@@ -112,10 +119,16 @@ export async function scheduleExperimentReminder(
   const cur = await N.getPermissionsAsync();
   if (!cur.granted) return; // izin istenmemişse sessiz kal — izin akışı haftalık toggle'da
   const id = await N.scheduleNotificationAsync({
-    content: {
-      title: "Mühürlü tahminin bekliyor",
-      body: `"${plan.slice(0, 60)}" — olay yaşandıysa gerçeği yazmayı unutma.`,
-    },
+    content:
+      getCurrentLang() === "tr"
+        ? {
+            title: "Mühürlü tahminin bekliyor",
+            body: `"${plan.slice(0, 60)}" — olay yaşandıysa gerçeği yazmayı unutma.`,
+          }
+        : {
+            title: "Your sealed prediction is waiting",
+            body: `"${plan.slice(0, 60)}" — if it happened, don't forget to write the reality.`,
+          },
     trigger: {
       type: N.SchedulableTriggerInputTypes.TIME_INTERVAL,
       seconds: 24 * 60 * 60,

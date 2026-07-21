@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { X, ChevronLeft } from "lucide-react-native";
 import type { CheckIn } from "../types";
-import { PHQ9_ITEMS, PHQ9_OPTIONS, phq9Band } from "../data/phq9";
+import { getPhq9Items, getPhq9Options, phq9Band } from "../data/phq9";
+import { useLang } from "../i18n";
 import { uid, cx } from "../lib/utils";
 import { useStore } from "../lib/store";
 import { colors } from "../theme/tokens";
@@ -21,12 +22,39 @@ export function CheckInModal({
   onClose: () => void;
 }) {
   const { addCheckIn } = useStore();
+  const lang = useLang();
+  const L = {
+    tr: {
+      title: "Ruh hali ölçümü",
+      stem: "Son 2 hafta içinde bu seni ne sıklıkla rahatsız etti?",
+      notDiagnosis:
+        "Bu bir teşhis değil — iki haftalık bir fotoğraf. Asıl değerli olan, zaman içindeki trend.",
+      shTitle: 'Son soruyu "Hiç"in üzerinde işaretledin.',
+      shBody:
+        "Bu uygulama bunun için doğru araç değil. Bu düşünceyi güvendiğin bir uzmanla ya da yakınınla konuşmanı öneririm. Acil bir durumda 112'yi ara.",
+      save: "Ölçümü kaydet",
+      discard: "Kaydetme, çık",
+    },
+    en: {
+      title: "Mood check-in",
+      stem: "Over the last 2 weeks, how often has this bothered you?",
+      notDiagnosis:
+        "This is not a diagnosis — it's a two-week snapshot. What really matters is the trend over time.",
+      shTitle: 'You marked the last question above "Not at all".',
+      shBody:
+        "This app is not the right tool for that. Please talk about this with a professional or someone you trust. In an emergency, call your local emergency line.",
+      save: "Save check-in",
+      discard: "Discard and exit",
+    },
+  }[lang];
+  const PHQ9_ITEMS = getPhq9Items(lang);
+  const PHQ9_OPTIONS = getPhq9Options(lang);
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
   const [done, setDone] = useState(false);
 
   const total = answers.reduce((s, a) => s + a, 0);
-  const band = phq9Band(total);
+  const band = phq9Band(total, lang);
   const selfHarmFlag = (answers[8] ?? 0) > 0;
 
   function reset() {
@@ -87,7 +115,7 @@ export function CheckInModal({
             ) : (
               <View className="h-9 w-9" />
             )}
-            <SectionHeader title="Ruh hali ölçümü" />
+            <SectionHeader title={L.title} />
             <Pressable
               onPress={close}
               hitSlop={10}
@@ -117,7 +145,7 @@ export function CheckInModal({
               </View>
 
               <Text className="mb-2 font-inter text-[13px] text-fog-600">
-                Son 2 hafta içinde bu seni ne sıklıkla rahatsız etti?
+                {L.stem}
               </Text>
               <Text className="mb-8 font-inter-semibold text-[19px] leading-relaxed text-fog-100">
                 {PHQ9_ITEMS[step]}
@@ -180,27 +208,24 @@ export function CheckInModal({
                   {band.note}
                 </Text>
                 <Text className="mt-3 font-inter text-[12px] leading-relaxed text-fog-600">
-                  Bu bir teşhis değil — iki haftalık bir fotoğraf. Asıl değerli
-                  olan, zaman içindeki trend.
+                  {L.notDiagnosis}
                 </Text>
               </View>
 
               {selfHarmFlag ? (
                 <View className="mt-4 rounded-3xl border border-amber/40 bg-amber/10 p-5">
                   <Text className="font-inter-medium text-sm leading-relaxed text-fog-100">
-                    Son soruyu "Hiç"in üzerinde işaretledin.
+                    {L.shTitle}
                   </Text>
                   <Text className="mt-2 font-inter text-[13px] leading-relaxed text-fog-300">
-                    Bu uygulama bunun için doğru araç değil. Bu düşünceyi
-                    güvendiğin bir uzmanla ya da yakınınla konuşmanı öneririm.
-                    Acil bir durumda 112'yi ara.
+                    {L.shBody}
                   </Text>
                 </View>
               ) : null}
 
               <View className="mt-6 gap-3">
-                <Button label="Ölçümü kaydet" onPress={save} />
-                <Button variant="ghost" label="Kaydetme, çık" onPress={close} />
+                <Button label={L.save} onPress={save} />
+                <Button variant="ghost" label={L.discard} onPress={close} />
               </View>
             </ScrollView>
           )}

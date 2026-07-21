@@ -33,6 +33,9 @@ Her anlamlı değişiklikte, AYNI oturumda:
   standart token ya da `style={{borderRadius}}` kullan.
 - Depolama anahtarları versiyonlu (`metot.*.v1`) — şema değişimi = yeni anahtar
   + migrasyon.
+- **i18n:** her kullanıcı metni dosya-içi `STR = {tr, en}` tablosuna İKİ DİLDE
+  eklenir (`useLang()`); bileşen dışı kod `getCurrentLang()`. Tek dilli metin
+  commit'lenmez. Klinik içerik EN'de kanonik kaynak metni kullanır.
 
 ## Doğrulama akışı (Windows, emülatör yok)
 

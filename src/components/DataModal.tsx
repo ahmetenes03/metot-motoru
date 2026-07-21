@@ -12,6 +12,7 @@ import { Platform } from "react-native";
 import { colors } from "../theme/tokens";
 import { Button, SectionHeader } from "./ui";
 import { cx } from "../lib/utils";
+import { useLang, useSetLang } from "../i18n";
 
 export function DataModal({
   visible,
@@ -33,6 +34,46 @@ export function DataModal({
     null
   );
   const [weeklyOn, setWeeklyOn] = useState(false);
+  const lang = useLang();
+  const setLang = useSetLang();
+  const L = {
+    tr: {
+      title: "Verin",
+      countsA: "Her şey bu cihazda:",
+      logs: "kayıt", exps: "deney", checks: "ölçüm", tasks: "görev",
+      countsB: ". Hiçbir veri buluta gitmez — yedeği sen alır, nereye koyacağına sen karar verirsin.",
+      exportBtn: "Yedeği dışa aktar (.json)",
+      importBtn: "Yedekten geri yükle",
+      tip: "İpucu: yedeği arada bir alıp güvendiğin bir yere (kendi Drive'ın, e-postan, bilgisayarın) koy. Geri yükleme mevcut kayıtları silmez — sadece eksik olanları ekler.",
+      weekly: "Haftalık ölçüm hatırlatması",
+      weeklySub: "Pazar 20:00 · tek bildirim, suçlama yok",
+      weeklyOnMsg: "Her Pazar 20:00'de nazikçe hatırlatacağım.",
+      weeklyOffMsg: "Haftalık hatırlatma kapatıldı.",
+      weeklyDenied: "Bildirim izni verilmedi — ayarlardan açabilirsin.",
+      langLabel: "Dil",
+      replay: "Tanıtımı tekrar gör",
+      exportFail: "Dışa aktarma başarısız oldu.",
+      importFail: "İçe aktarma başarısız oldu.",
+    },
+    en: {
+      title: "Your data",
+      countsA: "Everything lives on this device:",
+      logs: "entries", exps: "experiments", checks: "check-ins", tasks: "tasks",
+      countsB: ". Nothing goes to any cloud — you take the backup, you decide where it lives.",
+      exportBtn: "Export backup (.json)",
+      importBtn: "Restore from backup",
+      tip: "Tip: export a backup now and then and keep it somewhere you trust (your own Drive, email, computer). Restoring never deletes existing entries — it only adds missing ones.",
+      weekly: "Weekly check-in reminder",
+      weeklySub: "Sunday 20:00 · one notification, no guilt",
+      weeklyOnMsg: "I'll gently remind you every Sunday at 20:00.",
+      weeklyOffMsg: "Weekly reminder turned off.",
+      weeklyDenied: "Notification permission denied — you can enable it in settings.",
+      langLabel: "Language",
+      replay: "See the intro again",
+      exportFail: "Export failed.",
+      importFail: "Import failed.",
+    },
+  }[lang];
 
   useEffect(() => {
     if (visible) isWeeklyEnabled().then(setWeeklyOn);
@@ -42,14 +83,14 @@ export function DataModal({
     if (weeklyOn) {
       await disableWeekly();
       setWeeklyOn(false);
-      setStatus({ ok: true, message: "Haftalık hatırlatma kapatıldı." });
+      setStatus({ ok: true, message: L.weeklyOffMsg });
     } else {
       const ok = await enableWeekly();
       setWeeklyOn(ok);
       setStatus(
         ok
-          ? { ok: true, message: "Her Pazar 20:00'de nazikçe hatırlatacağım." }
-          : { ok: false, message: "Bildirim izni verilmedi — ayarlardan açabilirsin." }
+          ? { ok: true, message: L.weeklyOnMsg }
+          : { ok: false, message: L.weeklyDenied }
       );
     }
   }
@@ -60,7 +101,7 @@ export function DataModal({
     try {
       setStatus(await exportBackup());
     } catch (e) {
-      setStatus({ ok: false, message: "Dışa aktarma başarısız oldu." });
+      setStatus({ ok: false, message: L.exportFail });
     } finally {
       setBusy(false);
     }
@@ -74,7 +115,7 @@ export function DataModal({
       setStatus(res);
       if (res.ok) await refresh();
     } catch (e) {
-      setStatus({ ok: false, message: "İçe aktarma başarısız oldu." });
+      setStatus({ ok: false, message: L.importFail });
     } finally {
       setBusy(false);
     }
@@ -90,42 +131,41 @@ export function DataModal({
       <View className="flex-1 items-center justify-center bg-black/70 px-6">
         <View className="w-full max-w-md rounded-3xl border border-line bg-ink-850 p-6">
           <View className="mb-1 flex-row items-center justify-between">
-            <SectionHeader title="Verin" />
+            <SectionHeader title={L.title} />
             <Pressable onPress={onClose} hitSlop={10} className="-mt-3">
               <X size={18} color={colors.fog500} />
             </Pressable>
           </View>
 
           <Text className="mb-5 font-inter text-[13px] leading-relaxed text-fog-500">
-            Her şey bu cihazda:{" "}
+            {L.countsA}{" "}
             <Text className="font-inter-semibold text-fog-300">
-              {logs.length} kayıt
+              {logs.length} {L.logs}
             </Text>
-            ,{" "}
+            {" · "}
             <Text className="font-inter-semibold text-fog-300">
-              {experiments.length} deney
+              {experiments.length} {L.exps}
             </Text>
-            ,{" "}
+            {" · "}
             <Text className="font-inter-semibold text-fog-300">
-              {checkIns.length} ölçüm
-            </Text>{" "}
-            ve{" "}
-            <Text className="font-inter-semibold text-fog-300">
-              {taskPlans.length} görev
+              {checkIns.length} {L.checks}
             </Text>
-            . Hiçbir veri buluta gitmez — yedeği sen alır, nereye
-            koyacağına sen karar verirsin.
+            {" · "}
+            <Text className="font-inter-semibold text-fog-300">
+              {taskPlans.length} {L.tasks}
+            </Text>
+            {L.countsB}
           </Text>
 
           <View className="gap-3">
             <Button
-              label="Yedeği dışa aktar (.json)"
+              label={L.exportBtn}
               onPress={handleExport}
               disabled={busy || empty}
             />
             <Button
               variant="subtle"
-              label="Yedekten geri yükle"
+              label={L.importBtn}
               onPress={handleImport}
               disabled={busy}
             />
@@ -152,9 +192,7 @@ export function DataModal({
           ) : null}
 
           <Text className="mt-5 font-inter text-[11px] leading-relaxed text-fog-600">
-            İpucu: yedeği arada bir alıp güvendiğin bir yere (kendi Drive'ın,
-            e-postan, bilgisayarın) koy. Geri yükleme mevcut kayıtları silmez —
-            sadece eksik olanları ekler.
+            {L.tip}
           </Text>
 
           {Platform.OS !== "web" ? (
@@ -165,10 +203,10 @@ export function DataModal({
               >
                 <View className="flex-1 pr-3">
                   <Text className="font-inter-medium text-[13px] text-fog-100">
-                    Haftalık ölçüm hatırlatması
+                    {L.weekly}
                   </Text>
                   <Text className="mt-0.5 font-inter text-[11px] text-fog-600">
-                    Pazar 20:00 · tek bildirim, suçlama yok
+                    {L.weeklySub}
                   </Text>
                 </View>
                 <View
@@ -188,10 +226,34 @@ export function DataModal({
             </View>
           ) : null}
 
+          <View className="mt-5 flex-row items-center justify-between border-t border-line pt-4">
+            <Text className="font-inter-medium text-[13px] text-fog-100">
+              {L.langLabel}
+            </Text>
+            <View className="flex-row overflow-hidden rounded-full border border-line">
+              {(["tr", "en"] as const).map((l) => (
+                <Pressable
+                  key={l}
+                  onPress={() => setLang(l)}
+                  className={cx("px-3 py-1.5", lang === l && "bg-ink-700")}
+                >
+                  <Text
+                    className={cx(
+                      "font-inter-semibold text-[11px]",
+                      lang === l ? "text-fog-100" : "text-fog-600"
+                    )}
+                  >
+                    {l.toUpperCase()}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+
           <View className="mt-5 border-t border-line pt-4">
             <Pressable onPress={onReplayOnboarding} hitSlop={6}>
               <Text className="font-inter-medium text-[13px] text-fog-500">
-                Tanıtımı tekrar gör
+                {L.replay}
               </Text>
             </Pressable>
           </View>

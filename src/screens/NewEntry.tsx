@@ -4,6 +4,7 @@ import Animated from "react-native-reanimated";
 import { popEnter } from "../lib/motion";
 import type { AutomaticThought, Emotion, MoodLog } from "../types";
 import { uid, cx } from "../lib/utils";
+import { useLang, type Lang } from "../i18n";
 import { useStore } from "../lib/store";
 import { notifySuccess, tapLight, tapMedium } from "../lib/haptics";
 import {
@@ -23,20 +24,88 @@ import {
   pendingThoughtsOf,
 } from "../components/PendingThoughtsModal";
 
-const EMOTION_PRESETS = [
-  "Kaygı",
-  "Üzüntü",
-  "Öfke",
-  "Utanç",
-  "Suçluluk",
-  "Korku",
-  "Panik",
-  "Yalnızlık",
-  "Çaresizlik",
-  "Umutsuzluk",
-  "Hayal kırıklığı",
-  "Boşluk",
-];
+const STR = {
+  tr: {
+    hint1: "Seni sarsan olayı kısaca yaz, hissettiğin duyguları seç ve şiddetini işaretle.",
+    hint2: "Aklından geçen düşünceyi OLDUĞU GİBİ yaz; hangi düşünce tuzağına benzediğini seç (kartlardaki ? işaretinde örnekler var).",
+    hint3: "'Bir arkadaşın söyleseydi ne derdin?' — rasyonel cevabını yaz ve inancını yeniden puanla. Düşüş, senin toplanmış kanıtındır.",
+    hint4: "Kafan çok karışıksa hiçbirini yapma: üstteki 🧶 kapıdan her şeyi dök, ayırmayı uygulama yapar.",
+    knotTitle: "Kafan mı karıştı?",
+    knotSub: "Her şeyi dök — ayırmayı ben yaparım. Hiçbir şey seçmene gerek yok.",
+    pending: "işlenmemiş düşünce bekliyor",
+    work: "çalış →",
+    lowOn: "Düşük enerji günü — açık",
+    lowOff: "Bugün enerjim düşük",
+    lowOnSub: "Sadece olay ve tek bir düşünce yeter. Gerisi opsiyonel.",
+    lowOffSub: "Formu %10'a indir. Suçluluk yok.",
+    event: "Olay", eventHint: "tetikleyen durum",
+    eventPh: "Kısaca, olduğu gibi. Örn: Mesajıma cevap gelmedi.",
+    emotion: "Duygu", emotionHint: "ne hissettin",
+    thought: "Düşünce", thoughtHint: "aklından ne geçti",
+    remove: "kaldır",
+    thoughtPh: "Kafandan tam olarak ne geçtiyse. Örn: Kimse beni ciddiye almıyor.",
+    belief: "Bu düşünceye ne kadar inanıyorsun?",
+    coreN: "çekirdek inanç · {n} katman",
+    deep: "Derine in",
+    deepSub: "Bu düşüncenin altında ne var? (dikey ok)",
+    whichTrap: "Bu düşünce hangisine benziyor?",
+    rational: "Rasyonel cevap", rationalHint: "daha dengeli, kanıta dayalı",
+    rationalPh: "Bir arkadaşın bunu söyleseydi ne derdin?",
+    beliefNow: "Şimdi o düşünceye ne kadar inanıyorsun?",
+    oneMore: "+ Bir düşünce daha",
+    rerate: "Yeniden puanla", rerateHint: "çalışmadan sonra",
+    rerateBody: "Rasyonel cevabını yazdın. Şimdi aynı duygulara tekrar bak — şu an ne şiddette?",
+    before: "önce",
+    saveBtn: "Kaydet",
+    savedTitle: "Kaydedildi.",
+    savedLow: "Yarım da olsa kayıt kayıttır. Bugün bu yeterli.",
+    savedFull: "Bir düşünceyi kağıda döktün — beynin artık onunla yüzleşebilir.",
+    dumpEvent: "Zihin dökümü",
+  },
+  en: {
+    hint1: "Briefly write what shook you, pick the feelings and mark their intensity.",
+    hint2: "Write the thought EXACTLY as it ran through your head; pick which thinking trap it resembles (the ? on each card has examples).",
+    hint3: "'What would you tell a friend who said this?' — write your rational response and re-rate your belief. The drop is your collected evidence.",
+    hint4: "If your head is a mess, skip all of this: use the 🧶 door above, dump everything, and the app does the sorting.",
+    knotTitle: "Head all tangled?",
+    knotSub: "Dump everything — I'll do the sorting. You don't have to choose a thing.",
+    pending: "unworked thought(s) waiting",
+    work: "work →",
+    lowOn: "Low energy day — on",
+    lowOff: "Low energy today",
+    lowOnSub: "Just the event and a single thought is enough. The rest is optional.",
+    lowOffSub: "Shrink the form to 10%. No guilt.",
+    event: "Event", eventHint: "what triggered it",
+    eventPh: "Briefly, as it happened. E.g., No reply to my message.",
+    emotion: "Feeling", emotionHint: "what you felt",
+    thought: "Thought", thoughtHint: "what went through your head",
+    remove: "remove",
+    thoughtPh: "Exactly what crossed your mind. E.g., Nobody takes me seriously.",
+    belief: "How much do you believe this thought?",
+    coreN: "core belief · {n} layers",
+    deep: "Dig deeper",
+    deepSub: "What sits under this thought? (downward arrow)",
+    whichTrap: "Which trap does this thought resemble?",
+    rational: "Rational response", rationalHint: "more balanced, evidence-based",
+    rationalPh: "What would you tell a friend who said this?",
+    beliefNow: "How much do you believe that thought now?",
+    oneMore: "+ One more thought",
+    rerate: "Re-rate", rerateHint: "after the work",
+    rerateBody: "You wrote your rational response. Now look at the same feelings again — how intense are they right now?",
+    before: "before",
+    saveBtn: "Save",
+    savedTitle: "Saved.",
+    savedLow: "Half an entry is still an entry. That's enough for today.",
+    savedFull: "You put a thought on paper — now your brain can face it.",
+    dumpEvent: "Mind dump",
+  },
+} as const;
+
+function emotionPresets(lang: Lang): string[] {
+  return lang === "tr"
+    ? ["Kaygı", "Üzüntü", "Öfke", "Utanç", "Suçluluk", "Korku", "Panik", "Yalnızlık", "Çaresizlik", "Umutsuzluk", "Hayal kırıklığı", "Boşluk"]
+    : ["Anxiety", "Sadness", "Anger", "Shame", "Guilt", "Fear", "Panic", "Loneliness", "Helplessness", "Hopelessness", "Disappointment", "Emptiness"];
+}
 
 function newThought(): AutomaticThought {
   return {
@@ -51,6 +120,9 @@ function newThought(): AutomaticThought {
 
 export function NewEntry({ onSaved }: { onSaved: () => void }) {
   const { addLog, logs } = useStore();
+  const lang = useLang();
+  const L = STR[lang];
+  const EMOTION_PRESETS = emotionPresets(lang);
   const [lowEnergy, setLowEnergy] = useState(false);
   const [event, setEvent] = useState("");
   const [emotions, setEmotions] = useState<Emotion[]>([]);
@@ -143,12 +215,10 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
           </View>
         </Animated.View>
         <Text className="font-inter-semibold text-lg text-fog-100">
-          Kaydedildi.
+          {L.savedTitle}
         </Text>
         <Text className="text-center font-inter text-sm leading-relaxed text-fog-500">
-          {lowEnergy
-            ? "Yarım da olsa kayıt kayıttır. Bugün bu yeterli."
-            : "Bir düşünceyi kağıda döktün — beynin artık onunla yüzleşebilir."}
+          {lowEnergy ? L.savedLow : L.savedFull}
         </Text>
       </View>
     );
@@ -161,14 +231,7 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
         contentContainerClassName="gap-5 px-4 pb-32 pt-2"
         keyboardShouldPersistTaps="handled"
       >
-        <HintCard
-          steps={[
-            "Seni sarsan olayı kısaca yaz, hissettiğin duyguları seç ve şiddetini işaretle.",
-            "Aklından geçen düşünceyi OLDUĞU GİBİ yaz; hangi düşünce tuzağına benzediğini seç (kartlardaki ? işaretinde örnekler var).",
-            "'Bir arkadaşın söyleseydi ne derdin?' — rasyonel cevabını yaz ve inancını yeniden puanla. Düşüş, senin toplanmış kanıtındır.",
-            "Kafan çok karışıksa hiçbirini yapma: üstteki 🧶 kapıdan her şeyi dök, ayırmayı uygulama yapar.",
-          ]}
-        />
+        <HintCard steps={[L.hint1, L.hint2, L.hint3, L.hint4]} />
 
         {/* Sıfır kararlı kriz kapısı: Düğüm Çözücü */}
         <Pressable
@@ -183,10 +246,10 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
           </View>
           <View className="flex-1">
             <Text className="font-inter-medium text-sm text-fog-100">
-              Kafan mı karıştı?
+              {L.knotTitle}
             </Text>
             <Text className="mt-0.5 font-inter text-xs text-fog-600">
-              Her şeyi dök — ayırmayı ben yaparım. Hiçbir şey seçmene gerek yok.
+              {L.knotSub}
             </Text>
           </View>
         </Pressable>
@@ -209,9 +272,9 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
               </Text>
             </View>
             <Text className="flex-1 font-inter-medium text-[13px] text-fog-300">
-              işlenmemiş düşünce bekliyor
+              {L.pending}
             </Text>
-            <Text className="font-inter text-[12px] text-fog-600">çalış →</Text>
+            <Text className="font-inter text-[12px] text-fog-600">{L.work}</Text>
           </Pressable>
         ) : null}
 
@@ -236,12 +299,10 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
           </View>
           <View className="flex-1">
             <Text className="font-inter-medium text-sm text-fog-100">
-              {lowEnergy ? "Düşük enerji günü — açık" : "Bugün enerjim düşük"}
+              {lowEnergy ? L.lowOn : L.lowOff}
             </Text>
             <Text className="mt-0.5 font-inter text-xs text-fog-600">
-              {lowEnergy
-                ? "Sadece olay ve tek bir düşünce yeter. Gerisi opsiyonel."
-                : "Formu %10'a indir. Suçluluk yok."}
+              {lowEnergy ? L.lowOnSub : L.lowOffSub}
             </Text>
           </View>
           <View
@@ -261,17 +322,17 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
 
         {/* 01 — Olay */}
         <Card>
-          <SectionHeader index="01" title="Olay" hint="tetikleyen durum" />
+          <SectionHeader index="01" title={L.event} hint={L.eventHint} />
           <TextArea
             value={event}
             onChangeText={setEvent}
-            placeholder="Kısaca, olduğu gibi. Örn: Mesajıma cevap gelmedi."
+            placeholder={L.eventPh}
           />
         </Card>
 
         {/* 02 — Duygular */}
         <Card>
-          <SectionHeader index="02" title="Duygu" hint="ne hissettin" />
+          <SectionHeader index="02" title={L.emotion} hint={L.emotionHint} />
           <View className="flex-row flex-wrap gap-2">
             {EMOTION_PRESETS.map((name) => {
               const on = emotions.some((e) => e.name === name);
@@ -322,8 +383,8 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
               <View className="flex-row items-center justify-between">
                 <SectionHeader
                   index="03"
-                  title={thoughts.length > 1 ? `Düşünce ${i + 1}` : "Düşünce"}
-                  hint="aklından ne geçti"
+                  title={thoughts.length > 1 ? `${L.thought} ${i + 1}` : L.thought}
+                  hint={L.thoughtHint}
                 />
                 {thoughts.length > 1 ? (
                   <Pressable
@@ -333,7 +394,7 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
                     hitSlop={8}
                     className="-mt-3"
                   >
-                    <Text className="font-inter text-xs text-fog-600">kaldır</Text>
+                    <Text className="font-inter text-xs text-fog-600">{L.remove}</Text>
                   </Pressable>
                 ) : null}
               </View>
@@ -341,10 +402,10 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
               <TextArea
                 value={t.text}
                 onChangeText={(text) => updateThought(t.id, { text })}
-                placeholder="Kafandan tam olarak ne geçtiyse. Örn: Kimse beni ciddiye almıyor."
+                placeholder={L.thoughtPh}
               />
 
-              <Field label="Bu düşünceye ne kadar inanıyorsun?">
+              <Field label={L.belief}>
                 <Slider
                   value={t.beliefBefore}
                   onChange={(v) => updateThought(t.id, { beliefBefore: v })}
@@ -368,7 +429,7 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
                     {t.deepDive?.length ? (
                       <>
                         <Text className="font-inter text-[11px] text-fog-600">
-                          çekirdek inanç · {t.deepDive.length} katman
+                          {L.coreN.replace("{n}", String(t.deepDive.length))}
                         </Text>
                         <Text className="mt-0.5 font-inter-medium text-[13px] text-sage-400">
                           “{t.deepDive[t.deepDive.length - 1]}”
@@ -377,10 +438,10 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
                     ) : (
                       <>
                         <Text className="font-inter-medium text-[13px] text-fog-300">
-                          Derine in
+                          {L.deep}
                         </Text>
                         <Text className="mt-0.5 font-inter text-[11px] text-fog-600">
-                          Bu düşüncenin altında ne var? (dikey ok)
+                          {L.deepSub}
                         </Text>
                       </>
                     )}
@@ -393,7 +454,7 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
                 <>
                   <View>
                     <Text className="mb-2 font-inter-medium text-sm text-fog-300">
-                      Bu düşünce hangisine benziyor?
+                      {L.whichTrap}
                     </Text>
                     <DistortionPicker
                       selected={t.distortions}
@@ -401,18 +462,18 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
                     />
                   </View>
 
-                  <Field label="Rasyonel cevap" hint="daha dengeli, kanıta dayalı">
+                  <Field label={L.rational} hint={L.rationalHint}>
                     <TextArea
                       value={t.rationalResponse}
                       onChangeText={(text) =>
                         updateThought(t.id, { rationalResponse: text })
                       }
-                      placeholder="Bir arkadaşın bunu söyleseydi ne derdin?"
+                      placeholder={L.rationalPh}
                     />
                   </Field>
 
                   {t.rationalResponse.trim() ? (
-                    <Field label="Şimdi o düşünceye ne kadar inanıyorsun?">
+                    <Field label={L.beliefNow}>
                       <Slider
                         accent="sage"
                         value={t.beliefAfter ?? t.beliefBefore}
@@ -428,7 +489,7 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
           {!lowEnergy ? (
             <Button
               variant="subtle"
-              label="+ Bir düşünce daha"
+              label={L.oneMore}
               onPress={() => setThoughts((prev) => [...prev, newThought()])}
             />
           ) : null}
@@ -437,10 +498,9 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
         {/* 04 — Duyguları yeniden puanla (Burns'ün kapanış adımı) */}
         {showReRate ? (
           <Card>
-            <SectionHeader index="04" title="Yeniden puanla" hint="çalışmadan sonra" />
+            <SectionHeader index="04" title={L.rerate} hint={L.rerateHint} />
             <Text className="mb-4 font-inter text-[13px] leading-relaxed text-fog-500">
-              Rasyonel cevabını yazdın. Şimdi aynı duygulara tekrar bak — şu an
-              ne şiddette?
+              {L.rerateBody}
             </Text>
             <View className="gap-3.5">
               {emotions.map((e) => (
@@ -453,7 +513,7 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
                       className="font-inter text-[11px] text-fog-600"
                       style={{ fontVariant: ["tabular-nums"] }}
                     >
-                      önce %{e.before}
+                      {L.before} %{e.before}
                     </Text>
                   </View>
                   <Slider
@@ -470,7 +530,7 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
 
       {/* Sabit kaydet çubuğu */}
       <View className="absolute inset-x-0 bottom-0 border-t border-line bg-ink-900/95 px-4 pb-3 pt-3">
-        <Button label="Kaydet" disabled={!canSave} onPress={handleSave} />
+        <Button label={L.saveBtn} disabled={!canSave} onPress={handleSave} />
       </View>
 
       {/* Bekleyen düşünceler */}
@@ -478,7 +538,7 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
         visible={pendingOpen}
         onClose={() => setPendingOpen(false)}
         onPick={(thoughtText) => {
-          setEvent("Zihin dökümü");
+          setEvent(L.dumpEvent);
           setThoughts([{ ...newThought(), text: thoughtText }]);
         }}
       />
@@ -489,7 +549,7 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
         onClose={() => setKnotOpen(false)}
         onWorkThought={(thoughtText) => {
           // Döküm sonrası "şimdi çalış": form o düşünceyle önden doldurulur
-          setEvent("Zihin dökümü");
+          setEvent(L.dumpEvent);
           setThoughts([{ ...newThought(), text: thoughtText }]);
         }}
       />

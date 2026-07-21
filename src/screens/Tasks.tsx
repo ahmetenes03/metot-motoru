@@ -5,6 +5,7 @@ import { Check } from "lucide-react-native";
 import { cardEnter } from "../lib/motion";
 import type { TaskPlan, TaskStep } from "../types";
 import { uid, formatDate, cx } from "../lib/utils";
+import { useLang } from "../i18n";
 import { useStore } from "../lib/store";
 import { colors } from "../theme/tokens";
 import { notifySuccess, tapLight } from "../lib/haptics";
@@ -20,6 +21,97 @@ import {
   TextArea,
 } from "../components/ui";
 
+const STR = {
+  tr: {
+    hint1: "Ertelediğin işi yaz; seni durduran düşünce varsa onu da adlandır.",
+    hint2: "İşi utanç verecek kadar KÜÇÜK adımlara böl — 'klasörü aç' kadar küçük. Her adımın zorluk ve tatmin tahminini işaretle.",
+    hint3: "Adımı yapınca kutucuğa dokun, gerçeği gir. Beklenen ile gerçek arasındaki fark, 'başlayamam' hissinin kanıtlı cevabıdır.",
+    newBtn: "+ Neyi erteliyorsun?",
+    delTitle: "Görevi sil",
+    delBody: "Bu görevi silmek istediğine emin misin?",
+    cancel: "Vazgeç",
+    del: "Sil",
+    delSmall: "sil",
+    emptyTitle: "Henüz görev yok.",
+    emptyBody: "Ertelediğin bir işi buraya al. Onu küçük adımlara böl, her adımın ne kadar zor olacağını tahmin et — sonra gerçeğiyle karşılaştır. Genelde beynin abartıyordur.",
+    tic: "SENİ DURDURAN DÜŞÜNCE",
+    toc: "GÖREVE DÖNÜK CEVAP",
+    expected: "beklenen",
+    actual: "gerçek",
+    difficulty: "zorluk",
+    satisfaction: "tatmin",
+    easier: "%{n} daha kolaydı",
+    allDone: 'Bitti. Adımları yapmadan önce ne kadar zor görünüyordu — şimdi geriye bak. Bu, "başlayamam" hissinin ne kadar güvenilmez olduğunun kaydı.',
+    rDiff: "Gerçekte ne kadar zordu?",
+    rSat: "Yapınca ne kadar tatmin oldun?",
+    stepDone: "Adımı bitir",
+    fTask: "Görev",
+    fTaskHint: "ertelediğin iş",
+    fTaskPh: "Örn: Vergi evraklarını hazırlamak.",
+    unblockTitle: "Seni ne durduruyor?",
+    unblockOpen: "+ Seni durduran düşünceyi çöz (opsiyonel)",
+    unblockSub: "Ertelemenin altında bir düşünce varsa önce onu adlandır.",
+    blocking: "Aklından geçen engelleyici düşünce",
+    blockingPh: "Örn: Bu çok karmaşık, nereden başlayacağımı bilmiyorum.",
+    rebuttal: "Göreve dönük cevap",
+    rebuttalHint: "işi yapmaya yardımcı",
+    rebuttalPh: "Örn: Tamamını değil, sadece ilk klasörü açmam yeterli.",
+    steps: "Küçük adımlar",
+    stepsHint: "beklenen zorluk + tatmin",
+    step: "Adım",
+    remove: "kaldır",
+    stepPh: "Olabildiğince küçük. Örn: Masaya oturup klasörü açmak.",
+    expDiff: "Beklenen zorluk",
+    expSat: "Beklenen tatmin",
+    addStep: "+ Adım ekle",
+    create: "Görevi kur",
+  },
+  en: {
+    hint1: "Write the task you're putting off; if a thought is stopping you, name it too.",
+    hint2: "Break it into embarrassingly SMALL steps — as small as 'open the folder'. Mark each step's predicted difficulty and satisfaction.",
+    hint3: "When you do a step, tap the box and enter reality. The gap between expected and actual is the documented answer to 'I can't start'.",
+    newBtn: "+ What are you putting off?",
+    delTitle: "Delete task",
+    delBody: "Are you sure you want to delete this task?",
+    cancel: "Cancel",
+    del: "Delete",
+    delSmall: "delete",
+    emptyTitle: "No tasks yet.",
+    emptyBody: "Bring a task you've been avoiding here. Break it into small steps, predict how hard each will be — then compare with reality. Your brain is usually exaggerating.",
+    tic: "THE THOUGHT STOPPING YOU",
+    toc: "TASK-ORIENTED RESPONSE",
+    expected: "expected",
+    actual: "actual",
+    difficulty: "difficulty",
+    satisfaction: "satisfaction",
+    easier: "{n}% easier than feared",
+    allDone: 'Done. Look back at how hard the steps seemed before you did them. This is a record of how unreliable the "I can\'t start" feeling is.',
+    rDiff: "How hard was it really?",
+    rSat: "How satisfying was doing it?",
+    stepDone: "Finish step",
+    fTask: "Task",
+    fTaskHint: "the thing you're avoiding",
+    fTaskPh: "E.g., Prepare the tax paperwork.",
+    unblockTitle: "What's stopping you?",
+    unblockOpen: "+ Untangle the blocking thought (optional)",
+    unblockSub: "If a thought sits under the procrastination, name it first.",
+    blocking: "The blocking thought in your head",
+    blockingPh: "E.g., This is too complicated, I don't know where to start.",
+    rebuttal: "Task-oriented response",
+    rebuttalHint: "helps you do the work",
+    rebuttalPh: "E.g., Not the whole thing — just opening the first folder is enough.",
+    steps: "Small steps",
+    stepsHint: "predicted difficulty + satisfaction",
+    step: "Step",
+    remove: "remove",
+    stepPh: "As small as possible. E.g., Sit down and open the folder.",
+    expDiff: "Predicted difficulty",
+    expSat: "Predicted satisfaction",
+    addStep: "+ Add step",
+    create: "Set up the task",
+  },
+} as const;
+
 /**
  * Erteleme-karşıtı çizelge. İki mekanizma:
  *  1) TIC-TOC: seni durduran düşünce ↔ göreve dönük cevap.
@@ -29,6 +121,8 @@ import {
  */
 export function Tasks() {
   const { taskPlans, upsertTaskPlan, removeTaskPlan } = useStore();
+  const lang = useLang();
+  const L = STR[lang];
   const [creating, setCreating] = useState(false);
 
   function confirmDelete(id: string) {
@@ -36,9 +130,9 @@ export function Tasks() {
       removeTaskPlan(id);
       return;
     }
-    Alert.alert("Görevi sil", "Bu görevi silmek istediğine emin misin?", [
-      { text: "Vazgeç", style: "cancel" },
-      { text: "Sil", style: "destructive", onPress: () => removeTaskPlan(id) },
+    Alert.alert(L.delTitle, L.delBody, [
+      { text: L.cancel, style: "cancel" },
+      { text: L.del, style: "destructive", onPress: () => removeTaskPlan(id) },
     ]);
   }
 
@@ -48,16 +142,11 @@ export function Tasks() {
       contentContainerClassName="gap-5 px-4 pb-28 pt-2"
       keyboardShouldPersistTaps="handled"
     >
-      <HintCard
-        steps={[
-          "Ertelediğin işi yaz; seni durduran düşünce varsa onu da adlandır.",
-          "İşi utanç verecek kadar KÜÇÜK adımlara böl — 'klasörü aç' kadar küçük. Her adımın zorluk ve tatmin tahminini işaretle.",
-          "Adımı yapınca kutucuğa dokun, gerçeği gir. Beklenen ile gerçek arasındaki fark, 'başlayamam' hissinin kanıtlı cevabıdır.",
-        ]}
-      />
+      <HintCard steps={[L.hint1, L.hint2, L.hint3]} />
 
       {creating ? (
         <NewTaskForm
+          L={L}
           onCancel={() => setCreating(false)}
           onSave={async (plan) => {
             await upsertTaskPlan(plan);
@@ -66,19 +155,20 @@ export function Tasks() {
           }}
         />
       ) : (
-        <Button label="+ Neyi erteliyorsun?" onPress={() => setCreating(true)} />
+        <Button label={L.newBtn} onPress={() => setCreating(true)} />
       )}
 
       {taskPlans.length === 0 && !creating ? (
         <EmptyState
-          title="Henüz görev yok."
-          body="Ertelediğin bir işi buraya al. Onu küçük adımlara böl, her adımın ne kadar zor olacağını tahmin et — sonra gerçeğiyle karşılaştır. Genelde beynin abartıyordur."
+          title={L.emptyTitle}
+          body={L.emptyBody}
         />
       ) : null}
 
       {taskPlans.map((plan, i) => (
         <Animated.View key={plan.id} entering={cardEnter(i)}>
           <TaskCard
+            L={L}
             plan={plan}
             onChange={upsertTaskPlan}
             onDelete={() => confirmDelete(plan.id)}
@@ -91,11 +181,15 @@ export function Tasks() {
 
 /* ---------- Görev kartı (çalışma) ---------- */
 
+type L10n = (typeof STR)["tr"] | (typeof STR)["en"];
+
 function TaskCard({
+  L,
   plan,
   onChange,
   onDelete,
 }: {
+  L: L10n;
   plan: TaskPlan;
   onChange: (p: TaskPlan) => void;
   onDelete: () => void;
@@ -130,7 +224,7 @@ function TaskCard({
             </Pill>
           ) : null}
           <Pressable onPress={onDelete} hitSlop={8}>
-            <Text className="font-inter text-xs text-fog-600">sil</Text>
+            <Text className="font-inter text-xs text-fog-600">{L.delSmall}</Text>
           </Pressable>
         </View>
       </View>
@@ -141,7 +235,7 @@ function TaskCard({
           {plan.blockingThought ? (
             <View className="rounded-2xl bg-ink-900 px-4 py-3">
               <Text className="mb-1 font-inter-semibold text-[10px] tracking-widest text-clay">
-                SENİ DURDURAN DÜŞÜNCE
+                {L.tic}
               </Text>
               <Text className="font-inter text-[13px] italic leading-relaxed text-fog-300">
                 “{plan.blockingThought}”
@@ -151,7 +245,7 @@ function TaskCard({
           {plan.taskOrientedResponse ? (
             <View className="rounded-2xl bg-ink-900 px-4 py-3">
               <Text className="mb-1 font-inter-semibold text-[10px] tracking-widest text-sage-400">
-                GÖREVE DÖNÜK CEVAP
+                {L.toc}
               </Text>
               <Text className="font-inter text-[13px] leading-relaxed text-fog-300">
                 {plan.taskOrientedResponse}
@@ -208,7 +302,7 @@ function TaskCard({
                       className="font-inter text-[11px] text-fog-600"
                       style={{ fontVariant: ["tabular-nums"] }}
                     >
-                      beklenen: zorluk %{step.predictedDifficulty} · tatmin %
+                      {L.expected}: {L.difficulty} %{step.predictedDifficulty} · {L.satisfaction} %
                       {step.predictedSatisfaction}
                     </Text>
                   </View>
@@ -220,11 +314,11 @@ function TaskCard({
                         className="font-inter text-[11px] text-sage-400"
                         style={{ fontVariant: ["tabular-nums"] }}
                       >
-                        gerçek: zorluk %{step.actualDifficulty} · tatmin %
+                        {L.actual}: {L.difficulty} %{step.actualDifficulty} · {L.satisfaction} %
                         {step.actualSatisfaction}
                       </Text>
                       {diffGap != null && diffGap > 0 ? (
-                        <Pill tone="sage">%{diffGap} daha kolaydı</Pill>
+                        <Pill tone="sage">{L.easier.replace("{n}", String(diffGap))}</Pill>
                       ) : null}
                     </View>
                   ) : null}
@@ -234,6 +328,7 @@ function TaskCard({
               {/* Sonuçlandırma formu */}
               {resolvingStep === step.id && !done ? (
                 <StepResolve
+                  L={L}
                   step={step}
                   onCancel={() => setResolvingStep(null)}
                   onSave={(patch) => {
@@ -251,9 +346,7 @@ function TaskCard({
       {allDone ? (
         <View className="rounded-2xl border border-sage-600/40 bg-sage-500/10 px-4 py-3">
           <Text className="font-inter text-[13px] leading-relaxed text-sage-400">
-            Bitti. Adımları yapmadan önce ne kadar zor görünüyordu — şimdi
-            geriye bak. Bu, "başlayamam" hissinin ne kadar güvenilmez olduğunun
-            kaydı.
+            {L.allDone}
           </Text>
         </View>
       ) : null}
@@ -262,10 +355,12 @@ function TaskCard({
 }
 
 function StepResolve({
+  L,
   step,
   onSave,
   onCancel,
 }: {
+  L: L10n;
   step: TaskStep;
   onSave: (patch: Partial<TaskStep>) => void;
   onCancel: () => void;
@@ -279,16 +374,16 @@ function StepResolve({
 
   return (
     <View className="mt-3 gap-3 border-t border-line pt-3">
-      <Field label="Gerçekte ne kadar zordu?">
+      <Field label={L.rDiff}>
         <Slider accent="sage" value={difficulty} onChange={setDifficulty} />
       </Field>
-      <Field label="Yapınca ne kadar tatmin oldun?">
+      <Field label={L.rSat}>
         <Slider accent="sage" value={satisfaction} onChange={setSatisfaction} />
       </Field>
       <View className="flex-row gap-3">
-        <Button variant="ghost" label="Vazgeç" onPress={onCancel} className="flex-1" />
+        <Button variant="ghost" label={L.cancel} onPress={onCancel} className="flex-1" />
         <Button
-          label="Adımı bitir"
+          label={L.stepDone}
           className="flex-[2]"
           onPress={() =>
             onSave({ actualDifficulty: difficulty, actualSatisfaction: satisfaction })
@@ -311,9 +406,11 @@ function emptyStep(): TaskStep {
 }
 
 function NewTaskForm({
+  L,
   onSave,
   onCancel,
 }: {
+  L: L10n;
   onSave: (plan: TaskPlan) => void;
   onCancel: () => void;
 }) {
@@ -332,30 +429,30 @@ function NewTaskForm({
 
   return (
     <Card className="gap-4">
-      <SectionHeader index="01" title="Görev" hint="ertelediğin iş" />
+      <SectionHeader index="01" title={L.fTask} hint={L.fTaskHint} />
       <TextArea
         value={task}
         onChangeText={setTask}
         autoFocus
-        placeholder="Örn: Vergi evraklarını hazırlamak."
+        placeholder={L.fTaskPh}
       />
 
       {/* TIC-TOC (opsiyonel) */}
       {showUnblock ? (
         <View className="gap-3 rounded-2xl border border-line bg-ink-900 p-4">
-          <SectionHeader title="Seni ne durduruyor?" />
-          <Field label="Aklından geçen engelleyici düşünce">
+          <SectionHeader title={L.unblockTitle} />
+          <Field label={L.blocking}>
             <TextArea
               value={blocking}
               onChangeText={setBlocking}
-              placeholder="Örn: Bu çok karmaşık, nereden başlayacağımı bilmiyorum."
+              placeholder={L.blockingPh}
             />
           </Field>
-          <Field label="Göreve dönük cevap" hint="işi yapmaya yardımcı">
+          <Field label={L.rebuttal} hint={L.rebuttalHint}>
             <TextArea
               value={rebuttal}
               onChangeText={setRebuttal}
-              placeholder="Örn: Tamamını değil, sadece ilk klasörü açmam yeterli."
+              placeholder={L.rebuttalPh}
             />
           </Field>
         </View>
@@ -368,38 +465,38 @@ function NewTaskForm({
           className="rounded-2xl border border-line bg-ink-900 px-4 py-3"
         >
           <Text className="font-inter-medium text-[13px] text-fog-300">
-            + Seni durduran düşünceyi çöz (opsiyonel)
+            {L.unblockOpen}
           </Text>
           <Text className="mt-0.5 font-inter text-[11px] text-fog-600">
-            Ertelemenin altında bir düşünce varsa önce onu adlandır.
+            {L.unblockSub}
           </Text>
         </Pressable>
       )}
 
       {/* Adımlar */}
       <View className="gap-3">
-        <SectionHeader index="02" title="Küçük adımlar" hint="beklenen zorluk + tatmin" />
+        <SectionHeader index="02" title={L.steps} hint={L.stepsHint} />
         {steps.map((step, i) => (
           <View key={step.id} className="gap-2.5 rounded-2xl border border-line bg-ink-900 p-4">
             <View className="flex-row items-center justify-between">
-              <Text className="font-inter text-xs text-fog-600">Adım {i + 1}</Text>
+              <Text className="font-inter text-xs text-fog-600">{L.step} {i + 1}</Text>
               {steps.length > 1 ? (
                 <Pressable
                   onPress={() => setSteps((prev) => prev.filter((s) => s.id !== step.id))}
                   hitSlop={8}
                 >
-                  <Text className="font-inter text-xs text-fog-600">kaldır</Text>
+                  <Text className="font-inter text-xs text-fog-600">{L.remove}</Text>
                 </Pressable>
               ) : null}
             </View>
             <TextArea
               value={step.text}
               onChangeText={(text) => updateStep(step.id, { text })}
-              placeholder="Olabildiğince küçük. Örn: Masaya oturup klasörü açmak."
+              placeholder={L.stepPh}
             />
             <View>
               <Text className="mb-1 font-inter text-[11px] text-fog-600">
-                Beklenen zorluk
+                {L.expDiff}
               </Text>
               <Slider
                 accent="clay"
@@ -409,7 +506,7 @@ function NewTaskForm({
             </View>
             <View>
               <Text className="mb-1 font-inter text-[11px] text-fog-600">
-                Beklenen tatmin
+                {L.expSat}
               </Text>
               <Slider
                 accent="amber"
@@ -421,15 +518,15 @@ function NewTaskForm({
         ))}
         <Button
           variant="subtle"
-          label="+ Adım ekle"
+          label={L.addStep}
           onPress={() => setSteps((prev) => [...prev, emptyStep()])}
         />
       </View>
 
       <View className="flex-row gap-3">
-        <Button variant="ghost" label="Vazgeç" onPress={onCancel} className="flex-1" />
+        <Button variant="ghost" label={L.cancel} onPress={onCancel} className="flex-1" />
         <Button
-          label="Görevi kur"
+          label={L.create}
           disabled={!canSave}
           className="flex-[2]"
           onPress={() =>

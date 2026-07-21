@@ -3,7 +3,8 @@ import { Alert, Platform, Pressable, ScrollView, Text, View } from "react-native
 import Animated from "react-native-reanimated";
 import { cardEnter } from "../lib/motion";
 import type { Experiment } from "../types";
-import { uid, formatDate, cx, trUpper } from "../lib/utils";
+import { uid, formatDate, cx, localeUpper } from "../lib/utils";
+import { useLang, type Lang } from "../i18n";
 import { useStore } from "../lib/store";
 import { notifySuccess, tapLight } from "../lib/haptics";
 import {
@@ -22,6 +23,87 @@ import {
   TextArea,
 } from "../components/ui";
 
+const STR = {
+  tr: {
+    hint1: "Bir şeyden kaçınmak üzereyken ya da felaket senaryosu dönerken: ne olacağını düşünüyorsan onu YAZ ve mühürle.",
+    hint2: "Olay yaşandıktan sonra dön, gerçekte ne olduğunu ekle.",
+    hint3: "Uygulama ikisini yan yana koyar — beynin kehanet payı sayıya dönüşür ve kanıt arşivinde birikir.",
+    newBtn: "+ Yeni tahmin kaydet",
+    delTitle: "Deneyi sil",
+    delBody: "Bu deneyi silmek istediğine emin misin?",
+    cancel: "Vazgeç",
+    del: "Sil",
+    delSmall: "sil",
+    emptyTitle: "Henüz deney yok.",
+    emptyBody: "Bir şeyden kaçınmak üzereyken ya da felaket senaryosu dönerken buraya yaz. Olay geçince gerçek sonucu ekle — beynin kehanet payı burada belgelenecek.",
+    openSection: "Bekleyen tahminler",
+    closedSection: "Kanıt arşivi",
+    scenarioLabel: "BEYNİN SENARYOSU",
+    bad: "KÖTÜ",
+    inflated: "kehanet %{n} şişirmiş",
+    harder: "gerçek %{n} daha zordu",
+    exact: "birebir",
+    resolveBtn: "Olay yaşandı — sonucu yaz",
+    expected: "Beklenen",
+    actual: "Gerçek",
+    fTitle: "Tahmin",
+    fHint: "olay olmadan önce",
+    fPlan: "Ne yapacaksın / neyle yüzleşeceksin?",
+    fPlanPh: "Örn: Yarın toplantıda söz alacağım.",
+    fPred: "Beynin senaryosu ne?",
+    fPredHint: "tam olarak ne olacak diyor",
+    fPredPh: "Örn: Sesim titreyecek, herkes garipseyecek, rezil olacağım.",
+    fSev: "Ne kadar kötü geçecek?",
+    seal: "Tahmini mühürle",
+    rTitle: "Gerçek",
+    rHint: "olay yaşandıktan sonra",
+    rOutcome: "Gerçekte ne oldu?",
+    rOutcomeHint: "olduğu gibi, yorumsuz",
+    rOutcomePh: "Örn: Söz aldım, ilk cümlede gerginlik vardı, sonra normalleşti. Kimse bir şey demedi.",
+    rSev: "Gerçekte ne kadar kötüydü?",
+    saveEvidence: "Kanıtı kaydet",
+  },
+  en: {
+    hint1: "When you're about to avoid something, or a catastrophe scenario is looping: WRITE what you think will happen and seal it.",
+    hint2: "After the event happens, come back and add what actually happened.",
+    hint3: "The app puts the two side by side — your brain's prophecy margin becomes a number and piles up in the evidence archive.",
+    newBtn: "+ Record a new prediction",
+    delTitle: "Delete experiment",
+    delBody: "Are you sure you want to delete this experiment?",
+    cancel: "Cancel",
+    del: "Delete",
+    delSmall: "delete",
+    emptyTitle: "No experiments yet.",
+    emptyBody: "When you're about to avoid something or a catastrophe scenario is looping, write it here. After the event, add the real outcome — your brain's prophecy margin gets documented here.",
+    openSection: "Pending predictions",
+    closedSection: "Evidence archive",
+    scenarioLabel: "YOUR BRAIN'S SCENARIO",
+    bad: "BAD",
+    inflated: "prophecy inflated by {n}%",
+    harder: "reality was {n}% harder",
+    exact: "spot on",
+    resolveBtn: "It happened — write the outcome",
+    expected: "Expected",
+    actual: "Actual",
+    fTitle: "Prediction",
+    fHint: "before the event",
+    fPlan: "What will you do / face?",
+    fPlanPh: "E.g., I'll speak up in tomorrow's meeting.",
+    fPred: "What does your brain's scenario say?",
+    fPredHint: "exactly what it claims will happen",
+    fPredPh: "E.g., My voice will shake, everyone will cringe, I'll humiliate myself.",
+    fSev: "How badly will it go?",
+    seal: "Seal the prediction",
+    rTitle: "Reality",
+    rHint: "after the event",
+    rOutcome: "What actually happened?",
+    rOutcomeHint: "as it was, no interpretation",
+    rOutcomePh: "E.g., I spoke up, first sentence was tense, then it normalized. Nobody said a thing.",
+    rSev: "How bad was it really?",
+    saveEvidence: "Save the evidence",
+  },
+} as const;
+
 /**
  * Beklenen vs Gerçek — kaygı anında beynin senaryosu kaydedilir,
  * olay yaşandıktan sonra gerçek sonuçla yan yana konur.
@@ -29,6 +111,8 @@ import {
  */
 export function Experiments() {
   const { experiments, upsertExperiment, removeExperiment } = useStore();
+  const lang = useLang();
+  const L = STR[lang];
   const [creating, setCreating] = useState(false);
   const [resolving, setResolving] = useState<string | null>(null);
 
@@ -41,9 +125,9 @@ export function Experiments() {
       removeExperiment(id);
       return;
     }
-    Alert.alert("Deneyi sil", "Bu deneyi silmek istediğine emin misin?", [
-      { text: "Vazgeç", style: "cancel" },
-      { text: "Sil", style: "destructive", onPress: () => removeExperiment(id) },
+    Alert.alert(L.delTitle, L.delBody, [
+      { text: L.cancel, style: "cancel" },
+      { text: L.del, style: "destructive", onPress: () => removeExperiment(id) },
     ]);
   }
 
@@ -53,16 +137,11 @@ export function Experiments() {
       contentContainerClassName="gap-5 px-4 pb-28 pt-2"
       keyboardShouldPersistTaps="handled"
     >
-      <HintCard
-        steps={[
-          "Bir şeyden kaçınmak üzereyken ya da felaket senaryosu dönerken: ne olacağını düşünüyorsan onu YAZ ve mühürle.",
-          "Olay yaşandıktan sonra dön, gerçekte ne olduğunu ekle.",
-          "Uygulama ikisini yan yana koyar — beynin kehanet payı sayıya dönüşür ve kanıt arşivinde birikir.",
-        ]}
-      />
+      <HintCard steps={[L.hint1, L.hint2, L.hint3]} />
 
       {creating ? (
         <NewExperimentForm
+          L={L}
           onCancel={() => setCreating(false)}
           onSave={async (exp) => {
             await upsertExperiment(exp);
@@ -72,19 +151,19 @@ export function Experiments() {
           }}
         />
       ) : (
-        <Button label="+ Yeni tahmin kaydet" onPress={() => setCreating(true)} />
+        <Button label={L.newBtn} onPress={() => setCreating(true)} />
       )}
 
       {experiments.length === 0 && !creating ? (
         <EmptyState
-          title="Henüz deney yok."
-          body="Bir şeyden kaçınmak üzereyken ya da felaket senaryosu dönerken buraya yaz. Olay geçince gerçek sonucu ekle — beynin kehanet payı burada belgelenecek."
+          title={L.emptyTitle}
+          body={L.emptyBody}
         />
       ) : null}
 
       {open.length > 0 ? (
         <View className="gap-3">
-          <SectionHeader title="Bekleyen tahminler" hint={`${open.length}`} />
+          <SectionHeader title={L.openSection} hint={`${open.length}`} />
           {open.map((e, i) => (
             <Animated.View key={e.id} entering={cardEnter(i)}>
             <Card className="gap-3">
@@ -93,7 +172,7 @@ export function Experiments() {
                   {formatDate(e.createdAt)}
                 </Text>
                 <Pressable onPress={() => confirmDelete(e.id)} hitSlop={8}>
-                  <Text className="font-inter text-xs text-fog-600">sil</Text>
+                  <Text className="font-inter text-xs text-fog-600">{L.delSmall}</Text>
                 </Pressable>
               </View>
 
@@ -103,7 +182,7 @@ export function Experiments() {
 
               <View className="rounded-2xl bg-ink-900 px-4 py-3">
                 <Text className="mb-1 font-inter-semibold text-[10px] tracking-widest text-clay">
-                  BEYNİN SENARYOSU · %{e.predictedSeverity} KÖTÜ
+                  {L.scenarioLabel} · %{e.predictedSeverity} {L.bad}
                 </Text>
                 <Text className="font-inter text-sm italic leading-relaxed text-fog-300">
                   “{e.prediction}”
@@ -112,6 +191,7 @@ export function Experiments() {
 
               {resolving === e.id ? (
                 <ResolveForm
+                  L={L}
                   experiment={e}
                   onCancel={() => setResolving(null)}
                   onSave={async (exp) => {
@@ -124,7 +204,7 @@ export function Experiments() {
               ) : (
                 <Button
                   variant="subtle"
-                  label="Olay yaşandı — sonucu yaz"
+                  label={L.resolveBtn}
                   onPress={() => {
                     tapLight();
                     setResolving(e.id);
@@ -139,7 +219,7 @@ export function Experiments() {
 
       {closed.length > 0 ? (
         <View className="gap-3">
-          <SectionHeader title="Kanıt arşivi" hint={`${closed.length}`} />
+          <SectionHeader title={L.closedSection} hint={`${closed.length}`} />
           {closed.map((e, i) => {
             const gap = e.predictedSeverity - (e.actualSeverity ?? 0);
             return (
@@ -151,14 +231,14 @@ export function Experiments() {
                   </Text>
                   <View className="flex-row items-center gap-2">
                     {gap > 0 ? (
-                      <Pill tone="sage">kehanet %{gap} şişirmiş</Pill>
+                      <Pill tone="sage">{L.inflated.replace("{n}", String(gap))}</Pill>
                     ) : gap < 0 ? (
-                      <Pill tone="amber">gerçek %{-gap} daha zordu</Pill>
+                      <Pill tone="amber">{L.harder.replace("{n}", String(-gap))}</Pill>
                     ) : (
-                      <Pill>birebir</Pill>
+                      <Pill>{L.exact}</Pill>
                     )}
                     <Pressable onPress={() => confirmDelete(e.id)} hitSlop={8}>
-                      <Text className="font-inter text-xs text-fog-600">sil</Text>
+                      <Text className="font-inter text-xs text-fog-600">{L.delSmall}</Text>
                     </Pressable>
                   </View>
                 </View>
@@ -170,16 +250,18 @@ export function Experiments() {
                 {/* Karşılaştırma: beklenen | gerçek */}
                 <View className="gap-2">
                   <CompareRow
-                    label="Beklenen"
+                    label={L.expected}
                     value={e.predictedSeverity}
                     text={e.prediction}
                     tone="clay"
+                    lang={lang}
                   />
                   <CompareRow
-                    label="Gerçek"
+                    label={L.actual}
                     value={e.actualSeverity ?? 0}
                     text={e.outcome ?? ""}
                     tone="sage"
+                    lang={lang}
                   />
                 </View>
               </Card>
@@ -197,11 +279,13 @@ function CompareRow({
   value,
   text,
   tone,
+  lang,
 }: {
   label: string;
   value: number;
   text: string;
   tone: "clay" | "sage";
+  lang: Lang;
 }) {
   const barColor = tone === "clay" ? "bg-clay" : "bg-sage-500";
   const labelColor = tone === "clay" ? "text-clay" : "text-sage-400";
@@ -214,7 +298,7 @@ function CompareRow({
             labelColor
           )}
         >
-          {trUpper(label)}
+          {localeUpper(label, lang)}
         </Text>
         <Text
           className={cx("font-inter-semibold text-xs", labelColor)}
@@ -240,9 +324,11 @@ function CompareRow({
 function NewExperimentForm({
   onSave,
   onCancel,
+  L,
 }: {
   onSave: (exp: Experiment) => void;
   onCancel: () => void;
+  L: (typeof STR)["tr"] | (typeof STR)["en"];
 }) {
   const [plan, setPlan] = useState("");
   const [prediction, setPrediction] = useState("");
@@ -252,33 +338,33 @@ function NewExperimentForm({
 
   return (
     <Card className="gap-4">
-      <SectionHeader index="01" title="Tahmin" hint="olay olmadan önce" />
+      <SectionHeader index="01" title={L.fTitle} hint={L.fHint} />
 
-      <Field label="Ne yapacaksın / neyle yüzleşeceksin?">
+      <Field label={L.fPlan}>
         <TextArea
           value={plan}
           onChangeText={setPlan}
           autoFocus
-          placeholder="Örn: Yarın toplantıda söz alacağım."
+          placeholder={L.fPlanPh}
         />
       </Field>
 
-      <Field label="Beynin senaryosu ne?" hint="tam olarak ne olacak diyor">
+      <Field label={L.fPred} hint={L.fPredHint}>
         <TextArea
           value={prediction}
           onChangeText={setPrediction}
-          placeholder="Örn: Sesim titreyecek, herkes garipseyecek, rezil olacağım."
+          placeholder={L.fPredPh}
         />
       </Field>
 
-      <Field label="Ne kadar kötü geçecek?">
+      <Field label={L.fSev}>
         <Slider accent="clay" value={severity} onChange={setSeverity} />
       </Field>
 
       <View className="flex-row gap-3">
-        <Button variant="ghost" label="Vazgeç" onPress={onCancel} className="flex-1" />
+        <Button variant="ghost" label={L.cancel} onPress={onCancel} className="flex-1" />
         <Button
-          label="Tahmini mühürle"
+          label={L.seal}
           disabled={!canSave}
           className="flex-[2]"
           onPress={() =>
@@ -302,10 +388,12 @@ function ResolveForm({
   experiment,
   onSave,
   onCancel,
+  L,
 }: {
   experiment: Experiment;
   onSave: (exp: Experiment) => void;
   onCancel: () => void;
+  L: (typeof STR)["tr"] | (typeof STR)["en"];
 }) {
   const [outcome, setOutcome] = useState("");
   const [severity, setSeverity] = useState(30);
@@ -314,25 +402,25 @@ function ResolveForm({
 
   return (
     <View className="gap-4 border-t border-line pt-4">
-      <SectionHeader index="02" title="Gerçek" hint="olay yaşandıktan sonra" />
+      <SectionHeader index="02" title={L.rTitle} hint={L.rHint} />
 
-      <Field label="Gerçekte ne oldu?" hint="olduğu gibi, yorumsuz">
+      <Field label={L.rOutcome} hint={L.rOutcomeHint}>
         <TextArea
           value={outcome}
           onChangeText={setOutcome}
           autoFocus
-          placeholder="Örn: Söz aldım, ilk cümlede gerginlik vardı, sonra normalleşti. Kimse bir şey demedi."
+          placeholder={L.rOutcomePh}
         />
       </Field>
 
-      <Field label="Gerçekte ne kadar kötüydü?">
+      <Field label={L.rSev}>
         <Slider accent="sage" value={severity} onChange={setSeverity} />
       </Field>
 
       <View className="flex-row gap-3">
-        <Button variant="ghost" label="Vazgeç" onPress={onCancel} className="flex-1" />
+        <Button variant="ghost" label={L.cancel} onPress={onCancel} className="flex-1" />
         <Button
-          label="Kanıtı kaydet"
+          label={L.saveEvidence}
           disabled={!canSave}
           className="flex-[2]"
           onPress={() =>

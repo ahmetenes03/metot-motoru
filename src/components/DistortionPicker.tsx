@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { DISTORTIONS } from "../data/distortions";
+import { getDistortions } from "../data/distortions";
+import { useLang } from "../i18n";
 import { cx } from "../lib/utils";
 import { tapLight } from "../lib/haptics";
 
@@ -13,6 +14,8 @@ export function DistortionPicker({
   onToggle: (id: string) => void;
 }) {
   const [open, setOpen] = useState<string | null>(null);
+  const lang = useLang();
+  const DISTORTIONS = getDistortions(lang);
 
   return (
     <View className="gap-2">

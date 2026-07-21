@@ -1,8 +1,10 @@
 import type { Distortion } from "../types";
+import type { Lang } from "../i18n";
 
 // David Burns — "İyi Hissetmek" / Feeling Good, 10 bilişsel çarpıtma.
-// Kuru liste değil: her biri tek satır tanım + tanıdık bir örnekle.
-export const DISTORTIONS: Distortion[] = [
+// EN adlar kitaptaki kanonik terimlerdir. id'ler dil-bağımsız (depoda id durur).
+
+const DISTORTIONS_TR: Distortion[] = [
   {
     id: "all-or-nothing",
     name: "Ya Hep Ya Hiç",
@@ -65,6 +67,73 @@ export const DISTORTIONS: Distortion[] = [
   },
 ];
 
-export const DISTORTION_MAP: Record<string, Distortion> = Object.fromEntries(
-  DISTORTIONS.map((d) => [d.id, d])
-);
+const DISTORTIONS_EN: Distortion[] = [
+  {
+    id: "all-or-nothing",
+    name: "All-or-Nothing Thinking",
+    short: "Seeing everything in black and white; no middle ground.",
+    example: "“If it isn't perfect, I'm a total failure.”",
+  },
+  {
+    id: "overgeneralization",
+    name: "Overgeneralization",
+    short: "Treating a single event as a never-ending pattern.",
+    example: "“This failed too — I'll never get anything right.”",
+  },
+  {
+    id: "mental-filter",
+    name: "Mental Filter",
+    short: "Dwelling on one negative until everything else goes dark.",
+    example: "“Ten compliments, but that one criticism is all I can think about.”",
+  },
+  {
+    id: "discount-positive",
+    name: "Discounting the Positive",
+    short: "Writing off good things as if they don't count.",
+    example: "“I pulled it off, but that was just luck.”",
+  },
+  {
+    id: "jump-to-conclusions",
+    name: "Jumping to Conclusions",
+    short: "Mind-reading or fortune-telling without evidence.",
+    example: "“They didn't reply — they must be angry with me.”",
+  },
+  {
+    id: "magnify-minimize",
+    name: "Magnification / Minimization",
+    short: "Blowing up mistakes, shrinking achievements.",
+    example: "“This mistake is a disaster; my wins are nothing special.”",
+  },
+  {
+    id: "emotional-reasoning",
+    name: "Emotional Reasoning",
+    short: "“I feel it, therefore it must be true.”",
+    example: "“I feel worthless, so I must actually be worthless.”",
+  },
+  {
+    id: "should-statements",
+    name: "Should Statements",
+    short: "Crushing yourself with rigid rules.",
+    example: "“I should have dealt with this long ago.”",
+  },
+  {
+    id: "labeling",
+    name: "Labeling",
+    short: "Branding yourself instead of naming the mistake.",
+    example: "Instead of “I made a mistake” — “I'm an idiot.”",
+  },
+  {
+    id: "personalization",
+    name: "Personalization",
+    short: "Taking blame for things that aren't yours to carry.",
+    example: "“The meeting went badly — it's all my fault.”",
+  },
+];
+
+export function getDistortions(lang: Lang): Distortion[] {
+  return lang === "tr" ? DISTORTIONS_TR : DISTORTIONS_EN;
+}
+
+export function getDistortionMap(lang: Lang): Record<string, Distortion> {
+  return Object.fromEntries(getDistortions(lang).map((d) => [d.id, d]));
+}

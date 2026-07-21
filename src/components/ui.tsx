@@ -15,7 +15,8 @@ import Animated, {
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle, Path } from "react-native-svg";
 import { HelpCircle } from "lucide-react-native";
-import { cx, trUpper } from "../lib/utils";
+import { cx, localeUpper } from "../lib/utils";
+import { useLang } from "../i18n";
 import { colors } from "../theme/tokens";
 import { tapLight } from "../lib/haptics";
 
@@ -178,6 +179,7 @@ export function SectionHeader({
   title: string;
   hint?: string;
 }) {
+  const lang = useLang();
   return (
     <View className="mb-3 flex-row items-baseline gap-2.5">
       {index ? (
@@ -186,7 +188,7 @@ export function SectionHeader({
         </Text>
       ) : null}
       <Text className="font-inter-semibold text-[13px] tracking-widest text-fog-500">
-        {trUpper(title)}
+        {localeUpper(title, lang)}
       </Text>
       {hint ? (
         <Text className="ml-auto font-inter text-[11px] text-fog-600">
@@ -402,6 +404,11 @@ export function Ring({
 
 export function HintCard({ steps }: { steps: string[] }) {
   const [open, setOpen] = useState(false);
+  const lang = useLang();
+  const L = {
+    tr: { title: "Nasıl çalışır?", show: "göster", hide: "kapat" },
+    en: { title: "How does this work?", show: "show", hide: "hide" },
+  }[lang];
   return (
     <View className="overflow-hidden rounded-2xl border border-line bg-ink-850/60">
       <Pressable
@@ -414,11 +421,11 @@ export function HintCard({ steps }: { steps: string[] }) {
         <View className="flex-row items-center gap-2">
           <HelpCircle size={14} color={colors.fog600} />
           <Text className="font-inter-medium text-[12px] text-fog-500">
-            Nasıl çalışır?
+            {L.title}
           </Text>
         </View>
         <Text className="font-inter text-[12px] text-fog-600">
-          {open ? "kapat" : "göster"}
+          {open ? L.hide : L.show}
         </Text>
       </Pressable>
       {open ? (

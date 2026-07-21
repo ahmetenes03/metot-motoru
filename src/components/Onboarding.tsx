@@ -11,6 +11,7 @@ import { tapLight, tapMedium } from "../lib/haptics";
 import { Button } from "./ui";
 import { BrandMark } from "./BrandMark";
 import { cx } from "../lib/utils";
+import { useLang, useSetLang } from "../i18n";
 
 type Slide = {
   Icon: typeof ShieldCheck;
@@ -18,7 +19,7 @@ type Slide = {
   body: string;
 };
 
-const SLIDES: Slide[] = [
+const SLIDES_TR: Slide[] = [
   {
     Icon: NotebookPen,
     title: "Bu bir “iyi hisset” uygulaması değil.",
@@ -41,10 +42,40 @@ const SLIDES: Slide[] = [
   },
 ];
 
+const SLIDES_EN: Slide[] = [
+  {
+    Icon: NotebookPen,
+    title: "This is not a “feel-good” app.",
+    body: "No motivational quotes, no confetti, no fake cheer. What you get are science-based (CBT) working tools — for writing, logging, and facing things. It invites you to work, not to scroll.",
+  },
+  {
+    Icon: ShieldCheck,
+    title: "Your data is yours. Only yours.",
+    body: "Everything stays on this device. No account, no server, no tracking. Even your most private entry never leaves your phone. You alone decide when and where to back it up.",
+  },
+  {
+    Icon: BatteryLow,
+    title: "I'm here on the bad days too.",
+    body: "If your energy is at zero, shrink the form to 10%. “I did half of it” is a success, not a guilt trip. This tool doesn't pump joy — it collects evidence, and shows you with your own data how unreliable your brain's illusions are.",
+  },
+  {
+    Icon: Info,
+    title: "Let's be clear about one thing.",
+    body: "This tool is not a replacement for a therapist or medical treatment. If you're going through a hard time, I'd encourage you to see a professional. In an emergency, call your local emergency line. Everything you keep here is a workbook alongside that support.",
+  },
+];
+
 export function Onboarding({ onDone }: { onDone: () => void }) {
   const [i, setI] = useState(0);
+  const lang = useLang();
+  const setLang = useSetLang();
+  const SLIDES = lang === "tr" ? SLIDES_TR : SLIDES_EN;
   const slide = SLIDES[i];
   const last = i === SLIDES.length - 1;
+  const skipLabel = lang === "tr" ? "geç" : "skip";
+  const nextLabel = last
+    ? lang === "tr" ? "Anladım — başla" : "Got it — start"
+    : lang === "tr" ? "İleri" : "Next";
 
   function next() {
     if (last) {
@@ -67,11 +98,31 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
               Metot Motoru
             </Text>
           </View>
-          {!last ? (
-            <Pressable onPress={onDone} hitSlop={10}>
-              <Text className="font-inter text-[13px] text-fog-600">geç</Text>
-            </Pressable>
-          ) : null}
+          <View className="flex-row items-center gap-3">
+            <View className="flex-row overflow-hidden rounded-full border border-line">
+              {(["tr", "en"] as const).map((l) => (
+                <Pressable
+                  key={l}
+                  onPress={() => setLang(l)}
+                  className={cx("px-2.5 py-1", lang === l && "bg-ink-700")}
+                >
+                  <Text
+                    className={cx(
+                      "font-inter-semibold text-[11px]",
+                      lang === l ? "text-fog-100" : "text-fog-600"
+                    )}
+                  >
+                    {l.toUpperCase()}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+            {!last ? (
+              <Pressable onPress={onDone} hitSlop={10}>
+                <Text className="font-inter text-[13px] text-fog-600">{skipLabel}</Text>
+              </Pressable>
+            ) : null}
+          </View>
         </View>
 
         {/* Orta: içerik (slayt değişince yumuşak giriş) */}
@@ -102,7 +153,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
               />
             ))}
           </View>
-          <Button label={last ? "Anladım — başla" : "İleri"} onPress={next} />
+          <Button label={nextLabel} onPress={next} />
         </View>
       </View>
     </SafeAreaView>

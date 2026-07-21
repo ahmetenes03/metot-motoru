@@ -3,6 +3,34 @@
 > Her önemli oturumun sonunda buraya tarihli kayıt düş: ne yapıldı, hangi karar
 > neden alındı, ne yarım kaldı. Gelecekteki oturumlar buradan devam eder.
 
+## 2026-07-22 — v0.13: i18n — Türkçe + İngilizce
+
+**Mimari** (`src/i18n.tsx`): hafif iki dilli katman — merkezi dev sözlük YOK;
+her dosya kendi `STR = {tr:{...}, en:{...}}` tablosunu taşır, `useLang()` ile
+seçer (çeviri kullanıldığı yerde durur, anahtar kayması riski düşük).
+Varsayılan dil cihazdan (expo-localization); tercih `metot.lang.v1`de kalıcı.
+Bileşen dışı kod (tarih formatlama, bildirim metinleri) `getCurrentLang()`
+modül değişkenini okur — setLang render'dan ÖNCE senkron günceller.
+
+**Dil değiştirici:** onboarding sağ üstte TR/EN + dişli modalında "Dil" satırı.
+Anında, tüm uygulama tek karede döner.
+
+**Klinik içerik:** PHQ-9 EN maddeleri ölçeğin ORİJİNAL kamu malı metni;
+çarpıtmalar Burns'ün kanonik EN adları (All-or-Nothing Thinking vb.).
+`getDistortions(lang)` / `getPhq9Items(lang)` / `phq9Band(total, lang)`.
+EN kriz metni "yerel acil hattını ara" der (112 TR'ye özgü).
+
+**Yerelleşen diğer katmanlar:** tarih (formatDate/formatDayLong dil duyarlı,
+Intl'siz), localeUpper (TR İ kuralı EN'de devre dışı), duygu ön ayarları,
+bildirim başlık/gövdeleri, tüm ekran/modal/buton metinleri.
+
+**Not:** kayıtlı veri (duygu adları, "Zihin dökümü" event'i) yazıldığı dilde
+kalır — veri çevrilmez, bu bilinçli (kullanıcının sözü kullanıcının sözüdür).
+Sessiz Başarılar'daki döküm-senaryo eşleşmesi iki dilin plan metnini de tanır.
+
+**Doğrulama:** web uçtan uca — onboarding EN, 5 sekme EN (kanonik çarpıtma
+adları, EN tarih satırı), dişliden TR'ye anında dönüş. tsc temiz.
+
 ## 2026-07-22 — v0.12: Bekleyen düşünceler + Sessiz Başarılar + bildirimler + tasarım v3
 
 **Bekleyen düşünceler** (`PendingThoughtsModal.tsx`): işlenmemiş düşünceler

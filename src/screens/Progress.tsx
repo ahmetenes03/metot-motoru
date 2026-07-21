@@ -2,8 +2,9 @@ import { useState } from "react";
 import type { Victory } from "../types";
 import { ScrollView, Text, View } from "react-native";
 import { useStore } from "../lib/store";
-import { DISTORTIONS } from "../data/distortions";
+import { getDistortions } from "../data/distortions";
 import { phq9Band } from "../data/phq9";
+import { useLang, type Lang } from "../i18n";
 import {
   Button,
   Card,
@@ -18,8 +19,76 @@ import { notifySuccess } from "../lib/haptics";
 import { CheckInModal } from "../components/CheckInModal";
 import { cx } from "../lib/utils";
 
+const STR = {
+  tr: {
+    secMeasure: "Ruh hali ölçümü", secMeasureHint: "PHQ-9 · 2 haftalık fotoğraf",
+    secThought: "Düşünce çalışması",
+    secExp: "Beklenen vs Gerçek",
+    secTask: "Erteleme",
+    secWins: "Sessiz başarılar",
+    secTraps: "En sık düştüğün tuzaklar",
+    stLogs: "kayıt", stReworked: "yeniden çerçevelenen", stShift: "ort. inanç düşüşü",
+    stExps: "deney", stResolved: "sonuçlanan", stGap: "ort. kehanet payı",
+    stTasks: "görev", stSteps: "biten adım", stEasier: "beklenenden kolay",
+    beliefA: "Bir düşünceyle çalıştığında, ona olan inancın ortalama", pts: "puan", beliefB: "düşüyor.",
+    reliefA: "Duyguların da çalışma sonunda ortalama", reliefB: "yatışıyor.",
+    tail: "Bu, beynin ilk ürettiği şeyin kesin gerçek olmadığının kanıtı — senin verinle.",
+    gapA: "Beynin felaket senaryoları, gerçeğin ortalama", gapBold: "puan üstünde",
+    gapB: "çıkıyor. Bir dahaki felaket tahmininde bu sayıyı hatırla.",
+    taskA: "Yaptığın adımlar, korktuğundan ortalama",
+    taskEasy: "daha kolay", taskSimilar: "benzer zorlukta",
+    taskSatJoin: "çıkıyor ve beklediğinden", taskSat: "daha tatmin edici",
+    taskEnd: '. "Başlayamam" hissi, verinle çürüyor.',
+    emptyTitle: "Henüz veri yok.",
+    emptyBody: "İlk ölçümünü yap; kayıt ve deneyler biriktikçe örüntülerin burada belirginleşecek.",
+    mIntro: "Burns'ün ilk kuralı: ölçmediğini iyileştiremezsin. 9 soru, bir dakikadan kısa — iki haftalık fotoğrafını çek, trendi burada izle.",
+    mToday: "bugün ölçüldü", mYesterday: "dün ölçüldü", mDaysAgo: "{n} gün önce ölçüldü",
+    mNew: "Yeni ölçüm yap", mFirst: "İlk ölçümü yap",
+    mNudge: "Haftalık ritim en sağlıklısı — yeni bir ölçümün zamanı gelmiş.",
+    wIntro: "Dünyanın görmediği ama senin için büyük olan anlar: yüzleştiğin senaryolar, bitirdiğin adımlar, bir de kimsenin bilmediği o anlar — onları buraya sen yaz.",
+    wPh: "Örn: O telefona cevap verdim.",
+    wSave: "Sessiz zaferi kaydet",
+    wSelf: "kendin ekledin", wFaced: "yüzleştin", wDid: "yaptın",
+    wMore: "+ {n} zafer daha arşivde",
+  },
+  en: {
+    secMeasure: "Mood check-in", secMeasureHint: "PHQ-9 · two-week snapshot",
+    secThought: "Thought work",
+    secExp: "Expected vs Real",
+    secTask: "Procrastination",
+    secWins: "Silent victories",
+    secTraps: "Your most common traps",
+    stLogs: "entries", stReworked: "reframed", stShift: "avg belief drop",
+    stExps: "experiments", stResolved: "resolved", stGap: "avg prophecy margin",
+    stTasks: "tasks", stSteps: "steps done", stEasier: "easier than feared",
+    beliefA: "When you work on a thought, your belief in it drops by an average of", pts: "points", beliefB: ".",
+    reliefA: "Your feelings also settle by an average of", reliefB: "after the work.",
+    tail: "Proof that your brain's first draft isn't the final truth — in your own data.",
+    gapA: "Your brain's catastrophe scenarios come out an average of", gapBold: "points above",
+    gapB: "reality. Remember that number next time it prophesies doom.",
+    taskA: "The steps you actually did came out on average",
+    taskEasy: "easier", taskSimilar: "about as hard as expected",
+    taskSatJoin: "than feared, and", taskSat: "more satisfying than expected",
+    taskEnd: '. The "I can\'t start" feeling is decaying — on your own data.',
+    emptyTitle: "No data yet.",
+    emptyBody: "Do your first check-in; as entries and experiments pile up, your patterns will sharpen here.",
+    mIntro: "Burns' first rule: you can't improve what you don't measure. 9 questions, under a minute — take your two-week snapshot and watch the trend here.",
+    mToday: "measured today", mYesterday: "measured yesterday", mDaysAgo: "measured {n} days ago",
+    mNew: "New check-in", mFirst: "Do the first check-in",
+    mNudge: "A weekly rhythm is healthiest — time for a new check-in.",
+    wIntro: "Moments the world never sees but that are huge for you: scenarios you faced, steps you finished, and the ones nobody knows about — write those here yourself.",
+    wPh: "E.g., I answered that phone call.",
+    wSave: "Save the silent victory",
+    wSelf: "added by you", wFaced: "you faced it", wDid: "you did it",
+    wMore: "+ {n} more victories in the archive",
+  },
+} as const;
+
 export function Progress() {
   const { logs, experiments, checkIns, taskPlans, victories, addVictory } = useStore();
+  const lang = useLang();
+  const L = STR[lang];
+  const DISTORTIONS = getDistortions(lang);
   const [victoryText, setVictoryText] = useState("");
   const [measureOpen, setMeasureOpen] = useState(false);
 
@@ -104,15 +173,19 @@ export function Progress() {
       key: "v" + v.id,
       date: v.createdAt,
       text: v.text,
-      src: "kendin ekledin",
+      src: L.wSelf,
     })),
     ...experiments
       .filter((e) => e.resolvedAt != null)
       .map((e) => ({
         key: "e" + e.id,
         date: e.resolvedAt ?? 0,
-        text: e.plan === "Bu senaryoyu gerçekle test et" ? e.prediction : e.plan,
-        src: "yüzleştin",
+        text:
+          e.plan === "Bu senaryoyu gerçekle test et" ||
+          e.plan === "Test this scenario against reality"
+            ? e.prediction
+            : e.plan,
+        src: L.wFaced,
       })),
     ...taskPlans.flatMap((p) =>
       p.steps
@@ -121,7 +194,7 @@ export function Progress() {
           key: "s" + st.id,
           date: st.doneAt ?? 0,
           text: st.text,
-          src: "yaptın",
+          src: L.wDid,
         }))
     ),
   ].sort((a, b) => b.date - a.date);
@@ -145,6 +218,8 @@ export function Progress() {
         <CheckInModal visible={measureOpen} onClose={() => setMeasureOpen(false)} />
         <View className="px-4 pt-2">
           <MeasureCard
+            L={L}
+            lang={lang}
             latest={undefined}
             daysSince={null}
             trend={[]}
@@ -152,8 +227,8 @@ export function Progress() {
           />
         </View>
         <EmptyState
-          title="Henüz veri yok."
-          body="İlk ölçümünü yap; kayıt ve deneyler biriktikçe örüntülerin burada belirginleşecek."
+          title={L.emptyTitle}
+          body={L.emptyBody}
         />
       </View>
     );
@@ -165,8 +240,10 @@ export function Progress() {
 
       {/* Ölçüm — kitabın ilk adımı: ölçmediğini iyileştiremezsin */}
       <View className="gap-3">
-        <SectionHeader title="Ruh hali ölçümü" hint="PHQ-9 · 2 haftalık fotoğraf" />
+        <SectionHeader title={L.secMeasure} hint={L.secMeasureHint} />
         <MeasureCard
+          L={L}
+          lang={lang}
           latest={latest}
           daysSince={daysSince}
           trend={trend}
@@ -175,13 +252,13 @@ export function Progress() {
       </View>
       {/* Düşünce çalışması */}
       <View className="gap-3">
-        <SectionHeader title="Düşünce çalışması" />
+        <SectionHeader title={L.secThought} />
         <View className="flex-row gap-3">
-          <Stat value={logs.length} label="kayıt" />
-          <Stat value={reworked.length} label="yeniden çerçevelenen" />
+          <Stat value={logs.length} label={L.stLogs} />
+          <Stat value={reworked.length} label={L.stReworked} />
           <Stat
             value={avgShift > 0 ? `−${avgShift}` : "0"}
-            label="ort. inanç düşüşü"
+            label={L.stShift}
             accent
           />
         </View>
@@ -191,25 +268,24 @@ export function Progress() {
             <Text className="font-inter text-sm leading-relaxed text-fog-300">
               {avgShift > 0 ? (
                 <>
-                  Bir düşünceyle çalıştığında, ona olan inancın ortalama{" "}
+                  {L.beliefA}{" "}
                   <Text className="font-inter-semibold text-sage-400">
-                    {avgShift} puan
+                    {avgShift} {L.pts}
                   </Text>{" "}
-                  düşüyor.
+                  {L.beliefB}
                 </>
               ) : null}
               {avgShift > 0 && avgRelief > 0 ? " " : ""}
               {avgRelief > 0 ? (
                 <>
-                  Duyguların da çalışma sonunda ortalama{" "}
+                  {L.reliefA}{" "}
                   <Text className="font-inter-semibold text-sage-400">
-                    {avgRelief} puan
+                    {avgRelief} {L.pts}
                   </Text>{" "}
-                  yatışıyor.
+                  {L.reliefB}
                 </>
               ) : null}{" "}
-              Bu, beynin ilk ürettiği şeyin kesin gerçek olmadığının kanıtı —
-              senin verinle.
+              {L.tail}
             </Text>
           </Card>
         ) : null}
@@ -218,24 +294,24 @@ export function Progress() {
       {/* Kehanet payı */}
       {resolved.length > 0 ? (
         <View className="gap-3">
-          <SectionHeader title="Beklenen vs Gerçek" />
+          <SectionHeader title={L.secExp} />
           <View className="flex-row gap-3">
-            <Stat value={experiments.length} label="deney" />
-            <Stat value={resolved.length} label="sonuçlanan" />
+            <Stat value={experiments.length} label={L.stExps} />
+            <Stat value={resolved.length} label={L.stResolved} />
             <Stat
               value={avgGap > 0 ? `+${avgGap}` : `${avgGap}`}
-              label="ort. kehanet payı"
+              label={L.stGap}
               accent={avgGap > 0}
             />
           </View>
           {avgGap > 0 ? (
             <Card>
               <Text className="font-inter text-sm leading-relaxed text-fog-300">
-                Beynin felaket senaryoları, gerçeğin ortalama{" "}
+                {L.gapA}{" "}
                 <Text className="font-inter-semibold text-sage-400">
-                  {avgGap} puan üstünde
+                  {avgGap} {L.gapBold}
                 </Text>{" "}
-                çıkıyor. Bir dahaki felaket tahmininde bu sayıyı hatırla.
+                {L.gapB}
               </Text>
             </Card>
           ) : null}
@@ -245,37 +321,37 @@ export function Progress() {
       {/* Erteleme — adım tahmin hatası */}
       {doneSteps.length > 0 ? (
         <View className="gap-3">
-          <SectionHeader title="Erteleme" />
+          <SectionHeader title={L.secTask} />
           <View className="flex-row gap-3">
-            <Stat value={taskPlans.length} label="görev" />
-            <Stat value={doneSteps.length} label="biten adım" />
+            <Stat value={taskPlans.length} label={L.stTasks} />
+            <Stat value={doneSteps.length} label={L.stSteps} />
             <Stat
               value={avgDiffGap > 0 ? `−${avgDiffGap}` : `${avgDiffGap}`}
-              label="beklenenden kolay"
+              label={L.stEasier}
               accent={avgDiffGap > 0}
             />
           </View>
           {avgDiffGap > 0 || avgSatGap > 0 ? (
             <Card>
               <Text className="font-inter text-sm leading-relaxed text-fog-300">
-                Yaptığın adımlar, korktuğundan ortalama{" "}
+                {L.taskA}{" "}
                 {avgDiffGap > 0 ? (
                   <Text className="font-inter-semibold text-sage-400">
-                    %{avgDiffGap} daha kolay
+                    %{avgDiffGap} {L.taskEasy}
                   </Text>
                 ) : (
-                  "benzer zorlukta"
+                  L.taskSimilar
                 )}
                 {avgSatGap > 0 ? (
                   <>
                     {" "}
-                    çıkıyor ve beklediğinden{" "}
+                    {L.taskSatJoin}{" "}
                     <Text className="font-inter-semibold text-sage-400">
-                      %{avgSatGap} daha tatmin edici
+                      %{avgSatGap} {L.taskSat}
                     </Text>
                   </>
                 ) : null}
-                . "Başlayamam" hissi, verinle çürüyor.
+                {L.taskEnd}
               </Text>
             </Card>
           ) : null}
@@ -284,23 +360,21 @@ export function Progress() {
 
       {/* Sessiz Başarılar — dünyanın görmediği zaferler */}
       <View className="gap-3">
-        <SectionHeader title="Sessiz başarılar" hint={silentWins.length > 0 ? `${silentWins.length}` : undefined} />
+        <SectionHeader title={L.secWins} hint={silentWins.length > 0 ? `${silentWins.length}` : undefined} />
         <Card className="gap-3">
           <Text className="font-inter text-[13px] leading-relaxed text-fog-500">
-            Dünyanın görmediği ama senin için büyük olan anlar: yüzleştiğin
-            senaryolar, bitirdiğin adımlar, bir de kimsenin bilmediği o anlar —
-            onları buraya sen yaz.
+            {L.wIntro}
           </Text>
           <View className="gap-2">
             <TextArea
               value={victoryText}
               onChangeText={setVictoryText}
-              placeholder="Örn: O telefona cevap verdim."
+              placeholder={L.wPh}
               className="min-h-[48px]"
             />
             <Button
               variant="subtle"
-              label="Sessiz zaferi kaydet"
+              label={L.wSave}
               disabled={!victoryText.trim()}
               onPress={handleAddVictory}
             />
@@ -322,7 +396,7 @@ export function Progress() {
               ))}
               {silentWins.length > 8 ? (
                 <Text className="font-inter text-[11px] text-fog-600">
-                  + {silentWins.length - 8} zafer daha arşivde
+                  {L.wMore.replace("{n}", String(silentWins.length - 8))}
                 </Text>
               ) : null}
             </View>
@@ -333,7 +407,7 @@ export function Progress() {
       {/* Çarpıtma frekansı */}
       {ranked.length > 0 ? (
         <View className="gap-3">
-          <SectionHeader title="En sık düştüğün tuzaklar" />
+          <SectionHeader title={L.secTraps} />
           <Card>
             <View className="gap-3.5">
               {ranked.map((d) => (
@@ -366,11 +440,15 @@ export function Progress() {
 }
 
 function MeasureCard({
+  L,
+  lang,
   latest,
   daysSince,
   trend,
   onStart,
 }: {
+  L: (typeof STR)["tr"] | (typeof STR)["en"];
+  lang: Lang;
   latest: import("../types").CheckIn | undefined;
   daysSince: number | null;
   trend: import("../types").CheckIn[];
@@ -383,14 +461,14 @@ function MeasureCard({
           <Ring value={latest.total} max={27} label="/ 27" />
           <View className="flex-1">
             <Text className="font-inter-semibold text-[15px] text-fog-100">
-              {phq9Band(latest.total).label}
+              {phq9Band(latest.total, lang).label}
             </Text>
             <Text className="mt-0.5 font-inter text-[11px] text-fog-600">
               {daysSince === 0
-                ? "bugün ölçüldü"
+                ? L.mToday
                 : daysSince === 1
-                ? "dün ölçüldü"
-                : `${daysSince} gün önce ölçüldü`}
+                ? L.mYesterday
+                : L.mDaysAgo.replace("{n}", String(daysSince))}
             </Text>
           </View>
 
@@ -413,18 +491,17 @@ function MeasureCard({
         </View>
       ) : (
         <Text className="font-inter text-sm leading-relaxed text-fog-300">
-          Burns'ün ilk kuralı: ölçmediğini iyileştiremezsin. 9 soru, bir
-          dakikadan kısa — iki haftalık fotoğrafını çek, trendi burada izle.
+          {L.mIntro}
         </Text>
       )}
       <Button
         variant={latest && daysSince != null && daysSince < 7 ? "subtle" : "primary"}
-        label={latest ? "Yeni ölçüm yap" : "İlk ölçümü yap"}
+        label={latest ? L.mNew : L.mFirst}
         onPress={onStart}
       />
       {latest && daysSince != null && daysSince >= 7 ? (
         <Text className="font-inter text-[11px] text-fog-600">
-          Haftalık ritim en sağlıklısı — yeni bir ölçümün zamanı gelmiş.
+          {L.mNudge}
         </Text>
       ) : null}
     </Card>
