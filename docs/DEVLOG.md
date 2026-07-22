@@ -3,6 +3,28 @@
 > Her önemli oturumun sonunda buraya tarihli kayıt düş: ne yapıldı, hangi karar
 > neden alındı, ne yarım kaldı. Gelecekteki oturumlar buradan devam eder.
 
+## 2026-07-22 — v0.15: Feeling Good derinleştirme paketi
+
+Beş araç tek pakette (eşlemeler METHODS.md'de):
+1. **CBA (Fayda-Maliyet)**: CBAModal — avantajlar/bedeller listeleri + terazi
+   kaydırıcısı + yargı metni. Girişler: Döngü ⚖️ satırı + çekirdek inanç panosu.
+   metot.cbas.v1, store+backup.
+2. **Başa Çıkma Kartları**: arşivdeki rasyonel cevaplardan türetilen deste
+   (en büyük inanç düşüşü önce); Arşiv tepesinde 🃏 giriş; display-font kart UI.
+3. **Keyif Testi modu**: Experiment.mode="pleasure" — form mod anahtarı,
+   etiketler/rozetler ters mantık, İlerleme kehanet payı keyfi hariç tutar.
+4. **Deney şablonları**: 5 Burns klasiği tek dokunuşla formu doldurur.
+5. **Çekirdek inanç panosu** (İlerleme): dikey ok sonuçları kümelenir (n×),
+   "masaya yatır" CBA'yı konuyla açar; mevcut analizin terazisi görünür.
+
+**Doğrulama:** web TR — mod anahtarı+şablonlar render; Keyif şablonu → mühür →
+sonuç → "beklediğinden %10 daha keyifli" rozeti; kart destesi (kayıt →
+🃏 · 1 → kart görünümü); CBA oluştur → listede 50/50 pill. Çekirdek panosu
+tsc-doğrulandı (UI deseni birebir diğer bölümler). tsc temiz.
+
+**Bilinçli eksik:** tam Eleştiri Günlüğü modülü — şablonla giriş yapıldı,
+kişilerarası modül sonraki tur.
+
 ## 2026-07-22 — v0.14: Alışkanlık Döngüsü modülü (kur + kır, STREAK'SİZ)
 
 Kurucunun ikinci büyük hedefi: alışkanlık kazanmak + bağımlılıklardan kurtulmak.

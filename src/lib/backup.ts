@@ -1,5 +1,5 @@
 import { Platform } from "react-native";
-import type { MoodLog, Experiment, CheckIn, TaskPlan, Victory, Habit } from "../types";
+import type { MoodLog, Experiment, CheckIn, TaskPlan, Victory, Habit, CBA } from "../types";
 import {
   getMoodLogs,
   getExperiments,
@@ -7,12 +7,14 @@ import {
   getTaskPlans,
   getVictories,
   getHabits,
+  getCbas,
   saveMoodLog,
   saveExperiment,
   saveCheckIn,
   saveTaskPlan,
   saveVictory,
   saveHabit,
+  saveCba,
 } from "./storage";
 
 /**
@@ -34,6 +36,7 @@ interface BackupFile {
   taskPlans?: TaskPlan[];
   victories?: Victory[];
   habits?: Habit[];
+  cbas?: CBA[];
 }
 
 function fileName(): string {
@@ -43,7 +46,7 @@ function fileName(): string {
 }
 
 export async function exportBackup(): Promise<{ ok: boolean; message: string }> {
-  const [moodLogs, experiments, checkIns, taskPlans, victories, habits] =
+  const [moodLogs, experiments, checkIns, taskPlans, victories, habits, cbas] =
     await Promise.all([
       getMoodLogs(),
       getExperiments(),
@@ -51,6 +54,7 @@ export async function exportBackup(): Promise<{ ok: boolean; message: string }> 
       getTaskPlans(),
       getVictories(),
       getHabits(),
+      getCbas(),
     ]);
   const payload: BackupFile = {
     app: "metot-motoru",
@@ -62,6 +66,7 @@ export async function exportBackup(): Promise<{ ok: boolean; message: string }> 
     taskPlans,
     victories,
     habits,
+    cbas,
   };
   const json = JSON.stringify(payload, null, 2);
 
@@ -173,6 +178,11 @@ export async function importBackup(): Promise<{ ok: boolean; message: string }> 
   const habitIds = new Set(existingHabits.map((h) => h.id));
   for (const h of data.habits ?? []) {
     if (h?.id && !habitIds.has(h.id)) await saveHabit(h);
+  }
+  const existingCbas = await getCbas();
+  const cbaIds = new Set(existingCbas.map((c) => c.id));
+  for (const c of data.cbas ?? []) {
+    if (c?.id && !cbaIds.has(c.id)) await saveCba(c);
   }
 
   const added = addedLogs + addedExps + addedChecks + addedTasks;

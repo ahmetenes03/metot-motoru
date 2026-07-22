@@ -55,6 +55,17 @@ const STR = {
     fPredPh: "Örn: Sesim titreyecek, herkes garipseyecek, rezil olacağım.",
     fSev: "Ne kadar kötü geçecek?",
     seal: "Tahmini mühürle",
+    modeSev: "Korku testi",
+    modeSevDesc: "ne kadar kötü geçecek?",
+    modePle: "Keyif testi",
+    modePleDesc: "ne kadar keyif alacaksın?",
+    fSevP: "Ne kadar keyif alacaksın?",
+    predLabelP: "BEYNİN TAHMİNİ",
+    joy: "KEYİF",
+    rSevP: "Gerçekte ne kadar keyif aldın?",
+    moreJoy: "beklediğinden %{n} daha keyifli",
+    lessJoy: "%{n} daha az keyif",
+    templates: "Şablonlar — Burns'ün klasik deneyleri",
     rTitle: "Gerçek",
     rHint: "olay yaşandıktan sonra",
     rOutcome: "Gerçekte ne oldu?",
@@ -94,6 +105,17 @@ const STR = {
     fPredPh: "E.g., My voice will shake, everyone will cringe, I'll humiliate myself.",
     fSev: "How badly will it go?",
     seal: "Seal the prediction",
+    modeSev: "Fear test",
+    modeSevDesc: "how badly will it go?",
+    modePle: "Pleasure test",
+    modePleDesc: "how much will you enjoy it?",
+    fSevP: "How much will you enjoy it?",
+    predLabelP: "YOUR BRAIN'S FORECAST",
+    joy: "JOY",
+    rSevP: "How much did you actually enjoy it?",
+    moreJoy: "{n}% more enjoyable than predicted",
+    lessJoy: "{n}% less joy",
+    templates: "Templates — Burns' classic experiments",
     rTitle: "Reality",
     rHint: "after the event",
     rOutcome: "What actually happened?",
@@ -103,6 +125,32 @@ const STR = {
     saveEvidence: "Save the evidence",
   },
 } as const;
+
+type ExpTemplate = {
+  title: string;
+  plan: string;
+  prediction: string;
+  sev: number;
+  mode: "severity" | "pleasure";
+};
+
+function templatesFor(lang: "tr" | "en"): ExpTemplate[] {
+  if (lang === "tr")
+    return [
+      { title: "Ortalama ol", plan: "Bugün bir işi bilerek 'yeterince iyi' seviyesinde bırakacağım.", prediction: "Kalitesizliğim hemen fark edilecek, itibarım zedelenecek.", sev: 70, mode: "severity" },
+      { title: "Hayır de", plan: "Bugün bir isteğe açıkça hayır diyeceğim.", prediction: "Karşımdaki kırılacak ve benden soğuyacak.", sev: 70, mode: "severity" },
+      { title: "Hatanı söyle", plan: "Küçük bir hatamı kendim dile getireceğim.", prediction: "Saygınlığımı kaybedeceğim, zayıf görüneceğim.", sev: 65, mode: "severity" },
+      { title: "Eleştiriye soru sor", plan: "Bir eleştiri geldiğinde savunmaya geçmeden tek soru soracağım: 'Tam olarak neyi kastediyorsun?'", prediction: "Eleştiri büyüyecek, ezileceğim.", sev: 65, mode: "severity" },
+      { title: "Keyif testi", plan: "Eskiden sevdiğim bir şeyi 20 dakika yapacağım.", prediction: "Hiçbir şey hissetmeyeceğim, boşuna olacak.", sev: 20, mode: "pleasure" },
+    ];
+  return [
+    { title: "Dare to be average", plan: "Today I'll deliberately leave one task at 'good enough'.", prediction: "The drop in quality will be noticed immediately; my reputation will suffer.", sev: 70, mode: "severity" },
+    { title: "Say no", plan: "Today I'll clearly say no to a request.", prediction: "They'll be hurt and grow cold toward me.", sev: 70, mode: "severity" },
+    { title: "Admit a mistake", plan: "I'll bring up a small mistake of mine myself.", prediction: "I'll lose respect and look weak.", sev: 65, mode: "severity" },
+    { title: "Ask about criticism", plan: "When criticism comes, I'll ask one question before defending: 'What exactly do you mean?'", prediction: "The criticism will grow and crush me.", sev: 65, mode: "severity" },
+    { title: "Pleasure test", plan: "I'll do something I used to love for 20 minutes.", prediction: "I'll feel nothing; it'll be pointless.", sev: 20, mode: "pleasure" },
+  ];
+}
 
 /**
  * Beklenen vs Gerçek — kaygı anında beynin senaryosu kaydedilir,
@@ -181,8 +229,15 @@ export function Experiments() {
               </Text>
 
               <View className="rounded-2xl bg-ink-900 px-4 py-3">
-                <Text className="mb-1 font-inter-semibold text-[10px] tracking-widest text-clay">
-                  {L.scenarioLabel} · %{e.predictedSeverity} {L.bad}
+                <Text
+                  className={cx(
+                    "mb-1 font-inter-semibold text-[10px] tracking-widest",
+                    e.mode === "pleasure" ? "text-amber" : "text-clay"
+                  )}
+                >
+                  {e.mode === "pleasure"
+                    ? `${L.predLabelP} · %${e.predictedSeverity} ${L.joy}`
+                    : `${L.scenarioLabel} · %${e.predictedSeverity} ${L.bad}`}
                 </Text>
                 <Text className="font-inter text-sm italic leading-relaxed text-fog-300">
                   “{e.prediction}”
@@ -221,7 +276,10 @@ export function Experiments() {
         <View className="gap-3">
           <SectionHeader title={L.closedSection} hint={`${closed.length}`} />
           {closed.map((e, i) => {
-            const gap = e.predictedSeverity - (e.actualSeverity ?? 0);
+            const isPle = e.mode === "pleasure";
+            const gap = isPle
+              ? (e.actualSeverity ?? 0) - e.predictedSeverity
+              : e.predictedSeverity - (e.actualSeverity ?? 0);
             return (
               <Animated.View key={e.id} entering={cardEnter(i)}>
               <Card className="gap-3">
@@ -231,9 +289,13 @@ export function Experiments() {
                   </Text>
                   <View className="flex-row items-center gap-2">
                     {gap > 0 ? (
-                      <Pill tone="sage">{L.inflated.replace("{n}", String(gap))}</Pill>
+                      <Pill tone="sage">
+                        {(isPle ? L.moreJoy : L.inflated).replace("{n}", String(gap))}
+                      </Pill>
                     ) : gap < 0 ? (
-                      <Pill tone="amber">{L.harder.replace("{n}", String(-gap))}</Pill>
+                      <Pill tone="amber">
+                        {(isPle ? L.lessJoy : L.harder).replace("{n}", String(-gap))}
+                      </Pill>
                     ) : (
                       <Pill>{L.exact}</Pill>
                     )}
@@ -333,12 +395,79 @@ function NewExperimentForm({
   const [plan, setPlan] = useState("");
   const [prediction, setPrediction] = useState("");
   const [severity, setSeverity] = useState(70);
+  const [mode, setMode] = useState<"severity" | "pleasure">("severity");
+  const lang2 = useLang();
+  const TEMPLATES = templatesFor(lang2);
 
   const canSave = plan.trim().length > 0 && prediction.trim().length > 0;
+
+  function applyTemplate(t: ExpTemplate) {
+    setPlan(t.plan);
+    setPrediction(t.prediction);
+    setSeverity(t.sev);
+    setMode(t.mode);
+  }
 
   return (
     <Card className="gap-4">
       <SectionHeader index="01" title={L.fTitle} hint={L.fHint} />
+
+      {/* Mod seçimi: korku / keyif */}
+      <View className="flex-row gap-2.5">
+        {(["severity", "pleasure"] as const).map((m) => {
+          const on = mode === m;
+          const sev = m === "severity";
+          return (
+            <Pressable key={m} onPress={() => setMode(m)} className="flex-1">
+              <View
+                className={cx(
+                  "rounded-2xl border px-4 py-3",
+                  on
+                    ? sev
+                      ? "border-clay/50 bg-clay/10"
+                      : "border-amber/50 bg-amber/10"
+                    : "border-line bg-ink-900"
+                )}
+              >
+                <Text
+                  className={cx(
+                    "font-inter-semibold text-[14px]",
+                    on ? "text-fog-100" : "text-fog-500"
+                  )}
+                >
+                  {sev ? L.modeSev : L.modePle}
+                </Text>
+                <Text className="mt-0.5 font-inter text-[11px] text-fog-600">
+                  {sev ? L.modeSevDesc : L.modePleDesc}
+                </Text>
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      {/* Şablonlar */}
+      <View>
+        <Text className="mb-2 font-inter text-[11px] text-fog-600">
+          {L.templates}
+        </Text>
+        <View className="flex-row flex-wrap gap-2">
+          {TEMPLATES.map((t) => (
+            <Pressable
+              key={t.title}
+              onPress={() => {
+                tapLight();
+                applyTemplate(t);
+              }}
+              className="rounded-full border border-line bg-ink-900 px-3 py-1.5"
+            >
+              <Text className="font-inter-medium text-[12px] text-fog-300">
+                {t.title}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      </View>
 
       <Field label={L.fPlan}>
         <TextArea
@@ -357,8 +486,12 @@ function NewExperimentForm({
         />
       </Field>
 
-      <Field label={L.fSev}>
-        <Slider accent="clay" value={severity} onChange={setSeverity} />
+      <Field label={mode === "pleasure" ? L.fSevP : L.fSev}>
+        <Slider
+          accent={mode === "pleasure" ? "amber" : "clay"}
+          value={severity}
+          onChange={setSeverity}
+        />
       </Field>
 
       <View className="flex-row gap-3">
@@ -371,6 +504,7 @@ function NewExperimentForm({
             onSave({
               id: uid(),
               createdAt: Date.now(),
+              mode,
               plan: plan.trim(),
               prediction: prediction.trim(),
               predictedSeverity: severity,
@@ -413,7 +547,7 @@ function ResolveForm({
         />
       </Field>
 
-      <Field label={L.rSev}>
+      <Field label={experiment.mode === "pleasure" ? L.rSevP : L.rSev}>
         <Slider accent="sage" value={severity} onChange={setSeverity} />
       </Field>
 

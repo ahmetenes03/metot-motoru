@@ -6,6 +6,11 @@ import { getDistortionMap } from "../data/distortions";
 import { useLang } from "../i18n";
 import { formatDate } from "../lib/utils";
 import { Card, EmptyState, Pill } from "../components/ui";
+import { useState } from "react";
+import {
+  CopingCardsModal,
+  copingCardsOf,
+} from "../components/CopingCards";
 
 const STR = {
   tr: {
@@ -21,6 +26,8 @@ const STR = {
     points: "puan",
     deepDive: "DİKEY OK",
     core: "çekirdek",
+    cards: "Başa çıkma kartları",
+    cardsSub: "kriz anında kendi cevaplarını oku",
   },
   en: {
     delTitle: "Delete entry",
@@ -35,6 +42,8 @@ const STR = {
     points: "pts",
     deepDive: "DOWNWARD ARROW",
     core: "core",
+    cards: "Coping cards",
+    cardsSub: "read your own answers in a bad moment",
   },
 } as const;
 
@@ -43,6 +52,8 @@ export function History() {
   const lang = useLang();
   const L = STR[lang];
   const DISTORTION_MAP = getDistortionMap(lang);
+  const [cardsOpen, setCardsOpen] = useState(false);
+  const cards = copingCardsOf(logs);
 
   function confirmDelete(id: string) {
     if (Platform.OS === "web") {
@@ -66,6 +77,29 @@ export function History() {
 
   return (
     <ScrollView showsVerticalScrollIndicator={false} className="flex-1" contentContainerClassName="gap-4 px-4 pb-10 pt-2">
+      <CopingCardsModal
+        visible={cardsOpen}
+        onClose={() => setCardsOpen(false)}
+        cards={cards}
+      />
+
+      {cards.length > 0 ? (
+        <Pressable
+          onPress={() => setCardsOpen(true)}
+          className="flex-row items-center gap-3 rounded-2xl border border-sage-600/40 bg-sage-500/10 px-4 py-3"
+        >
+          <Text className="text-lg">🃏</Text>
+          <View className="flex-1">
+            <Text className="font-inter-medium text-[13px] text-fog-100">
+              {L.cards} · {cards.length}
+            </Text>
+            <Text className="mt-0.5 font-inter text-[11px] text-fog-600">
+              {L.cardsSub}
+            </Text>
+          </View>
+        </Pressable>
+      ) : null}
+
       {logs.map((log, cardIndex) => (
         <Animated.View key={log.id} entering={cardEnter(cardIndex)}>
         <Card>

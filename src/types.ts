@@ -101,6 +101,22 @@ export interface Habit {
 }
 
 /**
+ * Fayda-Maliyet Analizi (Burns): bir inanç, kural ya da alışkanlığın
+ * avantajları ve bedelleri yan yana; sonunda terazi (0=avantaj ağır,
+ * 100=bedel ağır). Çekirdek inançlara ve Döngü'ye bağlanır.
+ */
+export interface CBA {
+  id: string;
+  createdAt: number;
+  /** Masaya yatırılan şey: inanç, kural, alışkanlık */
+  subject: string;
+  pros: string[];
+  cons: string[];
+  /** 0-100: 0 = avantajlar ağır basıyor, 100 = bedeller ağır basıyor */
+  weight: number;
+}
+
+/**
  * Sessiz Başarı — dünyanın görmediği ama kişi için devasa olan mikro zafer.
  * Çoğu otomatik türetilir (sonuçlanan deney, biten adım); bu tip elle
  * eklenenleri tutar.
@@ -132,6 +148,12 @@ export interface CheckIn {
 export interface Experiment {
   id: string;
   createdAt: number;
+  /**
+   * severity (varsayılan): "ne kadar kötü geçecek?" — kaygı/kaçınma testi.
+   * pleasure: "ne kadar keyif alacaksın?" — Burns'ün orijinal Pleasure
+   * Predicting Sheet'i; anhedoni ("zevk almayacağım") kehanetini test eder.
+   */
+  mode?: "severity" | "pleasure";
   /** Ne yapacaksın / neyle yüzleşeceksin */
   plan: string;
   /** Beynin senaryosu — tam olarak ne olacağını söylüyor? */

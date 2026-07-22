@@ -9,6 +9,7 @@ import { useStore } from "../lib/store";
 import { useLang, type Lang } from "../i18n";
 import { colors } from "../theme/tokens";
 import { notifySuccess, tapLight, tapMedium } from "../lib/haptics";
+import { CBAModal } from "../components/CBAModal";
 import {
   Button,
   Card,
@@ -34,6 +35,8 @@ const STR = {
     hint2: "Kır: bırakmak istediğin şeyin tetikleyicisini ve yerine koyacağın tepkiyi yaz. Dürtü gelince 'Dürtü anı'nı aç — dalga geçene kadar sörf yap.",
     hint3: "Kayma olursa utanç yok: tek soru sorarız — tetikleyici neydi? O veri, döngünün haritasını çıkarır. Zincir/streak yok; oylar birikir, asla sıfırlanmaz.",
     newBtn: "+ Yeni döngü",
+    cba: "Fayda-maliyet analizi",
+    cbaSub: "bu alışkanlık sana ne veriyor, neye mal oluyor?",
     emptyTitle: "Henüz döngü yok.",
     emptyBody: "Kazanmak istediğin bir alışkanlık ya da kırmak istediğin bir bağımlılık ekle. Streak yok, utanç yok — sadece oylar ve veri.",
     build: "Kur",
@@ -89,6 +92,8 @@ const STR = {
     hint2: "Break: write the trigger of what you want to quit and the response you'll put in its place. When the urge hits, open 'Urge moment' — surf until the wave passes.",
     hint3: "If you lapse, no shame: we ask one question — what was the trigger? That data maps your loop. No chains, no streaks; votes accumulate and never reset.",
     newBtn: "+ New loop",
+    cba: "Cost-benefit analysis",
+    cbaSub: "what does this habit give you — and cost you?",
     emptyTitle: "No loops yet.",
     emptyBody: "Add a habit you want to build or an addiction you want to break. No streaks, no shame — just votes and data.",
     build: "Build",
@@ -162,6 +167,7 @@ export function Habits() {
   const L = STR[lang];
   const [creating, setCreating] = useState(false);
   const [urgeHabitId, setUrgeHabitId] = useState<string | null>(null);
+  const [cbaOpen, setCbaOpen] = useState(false);
 
   const urgeHabit = habits.find((h) => h.id === urgeHabitId);
 
@@ -189,6 +195,22 @@ export function Habits() {
       keyboardShouldPersistTaps="handled"
     >
       <HintCard steps={[L.hint1, L.hint2, L.hint3]} />
+
+      <CBAModal visible={cbaOpen} onClose={() => setCbaOpen(false)} />
+
+      <Pressable
+        onPress={() => {
+          tapLight();
+          setCbaOpen(true);
+        }}
+        className="flex-row items-center gap-3 rounded-2xl border border-line bg-ink-850/70 px-4 py-3"
+      >
+        <Text className="text-lg">⚖️</Text>
+        <View className="flex-1">
+          <Text className="font-inter-medium text-[13px] text-fog-300">{L.cba}</Text>
+          <Text className="mt-0.5 font-inter text-[11px] text-fog-600">{L.cbaSub}</Text>
+        </View>
+      </Pressable>
 
       {creating ? (
         <NewHabitForm

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Victory } from "../types";
-import { ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { useStore } from "../lib/store";
 import { getDistortions } from "../data/distortions";
 import { phq9Band } from "../data/phq9";
@@ -17,6 +17,7 @@ import { uid } from "../lib/utils";
 import { formatDate } from "../lib/utils";
 import { notifySuccess } from "../lib/haptics";
 import { CheckInModal } from "../components/CheckInModal";
+import { CBAModal } from "../components/CBAModal";
 import { cx } from "../lib/utils";
 
 const STR = {
@@ -26,6 +27,9 @@ const STR = {
     secExp: "Beklenen vs Gerçek",
     secTask: "Erteleme",
     secWins: "Sessiz başarılar",
+    secCores: "Çekirdek inançlar",
+    coresIntro: "Dikey ok'un vardığı son duraklar. Tekrar edenler, senaryolarını yazan senaristlerdir — masaya yatır.",
+    weighBtn: "masaya yatır ⚖️",
     secTraps: "En sık düştüğün tuzaklar",
     stLogs: "kayıt", stReworked: "yeniden çerçevelenen", stShift: "ort. inanç düşüşü",
     stExps: "deney", stResolved: "sonuçlanan", stGap: "ort. kehanet payı",
@@ -57,6 +61,9 @@ const STR = {
     secExp: "Expected vs Real",
     secTask: "Procrastination",
     secWins: "Silent victories",
+    secCores: "Core beliefs",
+    coresIntro: "The final stops of your downward arrows. The recurring ones are the screenwriters of your scenarios — put them on the table.",
+    weighBtn: "weigh it ⚖️",
     secTraps: "Your most common traps",
     stLogs: "entries", stReworked: "reframed", stShift: "avg belief drop",
     stExps: "experiments", stResolved: "resolved", stGap: "avg prophecy margin",
@@ -85,12 +92,14 @@ const STR = {
 } as const;
 
 export function Progress() {
-  const { logs, experiments, checkIns, taskPlans, victories, habits, addVictory } = useStore();
+  const { logs, experiments, checkIns, taskPlans, victories, habits, cbas, addVictory } =
+    useStore();
   const lang = useLang();
   const L = STR[lang];
   const DISTORTIONS = getDistortions(lang);
   const [victoryText, setVictoryText] = useState("");
   const [measureOpen, setMeasureOpen] = useState(false);
+  const [cbaSubject, setCbaSubject] = useState<string | null>(null);
 
   const allThoughts = logs.flatMap((l) => l.thoughts);
   const reworked = allThoughts.filter((t) => t.beliefAfter != null);
@@ -125,8 +134,10 @@ export function Progress() {
     .filter((d) => d.n > 0)
     .sort((a, b) => b.n - a.n);
 
-  // Deney istatistikleri: kehanet payı
-  const resolved = experiments.filter((e) => e.resolvedAt != null);
+  // Deney istatistikleri: kehanet payı (keyif modu hariç — ayrı anlam taşır)
+  const resolved = experiments.filter(
+    (e) => e.resolvedAt != null && e.mode !== "pleasure"
+  );
   const avgGap =
     resolved.length > 0
       ? Math.round(
@@ -368,6 +379,65 @@ export function Progress() {
           ) : null}
         </View>
       ) : null}
+
+      {/* Çekirdek inanç panosu */}
+      {(() => {
+        const coreMap = new Map<string, number>();
+        for (const t of allThoughts) {
+          const core = t.deepDive?.[t.deepDive.length - 1];
+          if (core) coreMap.set(core, (coreMap.get(core) ?? 0) + 1);
+        }
+        const cores = [...coreMap.entries()]
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 5);
+        if (cores.length === 0) return null;
+        return (
+          <View className="gap-3">
+            <SectionHeader title={L.secCores} />
+            <Card className="gap-3">
+              <Text className="font-inter text-[13px] leading-relaxed text-fog-500">
+                {L.coresIntro}
+              </Text>
+              {cores.map(([text, n]) => {
+                const existing = cbas.find((c) => c.subject === text);
+                return (
+                  <View
+                    key={text}
+                    className="flex-row items-center gap-3 rounded-2xl bg-ink-900 px-4 py-3"
+                  >
+                    <View className="flex-1">
+                      <Text className="font-inter-medium text-[13px] leading-snug text-fog-100">
+                        “{text}”
+                      </Text>
+                      <Text
+                        className="mt-0.5 font-inter text-[11px] text-fog-600"
+                        style={{ fontVariant: ["tabular-nums"] }}
+                      >
+                        {n}×
+                        {existing ? `  ·  ${100 - existing.weight}/${existing.weight}` : ""}
+                      </Text>
+                    </View>
+                    <Pressable
+                      onPress={() => setCbaSubject(text)}
+                      className="rounded-full border border-line bg-ink-850 px-3 py-1.5"
+                    >
+                      <Text className="font-inter-medium text-[11px] text-fog-300">
+                        {L.weighBtn}
+                      </Text>
+                    </Pressable>
+                  </View>
+                );
+              })}
+            </Card>
+          </View>
+        );
+      })()}
+
+      <CBAModal
+        visible={cbaSubject != null}
+        initialSubject={cbaSubject ?? undefined}
+        onClose={() => setCbaSubject(null)}
+      />
 
       {/* Sessiz Başarılar — dünyanın görmediği zaferler */}
       <View className="gap-3">

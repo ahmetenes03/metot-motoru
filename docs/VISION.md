@@ -102,8 +102,8 @@ cihaz/dijital terapötik DEĞİL. Bunun pratik anlamı:
 3. ⬜ Şifreleme + güvenli depolama
 4. ⬜ Yedekleme / dışa aktarma (local-first'ün Aşil topuğu)
 5. ⬜ Aktivasyon stratejisi (bildirim / rutin çıpası)
-6. ⬜ İyi Hissetmek derinleştirme: dikey ok tekniği, erteleme karşıtı çizelge,
-   fayda-maliyet analizi
+6. ✅ İyi Hissetmek derinleştirme: dikey ok, erteleme çizelgesi, CBA, başa
+   çıkma kartları, keyif testi, deney şablonları — v0.15 (kalan: eleştiri günlüğü)
 7. ✅ Alışkanlık/bağımlılık modülü (Döngü: kur+kır, streak'siz) — v0.14
 8. ⬜ Mağaza yayını (EAS altyapısı hazır)
 

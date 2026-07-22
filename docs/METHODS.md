@@ -138,6 +138,38 @@ Kurallar:
   form önden doldurulur.
 - İleride opt-in AI ayrıştırmayı önerebilir; manuel yol her zaman kalır.
 
+### Araç: Fayda-Maliyet Analizi → **CBA** (`src/components/CBAModal.tsx`)
+
+Burns'ün ikinci ana aracı: inanç/kural/alışkanlığın avantajları ve bedelleri
+yan yana, sonda terazi (0-100). -meli kuralları ve mükemmeliyetçilik için
+birincil teknik; bağımlılıkta motivasyon temeli ("dürüst ol — bir şey veriyor
+ki sürüyor" yönlendirmesi kasıtlı: avantajı inkar eden analiz işe yaramaz).
+Girişler: Döngü sekmesi (⚖️ satır) + İlerleme'deki çekirdek inanç panosu
+("masaya yatır" → konu önden dolu). Veri: metot.cbas.v1, yedeklemede.
+
+### Araç: Başa Çıkma Kartları → **CopingCards** (`src/components/CopingCards.tsx`)
+
+Klasik BDT kart tekniği: kullanıcının KENDİ rasyonel cevapları kriz anında
+okunacak desteye dönüşür. Yeni veri girişi yok — arşivden türetilir; en büyük
+inanç düşüşü öne. Giriş: Arşiv tepesindeki 🃏 satır. İlke: kötü anda başkasının
+sözü değil, kişinin kendi kanıtı işler.
+
+### Araç: Keyif Testi (Pleasure Predicting — orijinal) → **Deney "pleasure" modu**
+
+Deney artık iki modlu: Korku testi (kaçınma/felaketleştirme) + Keyif testi
+(Burns'ün orijinali — anhedoni: "zevk almayacağım" kehanetini test eder;
+beklenen keyif % → gerçek keyif %; rozet ters yönde çalışır: "beklediğinden
+%n daha keyifli"). İlerleme'deki kehanet payı istatistiği keyif modunu HARİÇ
+tutar (ayrı anlam taşır).
+
+### Araç: Deney Şablonları (Burns'ün klasik reçeteleri)
+
+Boş sayfa friction'ını kırar; tek dokunuş formu doldurur: Ortalama ol
+(mükemmeliyetçilik), Hayır de (onay bağımlılığı), Hatanı söyle (utanç),
+Eleştiriye soru sor (sözel savunmaya giriş), Keyif testi (anhedoni).
+Not: tam "Eleştiri Günlüğü / silahsızlandırma" modülü henüz yok — şablon
+seviyesinde giriş yapıldı; tam kişilerarası modül backlog'da.
+
 ## Kaynak 2: James Clear — "Atomik Alışkanlıklar" + dürtü yönetimi (BDT)
 
 ### Araç: Alışkanlık Döngüsü → **Döngü modülü** (`src/screens/Habits.tsx`)
