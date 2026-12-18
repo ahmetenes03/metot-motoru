@@ -2,9 +2,12 @@ import { Alert, Platform, Pressable, ScrollView, Text, View } from "react-native
 import Animated from "react-native-reanimated";
 import { cardEnter } from "../lib/motion";
 import { useStore } from "../lib/store";
+import { colors } from "../theme/tokens";
+import { Layers } from "lucide-react-native";
+import { confirmDestructive } from "../lib/confirm";
 import { getDistortionMap } from "../data/distortions";
 import { useLang } from "../i18n";
-import { formatDate } from "../lib/utils";
+import { formatDate, pct } from "../lib/utils";
 import { Card, EmptyState, Pill } from "../components/ui";
 import { useState } from "react";
 import {
@@ -56,14 +59,13 @@ export function History() {
   const cards = copingCardsOf(logs);
 
   function confirmDelete(id: string) {
-    if (Platform.OS === "web") {
-      removeLog(id);
-      return;
-    }
-    Alert.alert(L.delTitle, L.delBody, [
-      { text: L.cancel, style: "cancel" },
-      { text: L.del, style: "destructive", onPress: () => removeLog(id) },
-    ]);
+    confirmDestructive({
+      title: L.delTitle,
+      body: L.delBody,
+      cancel: L.cancel,
+      confirm: L.del,
+      onConfirm: () => removeLog(id),
+    });
   }
 
   if (logs.length === 0) {
@@ -88,7 +90,7 @@ export function History() {
           onPress={() => setCardsOpen(true)}
           className="flex-row items-center gap-3 rounded-2xl border border-sage-600/40 bg-sage-500/10 px-4 py-3"
         >
-          <Text className="text-lg">🃏</Text>
+          <Layers size={18} color={colors.sage300} strokeWidth={1.8} />
           <View className="flex-1">
             <Text className="font-inter-medium text-[13px] text-fog-100">
               {L.cards} · {cards.length}
@@ -125,7 +127,7 @@ export function History() {
             <View className="mb-3 flex-row flex-wrap gap-2">
               {log.emotions.map((e) => (
                 <Pill key={e.name} tone={e.after != null && e.after < e.before ? "sage" : "clay"}>
-                  {e.name} · %{e.before}
+                  {e.name} · {pct(e.before, lang)}
                   {e.after != null ? ` → %${e.after}` : ""}
                 </Pill>
               ))}
@@ -147,9 +149,9 @@ export function History() {
                     className="font-inter text-xs text-fog-600"
                     style={{ fontVariant: ["tabular-nums"] }}
                   >
-                    {L.belief} %{t.beliefBefore}
+                    {L.belief} {pct(t.beliefBefore, lang)}
                     {t.beliefAfter != null ? (
-                      <Text className="text-sage-400"> → %{t.beliefAfter}</Text>
+                      <Text className="text-sage-400"> → {pct(t.beliefAfter, lang)}</Text>
                     ) : null}
                   </Text>
                   {shift != null && shift > 0 ? (

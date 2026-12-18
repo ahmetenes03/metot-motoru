@@ -15,7 +15,7 @@ import Animated, {
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle, Path } from "react-native-svg";
 import { HelpCircle } from "lucide-react-native";
-import { cx, localeUpper } from "../lib/utils";
+import { cx, localeUpper, pct } from "../lib/utils";
 import { useLang } from "../i18n";
 import { colors } from "../theme/tokens";
 import { tapLight } from "../lib/haptics";
@@ -94,8 +94,17 @@ export function Button({
   disabled?: boolean;
   className?: string;
 }) {
+  // Disabled primary is drawn as a solid neutral surface, not a 40%-opacity
+  // gradient: translucency let the content behind sticky bars bleed through.
   const inner =
-    variant === "primary" ? (
+    variant === "primary" && disabled ? (
+      <View
+        className="items-center justify-center rounded-2xl border border-line bg-ink-800 px-5"
+        style={{ height: 52 }}
+      >
+        <Text className="font-inter-semibold text-[15px] text-fog-600">{label}</Text>
+      </View>
+    ) : variant === "primary" ? (
       <LinearGradient
         colors={["#6fb3a2", "#4f8578"]}
         start={{ x: 0, y: 0 }}
@@ -136,7 +145,7 @@ export function Button({
     <PressableScale
       onPress={onPress}
       disabled={disabled}
-      className={cx(disabled && "opacity-40", className)}
+      className={cx(disabled && variant !== "primary" && "opacity-40", className)}
     >
       {inner}
     </PressableScale>
@@ -282,20 +291,25 @@ export function Slider({
   onChange: (v: number) => void;
   accent?: Accent;
 }) {
+  const lang = useLang();
   const widthRef = useRef(0);
   const lastRef = useRef(value);
+  // Keep in sync with external changes (form reset, prefill).
+  lastRef.current = value;
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
 
   const color = ACCENTS[accent];
 
-  const setFromX = (locationX: number) => {
+  // force: a touch always commits the value, even when it equals the
+  // displayed default — otherwise "unchanged" ratings were never saved.
+  const setFromX = (locationX: number, force = false) => {
     const w = widthRef.current;
     if (w <= 0) return;
     const pct = Math.max(0, Math.min(100, Math.round((locationX / w) * 20) * 5));
-    if (pct !== lastRef.current) {
+    if (force || pct !== lastRef.current) {
+      if (pct !== lastRef.current) tapLight();
       lastRef.current = pct;
-      tapLight();
       onChangeRef.current(pct);
     }
   };
@@ -304,8 +318,10 @@ export function Slider({
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
-      onPanResponderGrant: (e) => setFromX(e.nativeEvent.locationX),
+      onPanResponderGrant: (e) => setFromX(e.nativeEvent.locationX, true),
       onPanResponderMove: (e) => setFromX(e.nativeEvent.locationX),
+      // Don't let the parent ScrollView steal a horizontal drag.
+      onPanResponderTerminationRequest: () => false,
     })
   ).current;
 
@@ -316,7 +332,7 @@ export function Slider({
         onLayout={(e) => (widthRef.current = e.nativeEvent.layout.width)}
         {...responder.panHandlers}
       >
-        <View className="h-2 overflow-hidden rounded-full bg-ink-700">
+        <View pointerEvents="none" className="h-2 overflow-hidden rounded-full bg-ink-700">
           <LinearGradient
             colors={GRADS[accent]}
             start={{ x: 0, y: 0.5 }}
@@ -325,8 +341,9 @@ export function Slider({
           />
         </View>
         <View
-          className="absolute h-6 w-6 items-center justify-center rounded-full border-[3px] border-ink-900"
-          style={{ left: `${value}%`, marginLeft: -12, backgroundColor: color }}
+          pointerEvents="none"
+          className="absolute h-6 w-6 items-center justify-center rounded-full border-ink-900"
+          style={{ left: `${value}%`, marginLeft: -12, backgroundColor: color, borderWidth: 3 }}
         >
           <View className="h-1.5 w-1.5 rounded-full bg-ink-950/60" />
         </View>
@@ -335,7 +352,7 @@ export function Slider({
         className="w-12 text-right font-inter-semibold text-sm"
         style={{ color, fontVariant: ["tabular-nums"] }}
       >
-        {value}%
+        {pct(value, lang)}
       </Text>
     </View>
   );

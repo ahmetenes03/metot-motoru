@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
-import { X, Waves } from "lucide-react-native";
+import { X, Waves, Scale } from "lucide-react-native";
 import { cardEnter } from "../lib/motion";
 import type { Habit, HabitEvent } from "../types";
 import { uid, cx } from "../lib/utils";
 import { useStore } from "../lib/store";
+import { confirmDestructive } from "../lib/confirm";
 import { useLang, type Lang } from "../i18n";
 import { colors } from "../theme/tokens";
 import { notifySuccess, tapLight, tapMedium } from "../lib/haptics";
@@ -172,14 +173,13 @@ export function Habits() {
   const urgeHabit = habits.find((h) => h.id === urgeHabitId);
 
   function confirmDelete(id: string) {
-    if (Platform.OS === "web") {
-      removeHabit(id);
-      return;
-    }
-    Alert.alert(L.delTitle, L.delBody, [
-      { text: L.cancel, style: "cancel" },
-      { text: L.del, style: "destructive", onPress: () => removeHabit(id) },
-    ]);
+    confirmDestructive({
+      title: L.delTitle,
+      body: L.delBody,
+      cancel: L.cancel,
+      confirm: L.del,
+      onConfirm: () => removeHabit(id),
+    });
   }
 
   async function addEvent(habit: Habit, kind: HabitEvent["kind"], trigger?: string) {
@@ -205,7 +205,7 @@ export function Habits() {
         }}
         className="flex-row items-center gap-3 rounded-2xl border border-line bg-ink-850/70 px-4 py-3"
       >
-        <Text className="text-lg">⚖️</Text>
+        <Scale size={18} color={colors.fog500} strokeWidth={1.8} />
         <View className="flex-1">
           <Text className="font-inter-medium text-[13px] text-fog-300">{L.cba}</Text>
           <Text className="mt-0.5 font-inter text-[11px] text-fog-600">{L.cbaSub}</Text>

@@ -55,3 +55,8 @@ export function trUpper(s: string): string {
 export function localeUpper(s: string, lang: Lang): string {
   return lang === "tr" ? trUpper(s) : s.toUpperCase();
 }
+
+/** Locale-aware percent: Turkish writes the sign first ("%60"), English after ("60%"). */
+export function pct(n: number | string | undefined, lang: Lang): string {
+  return lang === "tr" ? `%${n ?? ""}` : `${n ?? ""}%`;
+}

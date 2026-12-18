@@ -1,11 +1,14 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { popEnter } from "../lib/motion";
 import type { AutomaticThought, Emotion, MoodLog } from "../types";
-import { uid, cx } from "../lib/utils";
+import { uid, cx, pct } from "../lib/utils";
 import { useLang, type Lang } from "../i18n";
 import { useStore } from "../lib/store";
+import { LinearGradient } from "expo-linear-gradient";
+import { colors } from "../theme/tokens";
+import { Brain, Moon, Zap } from "lucide-react-native";
 import { notifySuccess, tapLight, tapMedium } from "../lib/haptics";
 import {
   Button,
@@ -29,7 +32,7 @@ const STR = {
     hint1: "Seni sarsan olayı kısaca yaz, hissettiğin duyguları seç ve şiddetini işaretle.",
     hint2: "Aklından geçen düşünceyi OLDUĞU GİBİ yaz; hangi düşünce tuzağına benzediğini seç (kartlardaki ? işaretinde örnekler var).",
     hint3: "'Bir arkadaşın söyleseydi ne derdin?' — rasyonel cevabını yaz ve inancını yeniden puanla. Düşüş, senin toplanmış kanıtındır.",
-    hint4: "Kafan çok karışıksa hiçbirini yapma: üstteki 🧶 kapıdan her şeyi dök, ayırmayı uygulama yapar.",
+    hint4: "Kafan çok karışıksa hiçbirini yapma: üstteki “Kafan mı karıştı?” kapısından her şeyi dök, ayırmayı uygulama yapar.",
     knotTitle: "Kafan mı karıştı?",
     knotSub: "Her şeyi dök — ayırmayı ben yaparım. Hiçbir şey seçmene gerek yok.",
     pending: "işlenmemiş düşünce bekliyor",
@@ -66,7 +69,7 @@ const STR = {
     hint1: "Briefly write what shook you, pick the feelings and mark their intensity.",
     hint2: "Write the thought EXACTLY as it ran through your head; pick which thinking trap it resembles (the ? on each card has examples).",
     hint3: "'What would you tell a friend who said this?' — write your rational response and re-rate your belief. The drop is your collected evidence.",
-    hint4: "If your head is a mess, skip all of this: use the 🧶 door above, dump everything, and the app does the sorting.",
+    hint4: "If your head is a mess, skip all of this: use the “Head all tangled?” door above, dump everything, and the app does the sorting.",
     knotTitle: "Head all tangled?",
     knotSub: "Dump everything — I'll do the sorting. You don't have to choose a thing.",
     pending: "unworked thought(s) waiting",
@@ -119,7 +122,7 @@ function newThought(): AutomaticThought {
 }
 
 export function NewEntry({ onSaved }: { onSaved: () => void }) {
-  const { addLog, logs } = useStore();
+  const { addLog, removeLog, logs } = useStore();
   const lang = useLang();
   const L = STR[lang];
   const EMOTION_PRESETS = emotionPresets(lang);
@@ -128,6 +131,13 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
   const [emotions, setEmotions] = useState<Emotion[]>([]);
   const [thoughts, setThoughts] = useState<AutomaticThought[]>([newThought()]);
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  // Pending thought carried in from the queue: removed from its source log only after a successful save.
+  const [pendingSource, setPendingSource] = useState<{ logId: string; thoughtId: string } | null>(null);
+  const savedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (savedTimer.current) clearTimeout(savedTimer.current);
+  }, []);
   const [divingId, setDivingId] = useState<string | null>(null);
   const [knotOpen, setKnotOpen] = useState(false);
   const [pendingOpen, setPendingOpen] = useState(false);
@@ -181,21 +191,45 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
     thoughts.some((t) => t.rationalResponse.trim().length > 0);
 
   async function handleSave() {
-    const log: MoodLog = {
-      id: uid(),
-      createdAt: Date.now(),
-      event: event.trim(),
-      emotions,
-      thoughts: thoughts.filter((t) => t.text.trim().length > 0),
-      lowEnergy,
-    };
-    await addLog(log);
-    notifySuccess();
-    setSaved(true);
-    setTimeout(() => {
-      resetForm();
-      onSaved();
-    }, 1100);
+    if (saving) return;
+    setSaving(true);
+    try {
+      const log: MoodLog = {
+        id: uid(),
+        createdAt: Date.now(),
+        event: event.trim(),
+        // A re-rate slider left untouched means "unchanged", not "missing".
+        emotions: showReRate
+          ? emotions.map((e) => ({ ...e, after: e.after ?? e.before }))
+          : emotions,
+        thoughts: thoughts
+          .filter((t) => t.text.trim().length > 0)
+          .map((t) =>
+            t.rationalResponse.trim()
+              ? { ...t, beliefAfter: t.beliefAfter ?? t.beliefBefore }
+              : t
+          ),
+        lowEnergy,
+      };
+      await addLog(log);
+      if (pendingSource) {
+        const src = logs.find((l) => l.id === pendingSource.logId);
+        if (src) {
+          const rest = src.thoughts.filter((t) => t.id !== pendingSource.thoughtId);
+          if (rest.length === 0 && src.emotions.length === 0) await removeLog(src.id);
+          else await addLog({ ...src, thoughts: rest });
+        }
+        setPendingSource(null);
+      }
+      notifySuccess();
+      setSaved(true);
+      savedTimer.current = setTimeout(() => {
+        resetForm();
+        onSaved();
+      }, 1100);
+    } finally {
+      setSaving(false);
+    }
   }
 
   function resetForm() {
@@ -204,6 +238,7 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
     setEvent("");
     setEmotions([]);
     setThoughts([newThought()]);
+    setPendingSource(null);
   }
 
   if (saved) {
@@ -242,7 +277,7 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
           className="flex-row items-center gap-3.5 rounded-3xl border border-sage-600/40 bg-sage-500/10 p-4"
         >
           <View className="h-10 w-10 items-center justify-center rounded-full bg-sage-500/20">
-            <Text className="text-lg">🧶</Text>
+            <Brain size={19} color={colors.sage300} strokeWidth={1.8} />
           </View>
           <View className="flex-1">
             <Text className="font-inter-medium text-sm text-fog-100">
@@ -295,7 +330,11 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
               lowEnergy ? "bg-amber/20" : "bg-ink-800"
             )}
           >
-            <Text className="text-lg">{lowEnergy ? "🌙" : "⚡"}</Text>
+            {lowEnergy ? (
+              <Moon size={18} color={colors.amber} strokeWidth={1.8} />
+            ) : (
+              <Zap size={18} color={colors.fog500} strokeWidth={1.8} />
+            )}
           </View>
           <View className="flex-1">
             <Text className="font-inter-medium text-sm text-fog-100">
@@ -513,7 +552,7 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
                       className="font-inter text-[11px] text-fog-600"
                       style={{ fontVariant: ["tabular-nums"] }}
                     >
-                      {L.before} %{e.before}
+                      {L.before} {pct(e.before, lang)}
                     </Text>
                   </View>
                   <Slider
@@ -529,17 +568,24 @@ export function NewEntry({ onSaved }: { onSaved: () => void }) {
       </ScrollView>
 
       {/* Sabit kaydet çubuğu */}
-      <View className="absolute inset-x-0 bottom-0 border-t border-line bg-ink-900/95 px-4 pb-3 pt-3">
-        <Button label={L.saveBtn} disabled={!canSave} onPress={handleSave} />
+      <View className="absolute inset-x-0 bottom-0 bg-ink-950 px-4 pb-2 pt-2">
+        {/* Soft fade so scrolled content disappears under the bar instead of colliding with it */}
+        <LinearGradient
+          pointerEvents="none"
+          colors={["rgba(7,9,13,0)", "rgba(7,9,13,1)"]}
+          style={{ position: "absolute", left: 0, right: 0, top: -28, height: 28 }}
+        />
+        <Button label={L.saveBtn} disabled={!canSave || saving} onPress={handleSave} />
       </View>
 
       {/* Bekleyen düşünceler */}
       <PendingThoughtsModal
         visible={pendingOpen}
         onClose={() => setPendingOpen(false)}
-        onPick={(thoughtText) => {
+        onPick={(thought, sourceLogId) => {
           setEvent(L.dumpEvent);
-          setThoughts([{ ...newThought(), text: thoughtText }]);
+          setThoughts([{ ...newThought(), text: thought.text }]);
+          setPendingSource({ logId: sourceLogId, thoughtId: thought.id });
         }}
       />
 

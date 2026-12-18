@@ -3,6 +3,52 @@
 > Her önemli oturumun sonunda buraya tarihli kayıt düş: ne yapıldı, hangi karar
 > neden alındı, ne yarım kaldı. Gelecekteki oturumlar buradan devam eder.
 
+## 2026-12-18 — v0.16: Ders sunumu cilası — hata avı, demo verisi, tasarım
+
+Bağlam: proje "Mobil Uygulama Geliştirme" dersi (AKÜ Bilgisayar Müh.) projesi
+olarak sunulacak. Hedef: hataları kapat, sunuma hazır hale getir, rapor + public
+GitHub reposu.
+
+**Hata düzeltmeleri** (taze bağlamlı inceleme ajanının bulguları, önem sırasıyla):
+1. Slider native'de başparmağa dokununca başa zıplıyordu (locationX başparmağa
+   göre) → çocuklara `pointerEvents="none"`, ScrollView sürüklemeyi çalamaz.
+2. Sonuç kaydırıcılarının varsayılanları sahte kanıt üretiyordu (deney 30,
+   görev ±20) → tahminden başlıyor (METHODS.md "Kanıt bütünlüğü kuralı").
+3. Dokunulmayan yeniden puanlama kaydedilmiyordu → kayıtta after = before.
+4. Düğüm Çözücü "done" ekranında X/geri tuşu tüm ayrıştırmayı siliyordu →
+   kapatmak "bugünlük yeter" gibi kaydeder; dispatch try/finally.
+5. Bekleyen düşünce seçilince kaynaktan hemen siliniyordu (kaydetmeden çıkınca
+   kayıp) → kaynaktan silme kayıt BAŞARILI olduktan sonra.
+6. Yedek mesajları tek dilliydi; Döngü/CBA/zafer sayılmıyordu; bozuk yedek
+   uygulamayı her açılışta çökertebiliyordu → MSG tablosu, sayımlar, kayıt bazlı
+   şekil doğrulaması, `readList` Array.isArray.
+7. Web'de silme onaysızdı, CBA hiç onay sormuyordu; deney silerken hatırlatma
+   onaydan önce iptal ediliyordu → `confirmDestructive()` (lib/confirm.ts).
+8. Haftalık hatırlatmaya çift dokunuş iki bildirim planlıyordu → busy guard.
+9. "bugün ölçüldü" 24 saatlik blokla hesaplanıyordu → takvim günü.
+10. Çekirdek inanç "masaya yatır" mevcut CBA'yı açmıyor, kopyasını açıyordu.
+11. EN'de yüzde "%60" ve kırık cümle ("as expected than feared") → `pct()`.
+12. Başa çıkma kartları indeksi sınır dışı kalabiliyordu; yakalanmamış
+    promise'ler; kaydet butonunda çift basma; temizlenmeyen setTimeout.
+
+**Yeni:** Ayarlar'da "Demo verisini yükle / kaldır" (`lib/demo.ts`) — üç
+haftalık gerçekçi senaryo, tüm modüller dolu; id'ler `demo-` önekli, yalnız
+onlar silinir. Web'de `?demo=1&tab=...` sunum kancası + `scripts/screenshots.mjs`.
+
+**Tasarım:** başlık iki katmana ayrıldı (uzun başlık çakışması), emoji ikonlar →
+lucide, pasif buton düz yüzey, sabit çubuğa gradyan, filigran sakinleşti,
+Ayarlar modalı kaydırılabilir (demo bölümüyle ekrana sığmıyordu). DESIGN.md
+"Sunum Cilası".
+
+**Doğrulama:** tsc temiz. Web'de: demo yükle → 6 sekme dolu (ekran görüntüleri
+docs/screenshots); kayıt akışı dokunmadan kaydet → after 60/60, inanç 70/70;
+web silme onayı iptal → kayıt duruyor, onay → silindi.
+
+**Bilinçli ertelenen (inceleme bulguları):** store'da anahtar başına yazma
+kuyruğu (hızlı çift dokunuşta yarış), arbitrary NativeWind değerleri
+(min-h-[..]), birkaç glif Text'inde font sınıfı. Slider ve klavye düzeltmesi
+TELEFONDA doğrulanmadı (web'de hata zaten görünmüyordu).
+
 ## 2026-07-22 — v0.15: Feeling Good derinleştirme paketi
 
 Beş araç tek pakette (eşlemeler METHODS.md'de):

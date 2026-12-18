@@ -118,7 +118,17 @@ export function KnotModal({
     setSaving(false);
   }
 
-  function close() {
+  async function close() {
+    // In the "done" phase the screen promises nothing is lost: closing
+    // (X / back button) saves the sorted pieces like "enough for today".
+    if (phase === "done" && !saving && frags.length > 0) {
+      await dispatch(frags);
+    }
+    reset();
+    onClose();
+  }
+
+  function closeWithoutSave() {
     reset();
     onClose();
   }
@@ -151,6 +161,7 @@ export function KnotModal({
   // Kayıt formunda hemen çalışacak — çift kayıt olmasın)
   async function dispatch(all: Frag[], excludeThought?: string) {
     setSaving(true);
+    try {
     const emotions = all.filter((f) => f.kind === "emotion");
     const thoughts = all.filter(
       (f) => f.kind === "thought" && f.text !== excludeThought
@@ -204,18 +215,20 @@ export function KnotModal({
         prediction: f.text,
         predictedSeverity: 70,
       });
-      scheduleExperimentReminder(expId, f.text);
+      scheduleExperimentReminder(expId, f.text).catch(() => {});
     }
 
-    setSaving(false);
     notifySuccess();
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function handleFinish(workNow: boolean) {
     const firstTh = frags.find((f) => f.kind === "thought")?.text;
     await dispatch(frags, workNow ? firstTh : undefined);
     if (workNow && firstTh) onWorkThought(firstTh);
-    close();
+    closeWithoutSave();
   }
 
   const frag = frags[idx];

@@ -4,9 +4,10 @@ import Animated from "react-native-reanimated";
 import { Check } from "lucide-react-native";
 import { cardEnter } from "../lib/motion";
 import type { TaskPlan, TaskStep } from "../types";
-import { uid, formatDate, cx } from "../lib/utils";
+import { uid, formatDate, cx, pct } from "../lib/utils";
 import { useLang } from "../i18n";
 import { useStore } from "../lib/store";
+import { confirmDestructive } from "../lib/confirm";
 import { colors } from "../theme/tokens";
 import { notifySuccess, tapLight } from "../lib/haptics";
 import {
@@ -126,14 +127,13 @@ export function Tasks() {
   const [creating, setCreating] = useState(false);
 
   function confirmDelete(id: string) {
-    if (Platform.OS === "web") {
-      removeTaskPlan(id);
-      return;
-    }
-    Alert.alert(L.delTitle, L.delBody, [
-      { text: L.cancel, style: "cancel" },
-      { text: L.del, style: "destructive", onPress: () => removeTaskPlan(id) },
-    ]);
+    confirmDestructive({
+      title: L.delTitle,
+      body: L.delBody,
+      cancel: L.cancel,
+      confirm: L.del,
+      onConfirm: () => removeTaskPlan(id),
+    });
   }
 
   return (
@@ -194,6 +194,7 @@ function TaskCard({
   onChange: (p: TaskPlan) => void;
   onDelete: () => void;
 }) {
+  const lang = useLang();
   const [resolvingStep, setResolvingStep] = useState<string | null>(null);
 
   const doneCount = plan.steps.filter((s) => s.doneAt != null).length;
@@ -302,8 +303,7 @@ function TaskCard({
                       className="font-inter text-[11px] text-fog-600"
                       style={{ fontVariant: ["tabular-nums"] }}
                     >
-                      {L.expected}: {L.difficulty} %{step.predictedDifficulty} · {L.satisfaction} %
-                      {step.predictedSatisfaction}
+                      {L.expected}: {L.difficulty} {pct(step.predictedDifficulty, lang)} · {L.satisfaction} {pct(step.predictedSatisfaction, lang)}
                     </Text>
                   </View>
 
@@ -314,8 +314,7 @@ function TaskCard({
                         className="font-inter text-[11px] text-sage-400"
                         style={{ fontVariant: ["tabular-nums"] }}
                       >
-                        {L.actual}: {L.difficulty} %{step.actualDifficulty} · {L.satisfaction} %
-                        {step.actualSatisfaction}
+                        {L.actual}: {L.difficulty} {pct(step.actualDifficulty, lang)} · {L.satisfaction} {pct(step.actualSatisfaction, lang)}
                       </Text>
                       {diffGap != null && diffGap > 0 ? (
                         <Pill tone="sage">{L.easier.replace("{n}", String(diffGap))}</Pill>
@@ -365,12 +364,9 @@ function StepResolve({
   onSave: (patch: Partial<TaskStep>) => void;
   onCancel: () => void;
 }) {
-  const [difficulty, setDifficulty] = useState(
-    Math.max(0, step.predictedDifficulty - 20)
-  );
-  const [satisfaction, setSatisfaction] = useState(
-    Math.min(100, step.predictedSatisfaction + 20)
-  );
+  // Start at the prediction: an untouched slider means "as expected", never invented improvement.
+  const [difficulty, setDifficulty] = useState(step.predictedDifficulty);
+  const [satisfaction, setSatisfaction] = useState(step.predictedSatisfaction);
 
   return (
     <View className="mt-3 gap-3 border-t border-line pt-3">

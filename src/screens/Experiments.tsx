@@ -3,9 +3,10 @@ import { Alert, Platform, Pressable, ScrollView, Text, View } from "react-native
 import Animated from "react-native-reanimated";
 import { cardEnter } from "../lib/motion";
 import type { Experiment } from "../types";
-import { uid, formatDate, cx, localeUpper } from "../lib/utils";
+import { uid, formatDate, cx, localeUpper, pct } from "../lib/utils";
 import { useLang, type Lang } from "../i18n";
 import { useStore } from "../lib/store";
+import { confirmDestructive } from "../lib/confirm";
 import { notifySuccess, tapLight } from "../lib/haptics";
 import {
   scheduleExperimentReminder,
@@ -168,15 +169,16 @@ export function Experiments() {
   const closed = experiments.filter((e) => e.resolvedAt != null);
 
   function confirmDelete(id: string) {
-    cancelExperimentReminder(id);
-    if (Platform.OS === "web") {
-      removeExperiment(id);
-      return;
-    }
-    Alert.alert(L.delTitle, L.delBody, [
-      { text: L.cancel, style: "cancel" },
-      { text: L.del, style: "destructive", onPress: () => removeExperiment(id) },
-    ]);
+    confirmDestructive({
+      title: L.delTitle,
+      body: L.delBody,
+      cancel: L.cancel,
+      confirm: L.del,
+      onConfirm: () => {
+        removeExperiment(id);
+        cancelExperimentReminder(id);
+      },
+    });
   }
 
   return (
@@ -193,7 +195,7 @@ export function Experiments() {
           onCancel={() => setCreating(false)}
           onSave={async (exp) => {
             await upsertExperiment(exp);
-            scheduleExperimentReminder(exp.id, exp.plan);
+            scheduleExperimentReminder(exp.id, exp.plan).catch(() => {});
             notifySuccess();
             setCreating(false);
           }}
@@ -366,7 +368,7 @@ function CompareRow({
           className={cx("font-inter-semibold text-xs", labelColor)}
           style={{ fontVariant: ["tabular-nums"] }}
         >
-          %{value}
+          {pct(value, lang)}
         </Text>
       </View>
       <View className="mb-2 h-1.5 overflow-hidden rounded-full bg-ink-700">
@@ -530,7 +532,8 @@ function ResolveForm({
   L: (typeof STR)["tr"] | (typeof STR)["en"];
 }) {
   const [outcome, setOutcome] = useState("");
-  const [severity, setSeverity] = useState(30);
+  // Start at the prediction so an untouched slider records "as predicted", not a fake gap.
+  const [severity, setSeverity] = useState(experiment.predictedSeverity);
 
   const canSave = outcome.trim().length > 0;
 

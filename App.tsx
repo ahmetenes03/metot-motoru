@@ -1,6 +1,6 @@
 import "./global.css";
 import { useEffect, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { KeyboardAvoidingView, Pressable, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import {
   SafeAreaProvider,
@@ -34,6 +34,8 @@ import { DataModal } from "./src/components/DataModal";
 import { Onboarding } from "./src/components/Onboarding";
 import { BrandMark } from "./src/components/BrandMark";
 import { getOnboarded, setOnboarded } from "./src/lib/storage";
+import { loadDemoData } from "./src/lib/demo";
+import { Platform } from "react-native";
 import { StoreProvider } from "./src/lib/store";
 import { NewEntry } from "./src/screens/NewEntry";
 import { Experiments } from "./src/screens/Experiments";
@@ -95,9 +97,24 @@ export default function App() {
   const [initialLang, setInitialLang] = useState<Lang | null>(null);
 
   useEffect(() => {
-    getOnboarded().then(setOnboardedState);
-    loadStoredLang().then(setInitialLang);
-    initNotifications();
+    (async () => {
+      const stored = await loadStoredLang();
+      // Web-only presentation hook: ?demo=1 skips onboarding and loads demo
+      // data, ?tab=<id> opens a tab — used to capture report screenshots.
+      if (Platform.OS === "web" && typeof window !== "undefined") {
+        const q = new URLSearchParams(window.location.search);
+        if (q.get("demo") === "1") {
+          await setOnboarded();
+          await loadDemoData(stored);
+        }
+      }
+      setInitialLang(stored);
+      setOnboardedState(await getOnboarded());
+    })().catch(() => {
+      setInitialLang("tr");
+      setOnboardedState(false);
+    });
+    initNotifications().catch(() => {});
   }, []);
 
   const ready = fontsLoaded && onboarded !== null && initialLang !== null;
@@ -116,7 +133,7 @@ export default function App() {
       ) : (
         <Onboarding
           onDone={() => {
-            setOnboarded();
+            setOnboarded().catch(() => {});
             setOnboardedState(true);
           }}
         />
@@ -127,8 +144,18 @@ export default function App() {
   );
 }
 
+const TAB_IDS: Tab[] = ["new", "experiments", "tasks", "habits", "history", "progress"];
+
+function initialTab(): Tab {
+  if (Platform.OS === "web" && typeof window !== "undefined") {
+    const t = new URLSearchParams(window.location.search).get("tab") as Tab | null;
+    if (t && TAB_IDS.includes(t)) return t;
+  }
+  return "new";
+}
+
 function Root({ onReplayOnboarding }: { onReplayOnboarding: () => void }) {
-  const [tab, setTab] = useState<Tab>("new");
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [dataOpen, setDataOpen] = useState(false);
   const lang = useLang();
   const TABS = tabsFor(lang);
@@ -144,23 +171,17 @@ function Root({ onReplayOnboarding }: { onReplayOnboarding: () => void }) {
       />
       <View
         pointerEvents="none"
-        style={{ position: "absolute", top: -60, right: -90, opacity: 0.05 }}
+        style={{ position: "absolute", top: -110, right: -120, opacity: 0.035 }}
       >
-        <BrandMark size={340} />
+        <BrandMark size={300} />
       </View>
       <View className="mx-auto w-full max-w-2xl flex-1">
-        {/* Başlık */}
-        <View className="px-5 pb-4 pt-3">
-          <Text className="mb-1 font-inter-medium text-[11px] tracking-widest text-fog-600">
-            {formatDayLong(Date.now())}
-          </Text>
-          <View className="flex-row items-center justify-between">
-            <View className="flex-row items-center gap-2.5">
-              <BrandMark size={20} />
-              <Text className="font-display text-[24px] tracking-tight text-fog-50">
-                {title}
-              </Text>
-            </View>
+        {/* Başlık: üst satır meta (tarih · mahremiyet · ayarlar), altında tam genişlik başlık */}
+        <View className="px-5 pb-4 pt-2">
+          <View className="mb-2 flex-row items-center justify-between">
+            <Text className="font-inter-medium text-[11px] tracking-widest text-fog-600">
+              {formatDayLong(Date.now())}
+            </Text>
             <View className="flex-row items-center gap-2">
               <View className="flex-row items-center gap-1.5 rounded-full border border-line bg-ink-850 px-3 py-1.5">
                 <View className="h-1.5 w-1.5 rounded-full bg-sage-500" />
@@ -174,13 +195,25 @@ function Root({ onReplayOnboarding }: { onReplayOnboarding: () => void }) {
                   setDataOpen(true);
                 }}
                 hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={lang === "tr" ? "Ayarlar ve veri" : "Settings and data"}
                 className="h-8 w-8 items-center justify-center rounded-full border border-line bg-ink-850"
               >
                 <Settings2 size={15} color={colors.fog500} />
               </Pressable>
             </View>
           </View>
-          <Text className="mt-0.5 font-inter text-[13px] text-fog-600">{sub}</Text>
+          <View className="flex-row items-center gap-2.5">
+            <BrandMark size={22} />
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              className="flex-1 font-display text-[26px] tracking-tight text-fog-50"
+            >
+              {title}
+            </Text>
+          </View>
+          <Text className="mt-1 font-inter text-[13px] text-fog-500">{sub}</Text>
         </View>
 
         <DataModal
@@ -192,15 +225,18 @@ function Root({ onReplayOnboarding }: { onReplayOnboarding: () => void }) {
           }}
         />
 
-        {/* İçerik */}
-        <View className="flex-1">
+        {/* İçerik — klavye açıldığında (iOS) alan küçülür, alttaki giriş/buton görünür kalır */}
+        <KeyboardAvoidingView
+          className="flex-1"
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+        >
           {tab === "new" ? <NewEntry onSaved={() => setTab("history")} /> : null}
           {tab === "experiments" ? <Experiments /> : null}
           {tab === "tasks" ? <Tasks /> : null}
           {tab === "habits" ? <Habits /> : null}
           {tab === "history" ? <History /> : null}
           {tab === "progress" ? <Progress /> : null}
-        </View>
+        </KeyboardAvoidingView>
 
         {/* Yüzen hap sekme çubuğu */}
         <View className="px-3 pb-2 pt-1.5">

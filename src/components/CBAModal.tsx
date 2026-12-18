@@ -4,6 +4,7 @@ import { X, Scale, Plus } from "lucide-react-native";
 import type { CBA } from "../types";
 import { uid, cx, formatDate } from "../lib/utils";
 import { useStore } from "../lib/store";
+import { confirmDestructive } from "../lib/confirm";
 import { useLang } from "../i18n";
 import { colors } from "../theme/tokens";
 import { notifySuccess, tapLight } from "../lib/haptics";
@@ -51,6 +52,9 @@ const STR = {
     save: "Analizi kaydet",
     cancel: "Vazgeç",
     del: "sil",
+    delTitle: "Analiz silinsin mi?",
+    delBody: "Bu fayda-maliyet analizi kalıcı olarak silinecek.",
+    delConfirm: "Sil",
     edit: "aç",
   },
   en: {
@@ -80,6 +84,9 @@ const STR = {
     save: "Save analysis",
     cancel: "Cancel",
     del: "delete",
+    delTitle: "Delete this analysis?",
+    delBody: "This cost-benefit analysis will be permanently deleted.",
+    delConfirm: "Delete",
     edit: "open",
   },
 } as const;
@@ -110,7 +117,9 @@ export function CBAModal({
   useEffect(() => {
     if (visible) {
       if (initialSubject) {
-        openForm(null, initialSubject);
+        // Reopen an existing analysis of the same subject instead of duplicating it.
+        const existing = cbas.find((c) => c.subject === initialSubject) ?? null;
+        openForm(existing, initialSubject);
       } else {
         setMode("list");
       }
@@ -193,7 +202,15 @@ export function CBAModal({
                           {formatDate(c.createdAt)}
                         </Text>
                         <Pressable
-                          onPress={() => removeCba(c.id)}
+                          onPress={() =>
+                            confirmDestructive({
+                              title: L.delTitle,
+                              body: L.delBody,
+                              cancel: L.cancel,
+                              confirm: L.delConfirm,
+                              onConfirm: () => removeCba(c.id),
+                            })
+                          }
                           hitSlop={8}
                         >
                           <Text className="font-inter text-[11px] text-fog-600">

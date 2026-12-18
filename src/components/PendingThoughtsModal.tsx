@@ -11,8 +11,8 @@ import { useLang } from "../i18n";
 /**
  * İşlenmemiş düşünceler kuyruğu: Düğüm Çözücü'nün (veya düşük enerji gününün)
  * bıraktığı, henüz çarpıtma/rasyonel cevap çalışması yapılmamış düşünceler.
- * Birini seçince düşünce kaynağından ALINIR ve Kayıt formuna taşınır —
- * kuyruk gerçekten erir, ölü veri kalmaz.
+ * Birini seçince düşünce Kayıt formuna taşınır; kaynaktan ancak form
+ * KAYDEDİLİNCE çıkarılır (NewEntry) — kaydetmeden çıkılırsa kaybolmaz.
  */
 
 export function pendingThoughtsOf(
@@ -39,10 +39,10 @@ export function PendingThoughtsModal({
 }: {
   visible: boolean;
   onClose: () => void;
-  /** Düşünce kaynaktan çıkarıldı; formu bu metinle doldur */
-  onPick: (thoughtText: string) => void;
+  /** Fill the form with this thought; the caller removes it from its source log after saving. */
+  onPick: (thought: AutomaticThought, sourceLogId: string) => void;
 }) {
-  const { logs, addLog } = useStore();
+  const { logs } = useStore();
   const pending = pendingThoughtsOf(logs);
   const lang = useLang();
   const L = {
@@ -60,14 +60,9 @@ export function PendingThoughtsModal({
     },
   }[lang];
 
-  async function pick(log: MoodLog, thought: AutomaticThought) {
+  function pick(log: MoodLog, thought: AutomaticThought) {
     tapLight();
-    // Düşünceyi kaynağından çıkar — kuyruğun erimesi için
-    await addLog({
-      ...log,
-      thoughts: log.thoughts.filter((t) => t.id !== thought.id),
-    });
-    onPick(thought.text);
+    onPick(thought, log.id);
     onClose();
   }
 

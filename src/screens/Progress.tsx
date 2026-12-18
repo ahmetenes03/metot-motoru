@@ -13,7 +13,7 @@ import {
   SectionHeader,
   TextArea,
 } from "../components/ui";
-import { uid } from "../lib/utils";
+import { uid, pct } from "../lib/utils";
 import { formatDate } from "../lib/utils";
 import { notifySuccess } from "../lib/haptics";
 import { CheckInModal } from "../components/CheckInModal";
@@ -29,7 +29,7 @@ const STR = {
     secWins: "Sessiz başarılar",
     secCores: "Çekirdek inançlar",
     coresIntro: "Dikey ok'un vardığı son duraklar. Tekrar edenler, senaryolarını yazan senaristlerdir — masaya yatır.",
-    weighBtn: "masaya yatır ⚖️",
+    weighBtn: "masaya yatır",
     secTraps: "En sık düştüğün tuzaklar",
     stLogs: "kayıt", stReworked: "yeniden çerçevelenen", stShift: "ort. inanç düşüşü",
     stExps: "deney", stResolved: "sonuçlanan", stGap: "ort. kehanet payı",
@@ -41,7 +41,7 @@ const STR = {
     gapB: "çıkıyor. Bir dahaki felaket tahmininde bu sayıyı hatırla.",
     taskA: "Yaptığın adımlar, korktuğundan ortalama",
     taskEasy: "daha kolay", taskSimilar: "benzer zorlukta",
-    taskSatJoin: "çıkıyor ve beklediğinden", taskSat: "daha tatmin edici",
+    taskSatJoin: "çıkıyor ve beklediğinden", taskSatJoinSim: "çıkıyor ve beklediğinden", taskSat: "daha tatmin edici",
     taskEnd: '. "Başlayamam" hissi, verinle çürüyor.',
     emptyTitle: "Henüz veri yok.",
     emptyBody: "İlk ölçümünü yap; kayıt ve deneyler biriktikçe örüntülerin burada belirginleşecek.",
@@ -63,7 +63,7 @@ const STR = {
     secWins: "Silent victories",
     secCores: "Core beliefs",
     coresIntro: "The final stops of your downward arrows. The recurring ones are the screenwriters of your scenarios — put them on the table.",
-    weighBtn: "weigh it ⚖️",
+    weighBtn: "weigh it",
     secTraps: "Your most common traps",
     stLogs: "entries", stReworked: "reframed", stShift: "avg belief drop",
     stExps: "experiments", stResolved: "resolved", stGap: "avg prophecy margin",
@@ -75,7 +75,7 @@ const STR = {
     gapB: "reality. Remember that number next time it prophesies doom.",
     taskA: "The steps you actually did came out on average",
     taskEasy: "easier", taskSimilar: "about as hard as expected",
-    taskSatJoin: "than feared, and", taskSat: "more satisfying than expected",
+    taskSatJoin: "than feared, and", taskSatJoinSim: "— and", taskSat: "more satisfying than expected",
     taskEnd: '. The "I can\'t start" feeling is decaying — on your own data.',
     emptyTitle: "No data yet.",
     emptyBody: "Do your first check-in; as entries and experiments pile up, your patterns will sharpen here.",
@@ -173,8 +173,14 @@ export function Progress() {
 
   // Ölçüm verileri
   const latest = checkIns[0];
+  // Calendar days, not 24h blocks: 23:50 yesterday is "yesterday" at 00:10.
+  const dayStartOf = (ts: number) => {
+    const d = new Date(ts);
+    d.setHours(0, 0, 0, 0);
+    return d.getTime();
+  };
   const daysSince = latest
-    ? Math.floor((Date.now() - latest.createdAt) / 86_400_000)
+    ? Math.round((dayStartOf(Date.now()) - dayStartOf(latest.createdAt)) / 86_400_000)
     : null;
   const trend = [...checkIns].slice(0, 8).reverse(); // eskiden yeniye son 8
 
@@ -359,7 +365,7 @@ export function Progress() {
                 {L.taskA}{" "}
                 {avgDiffGap > 0 ? (
                   <Text className="font-inter-semibold text-sage-400">
-                    %{avgDiffGap} {L.taskEasy}
+                    {pct(avgDiffGap, lang)} {L.taskEasy}
                   </Text>
                 ) : (
                   L.taskSimilar
@@ -367,9 +373,9 @@ export function Progress() {
                 {avgSatGap > 0 ? (
                   <>
                     {" "}
-                    {L.taskSatJoin}{" "}
+                    {avgDiffGap > 0 ? L.taskSatJoin : L.taskSatJoinSim}{" "}
                     <Text className="font-inter-semibold text-sage-400">
-                      %{avgSatGap} {L.taskSat}
+                      {pct(avgSatGap, lang)} {L.taskSat}
                     </Text>
                   </>
                 ) : null}

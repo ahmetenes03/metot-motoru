@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Modal, Pressable, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { X } from "lucide-react-native";
 import { useStore } from "../lib/store";
 import { exportBackup, importBackup } from "../lib/backup";
+import { loadDemoData, clearDemoData, hasDemoData } from "../lib/demo";
 import {
   isWeeklyEnabled,
   enableWeekly,
@@ -23,12 +24,16 @@ export function DataModal({
   onClose: () => void;
   onReplayOnboarding: () => void;
 }) {
-  const { logs, experiments, checkIns, taskPlans, refresh } = useStore();
+  const { logs, experiments, checkIns, taskPlans, habits, cbas, victories, refresh } = useStore();
   const empty =
-    logs.length === 0 &&
-    experiments.length === 0 &&
-    checkIns.length === 0 &&
-    taskPlans.length === 0;
+    logs.length +
+      experiments.length +
+      checkIns.length +
+      taskPlans.length +
+      habits.length +
+      cbas.length +
+      victories.length ===
+    0;
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ ok: boolean; message: string } | null>(
     null
@@ -54,6 +59,12 @@ export function DataModal({
       replay: "Tanıtımı tekrar gör",
       exportFail: "Dışa aktarma başarısız oldu.",
       importFail: "İçe aktarma başarısız oldu.",
+      demoTitle: "Demo verisi",
+      demoSub: "Tüm modüllere üç haftalık örnek kayıt ekler. Kendi kayıtlarına dokunmaz.",
+      demoLoad: "Demo verisini yükle",
+      demoClear: "Demo verisini kaldır",
+      demoLoaded: "Demo verisi yüklendi — sekmeleri gez.",
+      demoCleared: "Demo verisi kaldırıldı; kendi kayıtların duruyor.",
     },
     en: {
       title: "Your data",
@@ -72,26 +83,65 @@ export function DataModal({
       replay: "See the intro again",
       exportFail: "Export failed.",
       importFail: "Import failed.",
+      demoTitle: "Demo data",
+      demoSub: "Adds three weeks of sample records to every module. Your own records are untouched.",
+      demoLoad: "Load demo data",
+      demoClear: "Remove demo data",
+      demoLoaded: "Demo data loaded — explore the tabs.",
+      demoCleared: "Demo data removed; your own records remain.",
     },
   }[lang];
 
+  const [demoOn, setDemoOn] = useState(false);
+
   useEffect(() => {
-    if (visible) isWeeklyEnabled().then(setWeeklyOn);
+    if (visible) {
+      isWeeklyEnabled().then(setWeeklyOn);
+      hasDemoData().then(setDemoOn);
+    }
   }, [visible]);
 
+  async function toggleDemo() {
+    setBusy(true);
+    setStatus(null);
+    try {
+      if (demoOn) {
+        await clearDemoData();
+        setDemoOn(false);
+        setStatus({ ok: true, message: L.demoCleared });
+      } else {
+        await loadDemoData(lang);
+        setDemoOn(true);
+        setStatus({ ok: true, message: L.demoLoaded });
+      }
+      await refresh();
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function toggleWeekly() {
-    if (weeklyOn) {
-      await disableWeekly();
-      setWeeklyOn(false);
-      setStatus({ ok: true, message: L.weeklyOffMsg });
-    } else {
-      const ok = await enableWeekly();
-      setWeeklyOn(ok);
-      setStatus(
-        ok
-          ? { ok: true, message: L.weeklyOnMsg }
-          : { ok: false, message: L.weeklyDenied }
-      );
+    // Guard: a second tap while the permission prompt is open used to schedule two reminders.
+    if (busy) return;
+    setBusy(true);
+    try {
+      if (weeklyOn) {
+        await disableWeekly();
+        setWeeklyOn(false);
+        setStatus({ ok: true, message: L.weeklyOffMsg });
+      } else {
+        const ok = await enableWeekly();
+        setWeeklyOn(ok);
+        setStatus(
+          ok
+            ? { ok: true, message: L.weeklyOnMsg }
+            : { ok: false, message: L.weeklyDenied }
+        );
+      }
+    } catch {
+      setStatus({ ok: false, message: L.weeklyDenied });
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -129,7 +179,14 @@ export function DataModal({
       onRequestClose={onClose}
     >
       <View className="flex-1 items-center justify-center bg-black/70 px-6">
-        <View className="w-full max-w-md rounded-3xl border border-line bg-ink-850 p-6">
+        <View
+          className="w-full max-w-md rounded-3xl border border-line bg-ink-850"
+          style={{ maxHeight: "88%" }}
+        >
+          <ScrollView
+            contentContainerStyle={{ padding: 24 }}
+            showsVerticalScrollIndicator={false}
+          >
           <View className="mb-1 flex-row items-center justify-between">
             <SectionHeader title={L.title} />
             <Pressable onPress={onClose} hitSlop={10} className="-mt-3">
@@ -195,6 +252,21 @@ export function DataModal({
             {L.tip}
           </Text>
 
+          <View className="mt-5 border-t border-line pt-4">
+            <Text className="font-inter-medium text-[13px] text-fog-100">
+              {L.demoTitle}
+            </Text>
+            <Text className="mb-3 mt-0.5 font-inter text-[11px] leading-relaxed text-fog-600">
+              {L.demoSub}
+            </Text>
+            <Button
+              variant="subtle"
+              label={demoOn ? L.demoClear : L.demoLoad}
+              onPress={toggleDemo}
+              disabled={busy}
+            />
+          </View>
+
           {Platform.OS !== "web" ? (
             <View className="mt-5 border-t border-line pt-4">
               <Pressable
@@ -257,6 +329,7 @@ export function DataModal({
               </Text>
             </Pressable>
           </View>
+          </ScrollView>
         </View>
       </View>
     </Modal>

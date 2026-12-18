@@ -1,4 +1,5 @@
 import { Platform } from "react-native";
+import { getCurrentLang } from "../i18n";
 import type { MoodLog, Experiment, CheckIn, TaskPlan, Victory, Habit, CBA } from "../types";
 import {
   getMoodLogs,
@@ -24,6 +25,60 @@ import {
  */
 
 const FORMAT_VERSION = 1;
+
+const MSG = {
+  tr: {
+    downloaded: "Yedek indirildi.",
+    noShare: "Bu cihazda paylaşım kullanılamıyor.",
+    shareTitle: "Yedeği kaydet",
+    noFile: "Dosya seçilmedi.",
+    badJson: "Dosya okunamadı — geçerli bir JSON değil.",
+    notOurs: "Bu bir Metot Motoru yedeği değil.",
+    nothingNew: "Yeni kayıt yok — her şey zaten mevcut.",
+    exported: (n: number) => `${n} öğe dışa aktarıldı.`,
+    imported: (n: number, skipped: number) =>
+      `${n} öğe içe aktarıldı.` + (skipped > 0 ? ` ${skipped} bozuk öğe atlandı.` : ""),
+  },
+  en: {
+    downloaded: "Backup downloaded.",
+    noShare: "Sharing isn't available on this device.",
+    shareTitle: "Save backup",
+    noFile: "No file selected.",
+    badJson: "Couldn't read the file — not valid JSON.",
+    notOurs: "This isn't a Metot Motoru backup.",
+    nothingNew: "Nothing new — everything is already here.",
+    exported: (n: number) => `${n} items exported.`,
+    imported: (n: number, skipped: number) =>
+      `${n} items imported.` + (skipped > 0 ? ` ${skipped} malformed items skipped.` : ""),
+  },
+};
+
+const msg = () => MSG[getCurrentLang()];
+
+/* Shape checks: a malformed record must never reach storage, where it would crash every screen on launch. */
+const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null;
+const hasId = (x: unknown) => isObj(x) && typeof x.id === "string" && typeof x.createdAt === "number";
+const VALID: Record<string, (x: unknown) => boolean> = {
+  moodLogs: (x) =>
+    hasId(x) &&
+    isObj(x) &&
+    typeof x.event === "string" &&
+    Array.isArray(x.emotions) &&
+    Array.isArray(x.thoughts) &&
+    (x.thoughts as unknown[]).every(
+      (t) =>
+        isObj(t) &&
+        typeof t.text === "string" &&
+        typeof t.rationalResponse === "string" &&
+        Array.isArray(t.distortions)
+    ),
+  experiments: (x) => hasId(x) && isObj(x) && typeof x.prediction === "string" && typeof x.predictedSeverity === "number",
+  checkIns: (x) => hasId(x) && isObj(x) && Array.isArray(x.answers) && typeof x.total === "number",
+  taskPlans: (x) => hasId(x) && isObj(x) && typeof x.task === "string" && Array.isArray(x.steps),
+  victories: (x) => hasId(x) && isObj(x) && typeof x.text === "string",
+  habits: (x) => hasId(x) && isObj(x) && typeof x.name === "string" && Array.isArray(x.log),
+  cbas: (x) => hasId(x) && isObj(x) && typeof x.subject === "string" && Array.isArray(x.pros) && Array.isArray(x.cons),
+};
 
 interface BackupFile {
   app: "metot-motoru";
@@ -78,8 +133,9 @@ export async function exportBackup(): Promise<{ ok: boolean; message: string }> 
     a.href = url;
     a.download = fileName();
     a.click();
-    URL.revokeObjectURL(url);
-    return { ok: true, message: "Yedek indirildi." };
+    // Revoke after the click has been handled, or some browsers cancel the download.
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return { ok: true, message: msg().downloaded };
   }
 
   const FileSystem = await import("expo-file-system/legacy");
@@ -89,15 +145,18 @@ export async function exportBackup(): Promise<{ ok: boolean; message: string }> 
   await FileSystem.writeAsStringAsync(uri, json);
 
   if (!(await Sharing.isAvailableAsync())) {
-    return { ok: false, message: "Bu cihazda paylaşım kullanılamıyor." };
+    return { ok: false, message: msg().noShare };
   }
   await Sharing.shareAsync(uri, {
     mimeType: "application/json",
-    dialogTitle: "Yedeği kaydet",
+    dialogTitle: msg().shareTitle,
   });
   return {
     ok: true,
-    message: `${moodLogs.length} kayıt · ${experiments.length} deney · ${checkIns.length} ölçüm · ${taskPlans.length} görev dışa aktarıldı.`,
+    message: msg().exported(
+      moodLogs.length + experiments.length + checkIns.length + taskPlans.length +
+        victories.length + habits.length + cbas.length
+    ),
   };
 }
 
@@ -108,7 +167,7 @@ export async function importBackup(): Promise<{ ok: boolean; message: string }> 
     copyToCacheDirectory: true,
   });
   if (result.canceled || !result.assets?.[0]) {
-    return { ok: false, message: "Dosya seçilmedi." };
+    return { ok: false, message: msg().noFile };
   }
 
   let raw: string;
@@ -124,73 +183,48 @@ export async function importBackup(): Promise<{ ok: boolean; message: string }> 
   try {
     data = JSON.parse(raw);
   } catch {
-    return { ok: false, message: "Dosya okunamadı — geçerli bir JSON değil." };
+    return { ok: false, message: msg().badJson };
   }
-  if (data.app !== "metot-motoru" || !Array.isArray(data.moodLogs)) {
-    return { ok: false, message: "Bu bir Metot Motoru yedeği değil." };
-  }
-
-  // Birleştirme: mevcut kayıtlar korunur, yedekten sadece YENİ id'ler eklenir.
-  const [existingLogs, existingExps, existingChecks, existingTasks] =
-    await Promise.all([
-      getMoodLogs(),
-      getExperiments(),
-      getCheckIns(),
-      getTaskPlans(),
-    ]);
-  const logIds = new Set(existingLogs.map((l) => l.id));
-  const expIds = new Set(existingExps.map((e) => e.id));
-  const checkIds = new Set(existingChecks.map((c) => c.id));
-  const taskIds = new Set(existingTasks.map((t) => t.id));
-
-  let addedLogs = 0;
-  for (const log of data.moodLogs) {
-    if (log?.id && !logIds.has(log.id)) {
-      await saveMoodLog(log);
-      addedLogs++;
-    }
-  }
-  let addedExps = 0;
-  for (const exp of data.experiments ?? []) {
-    if (exp?.id && !expIds.has(exp.id)) {
-      await saveExperiment(exp);
-      addedExps++;
-    }
-  }
-  let addedChecks = 0;
-  for (const c of data.checkIns ?? []) {
-    if (c?.id && !checkIds.has(c.id)) {
-      await saveCheckIn(c);
-      addedChecks++;
-    }
-  }
-  let addedTasks = 0;
-  for (const t of data.taskPlans ?? []) {
-    if (t?.id && !taskIds.has(t.id)) {
-      await saveTaskPlan(t);
-      addedTasks++;
-    }
-  }
-  for (const v of data.victories ?? []) {
-    if (v?.id) await saveVictory(v);
-  }
-  const existingHabits = await getHabits();
-  const habitIds = new Set(existingHabits.map((h) => h.id));
-  for (const h of data.habits ?? []) {
-    if (h?.id && !habitIds.has(h.id)) await saveHabit(h);
-  }
-  const existingCbas = await getCbas();
-  const cbaIds = new Set(existingCbas.map((c) => c.id));
-  for (const c of data.cbas ?? []) {
-    if (c?.id && !cbaIds.has(c.id)) await saveCba(c);
+  if (!isObj(data) || data.app !== "metot-motoru" || !Array.isArray(data.moodLogs)) {
+    return { ok: false, message: msg().notOurs };
   }
 
-  const added = addedLogs + addedExps + addedChecks + addedTasks;
+  // Merge: existing records are kept; only new ids are added.
+  const sections: {
+    key: keyof typeof VALID;
+    get: () => Promise<{ id: string }[]>;
+    save: (x: never) => Promise<void>;
+  }[] = [
+    { key: "moodLogs", get: getMoodLogs, save: saveMoodLog },
+    { key: "experiments", get: getExperiments, save: saveExperiment },
+    { key: "checkIns", get: getCheckIns, save: saveCheckIn },
+    { key: "taskPlans", get: getTaskPlans, save: saveTaskPlan },
+    { key: "victories", get: getVictories, save: saveVictory },
+    { key: "habits", get: getHabits, save: saveHabit },
+    { key: "cbas", get: getCbas, save: saveCba },
+  ];
+
+  let added = 0;
+  let skipped = 0;
+  for (const sec of sections) {
+    const incoming = (data as unknown as Record<string, unknown>)[sec.key];
+    if (!Array.isArray(incoming)) continue;
+    const ids = new Set((await sec.get()).map((x) => x.id));
+    for (const item of incoming) {
+      if (!VALID[sec.key](item)) {
+        skipped++;
+        continue;
+      }
+      const id = (item as { id: string }).id;
+      if (ids.has(id)) continue;
+      await sec.save(item as never);
+      ids.add(id);
+      added++;
+    }
+  }
+
   return {
     ok: true,
-    message:
-      added > 0
-        ? `${addedLogs} kayıt · ${addedExps} deney · ${addedChecks} ölçüm · ${addedTasks} görev içe aktarıldı.`
-        : "Yeni kayıt yok — her şey zaten mevcut.",
+    message: added > 0 || skipped > 0 ? msg().imported(added, skipped) : msg().nothingNew,
   };
 }

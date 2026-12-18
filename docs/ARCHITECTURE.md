@@ -28,6 +28,8 @@ src/
     haptics.ts          # dokunuş geri bildirimi (web'de no-op)
     notifications.ts    # local hatırlatmalar (haftalık ölçüm + deney; web'de no-op)
     backup.ts           # JSON dışa/içe aktarma (paylaşım sayfası; buluta otomatik gönderim YOK)
+    demo.ts             # sunum için demo verisi (id'ler "demo-" önekli; yalnız onlar silinir)
+    confirm.ts          # confirmDestructive(): native Alert + web window.confirm
   i18n.tsx              # tr/en dil katmanı: LangProvider + useLang + getCurrentLang
   components/
     ui.tsx              # Button, Card, SectionHeader, Field, TextArea, Slider, Pill, EmptyState
@@ -37,7 +39,11 @@ src/
     Experiments.tsx     # Beklenen vs Gerçek
     History.tsx         # Arşiv
     Progress.tsx        # İstatistikler
+scripts/
+  make-icons.js         # ikon/splash üretimi (SVG→PNG)
+  screenshots.mjs       # docs/screenshots/*.png — headless Edge + DevTools protokolü
 docs/                   # BU klasör — her karar buraya
+  screenshots/          # README ve ders raporu ekran görüntüleri
 ```
 
 ## Veri Modeli
@@ -58,8 +64,9 @@ migrasyon yaz, eskiyi sessizce bozma.
    için TS'ten import edemiyor. Renk değişikliği = iki dosya.
 4. **Slider dış bağımlılık değil:** PanResponder ile özel yazıldı (ui.tsx).
    5'lik adımlara yuvarlar, adım başına hafif haptik verir.
-5. **Alert.alert web'de çalışmaz:** silme onayları `Platform.OS === "web"`
-   dalıyla ayrılır.
+5. **Alert.alert web'de çalışmaz:** silme onayları `src/lib/confirm.ts`
+   `confirmDestructive()` üzerinden geçer (native Alert, web'de `window.confirm`).
+   v0.16 öncesi web dalı onaysız siliyordu — yeni silme akışı bu yardımcıyı kullanır.
 6. **Ev dizini git deposu tuzağı:** `C:\Users\ahmet` yanlışlıkla git reposu.
    Proje kendi deposuna sahip (iç içe repo önceliklidir). EAS bu yüzden ilk
    seferde tüm ev dizinini paketlemeye çalışıp patlamıştı.
@@ -76,11 +83,23 @@ migrasyon yaz, eskiyi sessizce bozma.
    `npx expo install react-native-worklets` ile 0.5.1'e sabitleyip AÇIK bağımlılık
    yapmak. Native tarafı olan her transitive paket için aynı risk geçerli.
 10. **Yedek dosya formatı:** `{app:"metot-motoru", version:1, exportedAt, moodLogs,
-    experiments}`. İçe aktarım id bazlı birleştirir — mevcut kayıtlar asla ezilmez.
+    experiments, checkIns, taskPlans, victories, habits, cbas}`. İçe aktarım id bazlı
+    birleştirir — mevcut kayıtlar asla ezilmez. v0.16'dan beri her kayıt şekil
+    doğrulamasından geçer (`backup.ts` VALID); bozuk kayıt diske yazılmaz, sayılıp
+    atlanır. `readList` de dizi olmayan JSON'u boş liste sayar.
 11. **Kullanıcının ağı:** Wi-Fi "Public" profilde ve Node için Inbound BLOCK kuralları
     vardı → LAN bu yüzden çalışmıyordu. Kullanıcıya Allow + Private komutları verildi;
     LAN URL: exp://192.168.1.6:8081 (elle giriş çalışıyor; dev-server listesi o cihazda
     güvenilmez çıktı).
+
+12. **Slider dokunma hedefi (v0.16):** iz üstündeki dolgu ve başparmak
+    `pointerEvents="none"` — aksi halde native'de `locationX` başparmağa göre gelir
+    ve değer başa zıplar (web'de görünmez, react-native-web currentTarget'a göre
+    hesaplar). İlk dokunuş değeri aynı olsa da `onChange` çağırır.
+13. **Web sunum kancası:** yalnız web'de `?demo=1` onboarding'i atlayıp demo verisi
+    yükler, `?tab=<id>` sekme açar. `scripts/screenshots.mjs` bunu kullanır.
+    Browser pane'in mobil emülasyonu ekran görüntüsünü kırpıyor; bu yüzden
+    görüntüler betikle alınır.
 
 ## Geliştirme Komutları
 
@@ -89,6 +108,7 @@ npm start                  # Metro (Expo Go ile QR)
 npx expo start --tunnel    # telefon farklı ağdaysa / firewall varsa
 npx expo start --web       # tarayıcıda hızlı doğrulama
 npx tsc --noEmit           # tip kontrolü
+node scripts/screenshots.mjs   # web sunucusu 8091'de açıkken ekran görüntüleri
 eas build -p android --profile development   # dev-client APK (bir kere)
 eas build -p android --profile preview       # paylaşılabilir APK
 ```

@@ -72,6 +72,15 @@ tekniklerden biri.
 çünkü hedef kullanım senaryomuz kaygı/kaçınma (sosyal fobi, erteleme). Tatmin
 versiyonu ileride "aktivite planlama" modülüyle gelebilir.
 
+**Kanıt bütünlüğü kuralı (v0.16):** "Gerçek" kaydırıcıları TAHMİNDEN başlar
+(deneyde gerçek kötülük = tahmin; görev adımında gerçek zorluk/tatmin = tahmin).
+Önceden sabit 30 ve ±20 ile başlıyordu: kullanıcı kaydırıcıya dokunmadan
+kaydettiğinde uygulama "kehanet şişirmiş / daha kolaydı" diye var olmayan bir
+kanıt üretiyordu. Dokunulmamış kaydırıcı = "beklendiği gibi" — sahte iyileşme yok.
+Aynı ilke Kayıt'ta: rasyonel cevap yazılıp inanç kaydırıcısına dokunulmazsa
+`beliefAfter = beliefBefore` (değişmedi) yazılır; eskiden boş kalıyor ve ortalama
+inanç düşüşü yalnız kaydırıcıyı oynatanlardan hesaplandığı için yukarı çarpıyordu.
+
 ### Araç: Erteleme-karşıtı çizelge + TIC-TOC → **Görev/Erteleme modülü** (`src/screens/Tasks.tsx`)
 
 Burns'ün erteleme bölümünün iki ana aracı tek modülde:

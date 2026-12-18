@@ -47,6 +47,25 @@ Inter (Google Fonts, statik ağırlıklar). NativeWind sınıfları:
 - **Aktif sekme:** sage hap (bg-sage-500/15 + text-sage-300) — nötr gri değil,
   marka rengi.
 
+## Sunum Cilası (v0.16)
+
+- **Başlık iki katman:** üst satır meta (tarih solda; "cihazında kalır" hapı +
+  ayarlar sağda), altında tam genişlik ekran başlığı (26px display,
+  `numberOfLines={1}` + `adjustsFontSizeToFit`). Eskiden başlık ve hap aynı
+  satırdaydı; "Beklenen vs Gerçek", "Alışkanlık Döngüsü" hapın altına giriyordu.
+- **İkon dili tek:** kart ikonları lucide çizgi ikon (Brain, Zap/Moon, Scale,
+  Layers), strokeWidth 1.8. Emoji ikon kaldırıldı — renkli emoji çizgi ikon
+  setiyle çatışıyordu.
+- **Pasif birincil buton:** %40 opak gradyan DEĞİL, düz ink-800 yüzey + fog-600
+  metin. Saydamlık, sabit çubukların altındaki içeriği butonun içinden
+  gösteriyordu.
+- **Sabit kaydet çubuğu:** düz ink-950 zemin + üstünde 28px şeffaftan zemine
+  gradyan; içerik çubuğa çarpmaz, altında kaybolur.
+- **Filigran:** %3.5 opaklık, başlığın arkasına çekildi (kartların arkasına
+  taşmıyor).
+- **Yüzde biçimi dile göre:** TR "%60", EN "60%" — `pct()` (utils). Slider dahil
+  her yüzde bu yardımcıdan geçer.
+
 ## Türkçe Tipografi Kuralları (v0.11 — pazarlıksız)
 
 - **CSS `uppercase` YASAK**: textTransform Türkçe locale bilmez, i→I yapar
@@ -114,7 +133,8 @@ Kesikli çember (belirsizlik) içinde yükselen sage çizgi + amber kanıt nokta
 
 ## Ses ve Üslup (UX yazımı)
 
-- Ünlem işareti YASAK. Emoji sadece düşük enerji göstergesinde (🌙/⚡).
+- Ünlem işareti YASAK. Emoji ikon olarak kullanılmaz (v0.16); düşük enerji
+  göstergesi de lucide Moon/Zap.
 - Placeholder'lar her zaman gerçekçi örnek cümle taşır ("Örn: Mesajıma cevap
   gelmedi.") — boş form korkusunu kırar.
 - Buton etiketleri eylem + ağırlık taşır: "Tahmini mühürle", "Kanıtı kaydet" —
@@ -123,7 +143,6 @@ Kesikli çember (belirsizlik) içinde yükselen sage çizgi + amber kanıt nokta
 
 ## Bilinen Eksikler / Sonraki Cila Turu
 
-- Uygulama ikonu ve splash hâlâ Expo varsayılanı → marka ikonu üretilecek.
-- Kayıt akışında duygu yeniden puanlama (Burns sadakati) → METHODS.md'ye bak.
-- Klavye açıkken sabit kaydet çubuğu davranışı gerçek cihazda test edilmeli.
+- Klavye açıkken sabit kaydet çubuğu: iOS'ta KeyboardAvoidingView (v0.16);
+  Android (SDK 54 edge-to-edge) gerçek cihazda test edilmeli.
 - Boş durum illüstrasyonları (şimdilik sade metin — bilinçli).

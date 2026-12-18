@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
 import { X, ChevronLeft, ChevronRight } from "lucide-react-native";
 import type { MoodLog } from "../types";
@@ -73,6 +73,10 @@ export function CopingCardsModal({
   const lang = useLang();
   const L = STR[lang];
   const [idx, setIdx] = useState(0);
+  // Start from the first card on every open; the deck may have shrunk meanwhile.
+  useEffect(() => {
+    if (visible) setIdx(0);
+  }, [visible]);
 
   const card = cards[Math.min(idx, Math.max(0, cards.length - 1))];
 
