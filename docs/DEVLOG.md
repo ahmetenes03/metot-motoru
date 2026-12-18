@@ -44,6 +44,11 @@ Ayarlar modalı kaydırılabilir (demo bölümüyle ekrana sığmıyordu). DESIG
 docs/screenshots); kayıt akışı dokunmadan kaydet → after 60/60, inanç 70/70;
 web silme onayı iptal → kayıt duruyor, onay → silindi.
 
+**Ders teslimi:** rapor hocanın şablonundan üretildi (`rapor/`, gitignore'da:
+öğrenci bilgisi içeriyor). Mimari diyagram `scripts/make-diagram.js` →
+docs/screenshots/mimari.png. README ekran görüntüleriyle yeniden yazıldı; repo
+public GitHub'a açıldı (ahmetenes03/metot-motoru).
+
 **Bilinçli ertelenen (inceleme bulguları):** store'da anahtar başına yazma
 kuyruğu (hızlı çift dokunuşta yarış), arbitrary NativeWind değerleri
 (min-h-[..]), birkaç glif Text'inde font sınıfı. Slider ve klavye düzeltmesi

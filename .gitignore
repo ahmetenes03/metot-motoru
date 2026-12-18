@@ -42,3 +42,6 @@ yarn-error.*
 
 # local agent settings
 .claude/settings.local.json
+
+# course report (contains student info; submitted separately)
+/rapor/
