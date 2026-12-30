@@ -28,7 +28,7 @@ const SLIDES_TR: Slide[] = [
   {
     Icon: ShieldCheck,
     title: "Verin senin. Sadece senin.",
-    body: "Her şey bu cihazda kalır. Hesap yok, sunucu yok, takip yok. En mahrem kaydın bile telefonundan çıkmaz. Yedeği ne zaman, nereye alacağına yalnızca sen karar verirsin.",
+    body: "Her şey bu cihazda kalır — hesabın bile. Sunucu yok, e-posta yok, takip yok. En mahrem kaydın bile telefonundan çıkmaz. Yedeği ne zaman, nereye alacağına yalnızca sen karar verirsin.",
   },
   {
     Icon: BatteryLow,
@@ -51,7 +51,7 @@ const SLIDES_EN: Slide[] = [
   {
     Icon: ShieldCheck,
     title: "Your data is yours. Only yours.",
-    body: "Everything stays on this device. No account, no server, no tracking. Even your most private entry never leaves your phone. You alone decide when and where to back it up.",
+    body: "Everything stays on this device — even your account. No server, no email, no tracking. Even your most private entry never leaves your phone. You alone decide when and where to back it up.",
   },
   {
     Icon: BatteryLow,

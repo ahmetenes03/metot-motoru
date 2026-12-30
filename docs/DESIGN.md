@@ -141,6 +141,21 @@ Kesikli çember (belirsizlik) içinde yükselen sage çizgi + amber kanıt nokta
   törensel dil, oyunlaştırma değil.
 - İstatistik metinleri veriye işaret eder: "senin verinle", "kehanet payı".
 
+## Premium Sadelik (v0.17)
+
+- **Başlık:** tek blok — üstte küçük meta satırı ("30 Aralık Çarşamba · Merhaba,
+  Ahmet"), altında 28px display başlık + alt satır; sağda baş harfli avatar
+  (profil). "cihazında kalır" hapı ve ayarlar dişlisi kalktı → profile taşındı.
+  Filigran ve tam ekran gradyan kalktı; yalnız başlığın arkasında %10 sage
+  ışıması.
+- **Sekme çubuğu:** yüzen hap yerine düz zemin + üst saç çizgisi; etkin sekme
+  ikonun üstünde 20×2 sage çizgi, etiket fog-50. Daha az kutu, daha çok boşluk.
+- **Giriş/kayıt:** ortada marka karosu (76px, 24 yarıçap), Space Grotesk ad,
+  form alanlarında ikon + odakta sage kenar, hata kutusu clay %10. Alt satır
+  güven cümlesi: "Veriler bu cihazda kalır".
+- **Profil:** büyük avatar, üç sayaç kutusu, satır listesi (ikon karosu +
+  başlık + chevron). Yıkıcı eylem en altta, metin düğmesi, clay.
+
 ## Bilinen Eksikler / Sonraki Cila Turu
 
 - Klavye açıkken sabit kaydet çubuğu: iOS'ta KeyboardAvoidingView (v0.16);

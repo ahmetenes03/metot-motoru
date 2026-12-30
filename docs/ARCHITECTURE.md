@@ -8,7 +8,9 @@
 | Dil | TypeScript (strict) | |
 | Stil | NativeWind 4 (Tailwind sözdizimi) | Hız + web bilgisinin transferi |
 | Depolama | AsyncStorage (`src/lib/storage.ts`) | v0 için yeterli; şifreleme/secure-store yol haritasında |
-| State | React Context (`src/lib/store.tsx`) | Ölçek gerektirmedikçe kütüphane yok |
+| State | React Context (`src/lib/store.tsx`, `src/lib/session.tsx`) | Ölçek gerektirmedikçe kütüphane yok |
+| Navigasyon | React Navigation 7: native-stack + bottom-tabs (`src/navigation/AppNavigator.tsx`) | v0.17'de elle `useState` sekme geçişinin yerine; ders kriteri + standart auth-flow deseni |
+| Hesap | Cihazda duran tek hesap (`src/lib/auth.ts`): expo-crypto (tuzlu, 1000 tur SHA-256), expo-local-authentication (isteğe bağlı biyometri) | Login gereği; sunucu/e-posta yok, local-first ilkesi korunur |
 | İkon | lucide-react-native + react-native-svg | |
 | Font | Inter (@expo-google-fonts) | 400/500/600/700 statik ağırlıklar |
 | Build | EAS (proje: @aes42/metot-motoru, id dd2d4814) | dev-client + preview APK profilleri hazır |
@@ -16,7 +18,9 @@
 ## Dizin Yapısı
 
 ```
-App.tsx                 # kabuk: font yükleme, başlık, alt sekmeler
+App.tsx                 # açılış: font, dil, hesap/oturum okuma → AppNavigator
+src/navigation/
+  AppNavigator.tsx      # RootStack (Onboarding | Register | Login | Main+Profile), alt sekmeler, başlık, sekme çubuğu
 src/
   types.ts              # TÜM veri modeli (MoodLog, Experiment, ...)
   theme/tokens.ts       # renk+font token'ları (tailwind.config.js ile ELLE senkron!)
@@ -27,6 +31,8 @@ src/
     utils.ts            # uid, formatDate (Intl KULLANMA — aşağıya bak), cx
     haptics.ts          # dokunuş geri bildirimi (web'de no-op)
     notifications.ts    # local hatırlatmalar (haftalık ölçüm + deney; web'de no-op)
+    auth.ts             # cihaz hesabı: register/login/çıkış, parola özeti, 5 hatalı denemede 30 sn kilit, biyometri
+    session.tsx         # SessionProvider + useSession() (navigator bunu dinler)
     backup.ts           # JSON dışa/içe aktarma (paylaşım sayfası; buluta otomatik gönderim YOK)
     demo.ts             # sunum için demo verisi (id'ler "demo-" önekli; yalnız onlar silinir)
     confirm.ts          # confirmDestructive(): native Alert + web window.confirm
@@ -100,6 +106,29 @@ migrasyon yaz, eskiyi sessizce bozma.
     yükler, `?tab=<id>` sekme açar. `scripts/screenshots.mjs` bunu kullanır.
     Browser pane'in mobil emülasyonu ekran görüntüsünü kırpıyor; bu yüzden
     görüntüler betikle alınır.
+
+## Hesap ve Navigasyon (v0.17)
+
+- **Neden cihazda hesap:** ders "login" istiyor; VISION "veri cihazdan çıkmaz"
+  diyor. İkisi birlikte: tek hesap, `metot.account.v1` anahtarında
+  `{username, displayName, salt, hash, createdAt, biometric}`. Parola SAKLANMAZ:
+  16 bayt rastgele tuz + 1000 tur SHA-256 özeti (expo-crypto; web'de SubtleCrypto).
+  Not: bu PBKDF2/argon2 değildir — tehdit modeli "telefonu eline alan kişi";
+  cihaz şifrelemesi asıl katman. Yol haritası: expo-secure-store + KDF.
+- **Oturum:** `metot.session.v1 = "1"`; çıkış onu siler, hesap kalır.
+  5 hatalı deneme → 30 sn kilit (`metot.loginAttempts.v1`).
+- **Parolamı unuttum:** kurtarma yok (sunucu yok) → hesap + tüm `metot.*`
+  kayıtları silinir (dil ve onboarding bayrağı kalır); yedekten geri yüklenebilir.
+- **Kullanıcı adı ASCII** (`[a-zA-Z0-9._-]{3,20}`): Hermes'te Intl yok,
+  yerel duyarlı küçük harfe çevirme güvenilmez.
+- **Auth akışı = koşullu ekranlar:** RootStack ekranları oturum durumuna göre
+  tanımlanır (React Navigation önerisi); çıkışta "geri" ile uygulamaya dönülemez.
+- **StoreProvider hesap başına yeniden kurulur** (`key={username}`): giriş/
+  sıfırlama sonrası veriler depodan yeniden okunur.
+- **Sekmeler artık bağlı kalır** (bottom-tabs lazy mount): sekme değişince
+  form durumu korunur. Başlık ve sekme çubuğu özel bileşen (`header`, `tabBar`).
+- Web sunum kancası `?demo=1` artık demo hesabı da açar (kullanıcı `demo`,
+  parola `demo1234`, görünen ad Ahmet) — yalnız web, yalnız ekran görüntüsü için.
 
 ## Geliştirme Komutları
 

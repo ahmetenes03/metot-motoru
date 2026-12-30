@@ -3,6 +3,28 @@
 > Her önemli oturumun sonunda buraya tarihli kayıt düş: ne yapıldı, hangi karar
 > neden alındı, ne yarım kaldı. Gelecekteki oturumlar buradan devam eder.
 
+## 2026-12-30 — v0.17: Hesap (cihazda), React Navigation, premium sadelik
+
+Bağlam: hocanın değerlendirme tablosu (10 kriter) — "Login giriş kısmı" (10 p)
+yoktu, "Ekranlar ve Navigation" elle yapılmıştı. Kullanıcı kararı: hesap
+cihazda dursun, cihaz depolaması veri kaynağı sayılsın (ağ API'si yok),
+navigasyon kütüphanesini ben seçeyim. Bugün sunulacak.
+
+- **Hesap:** `lib/auth.ts` + `lib/session.tsx` + `screens/AuthScreen.tsx`
+  (kayıt/giriş), `screens/ProfileScreen.tsx` (ad düzenleme, parola değiştir,
+  biyometri, çıkış, hesabı sil). Ayrıntı ARCHITECTURE.md "Hesap ve Navigasyon".
+- **Navigasyon:** React Navigation 7 (native-stack + bottom-tabs,
+  react-native-screens). `App.tsx` yalnız açılış; ağaç `navigation/AppNavigator.tsx`.
+  Profil stack'e itilir (geri tuşu), ayarlar modalı profilden açılır.
+- **Tasarım:** DESIGN.md "Premium Sadelik (v0.17)".
+- Onboarding mahremiyet metni "hesap yok" → "hesabın bile cihazda".
+- Doğrulama: `tsc` temiz; web'de kayıt (eşleşmeyen parola hatası), çıkış,
+  yanlış parola ("4 deneme hakkın kaldı"), doğru parolayla giriş, profil
+  ekranı elle gezildi; depoda parolanın düz metni yok, 64 haneli özet var.
+  Ekran görüntüleri yenilendi (+00-giris, 08-profil).
+- **Doğrulanmadı:** biyometri (yalnız native), telefonda navigasyon geçişleri —
+  yeni APK ile denenmeli.
+
 ## 2026-12-18 — v0.16: Ders sunumu cilası — hata avı, demo verisi, tasarım
 
 Bağlam: proje "Mobil Uygulama Geliştirme" dersi (AKÜ Bilgisayar Müh.) projesi

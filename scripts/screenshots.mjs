@@ -22,6 +22,10 @@ const SHOTS = [
   { name: "05-arsiv", tab: "history" },
   { name: "06-ilerleme", tab: "progress" },
   { name: "07-ilerleme-alt", tab: "progress", scroll: 900 },
+  // Profile: pushed on the stack by the header avatar
+  { name: "08-profil", tab: "new", click: '[aria-label="Profil ve ayarlar"]' },
+  // Login: drop the session flag, reload -> auth stack shows the login screen
+  { name: "00-giris", tab: "new", js: "localStorage.removeItem('metot.session.v1')", reload: true },
 ];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -82,6 +86,17 @@ for (const s of SHOTS) {
   first = false;
   await send("Page.navigate", { url });
   await sleep(4500);
+  if (s.js) {
+    await send("Runtime.evaluate", { expression: s.js });
+  }
+  if (s.reload) {
+    await send("Page.reload");
+    await sleep(4500);
+  }
+  if (s.click) {
+    await send("Runtime.evaluate", { expression: `document.querySelector('${s.click}')?.click()` });
+    await sleep(1500);
+  }
   if (s.scroll) {
     // Scroll the main RN-web ScrollView (the tallest scrollable element).
     await send("Runtime.evaluate", {

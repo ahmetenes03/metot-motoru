@@ -25,7 +25,9 @@ davet ederiz.
 ### 1. %100 Mahremiyet (Local-First)
 En mahrem korkular, utançlar ve analizler **hiçbir bulut sunucusuna gitmez**;
 tamamen kullanıcının cihazında saklanır. Bu, veri güvensizliğinin yarattığı
-bilişsel direnci (friction) kırmanın ön şartıdır.
+bilişsel direnci (friction) kırmanın ön şartıdır. (v0.17) Giriş için bir hesap
+vardır ama o da cihazda durur: sunucu, e-posta, şifre sıfırlama servisi yok —
+hesap bir kilit, bir kimlik değil.
 
 ### 2. Düşük Enerji Günü (Hedef Küçültme)
 Mükemmeliyetçilik felcini kırmak için: kullanıcı "bugün enerjim sıfır" dediğinde
