@@ -2,7 +2,7 @@
   "expo": {
     "name": "Metot Motoru",
     "slug": "metot-motoru",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "metotmotoru",
@@ -36,7 +36,13 @@
     },
     "plugins": [
       "expo-font",
-      "expo-localization"
+      "expo-localization",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Metot Motoru'ya Face ID ile giriş yapmak için."
+        }
+      ]
     ]
   }
 }

@@ -48,15 +48,15 @@ let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" fo
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${C.sub}"/></marker></defs>
 <rect width="${W}" height="${H}" fill="${C.bg}"/>
 <text x="60" y="64" font-size="34" font-weight="700" fill="${C.ink}">Metot Motoru — Sistem Mimarisi</text>
-<text x="60" y="100" font-size="21" fill="${C.sub}">Local-first: tüm veri cihazda; sunucu, hesap ve ağ çağrısı yok</text>`;
+<text x="60" y="100" font-size="21" fill="${C.sub}">Local-first: hesap dahil tüm veri cihazda; sunucu ve ağ çağrısı yok</text>`;
 
 // 1. Presentation
-svg += box(60, 130, 1480, 250, C.sageBg, C.sage, "Sunum Katmanı", ["App.tsx — kabuk: font yükleme, başlık, alt sekme çubuğu, onboarding"]);
+svg += box(60, 130, 1480, 250, C.sageBg, C.sage, "Sunum Katmanı", ["React Navigation: RootStack (Onboarding · Kayıt/Giriş · Ana sekmeler · Profil) + 6 alt sekme"]);
 const screens = ["Kayıt", "Deney", "Görev", "Döngü", "Arşiv", "İlerleme"];
 screens.forEach((s, i) => (svg += chip(84 + i * 150, 230, 136, s, "#ffffff", C.sage)));
 svg += `<text x="84" y="314" font-size="18" fill="${C.sub}">Ekranlar (src/screens)</text>`;
-const modals = ["Düğüm Çözücü", "Dikey Ok", "Fayda-Maliyet", "PHQ-9", "Kartlar", "Ayarlar"];
-const mw = [170, 120, 160, 100, 110, 110];
+const modals = ["Düğüm Çözücü", "Dikey Ok", "Fayda-Maliyet", "PHQ-9", "Kartlar", "Giriş·Profil"];
+const mw = [170, 120, 160, 100, 110, 150];
 let mx = 1000 - 0;
 mx = 1000;
 // modals laid out in two rows on the right
@@ -69,15 +69,15 @@ rows.forEach((r, ri) => {
     x += ws[ri][mi] + 12;
   });
 });
-svg += `<text x="1000" y="336" font-size="18" fill="${C.sub}">Modallar (src/components)</text>`;
+svg += `<text x="1000" y="336" font-size="18" fill="${C.sub}">Modallar ve hesap ekranları</text>`;
 svg += `<text x="84" y="356" font-size="18" fill="${C.sub}">Ortak bileşenler: ui.tsx — Button, Card, Slider, Ring, Pill, EmptyState (NativeWind + Reanimated)</text>`;
 
-svg += arrow(800, 380, 800, 430, "useStore() · useLang()");
+svg += arrow(800, 380, 800, 430, "useStore() · useSession() · useLang()");
 
 // 2. State
 svg += box(60, 435, 720, 170, C.blueBg, C.blue, "Durum Katmanı (React Context)", [
-  "StoreProvider — logs, experiments, checkIns,",
-  "taskPlans, habits, cbas, victories + CRUD",
+  "StoreProvider — 7 veri listesi + CRUD",
+  "SessionProvider — hesap + oturum (auth akışı)",
   "Her yazmadan sonra depodan yeniden yükler",
 ]);
 svg += box(820, 435, 720, 170, C.blueBg, C.blue, "Dil Katmanı (i18n)", [
@@ -93,8 +93,8 @@ const svc = [
   ["storage.ts", "AsyncStorage CRUD"],
   ["backup.ts", "yedek + doğrulama"],
   ["notifications.ts", "yerel hatırlatmalar"],
+  ["auth.ts", "hesap · parola özeti"],
   ["demo.ts", "sunum verisi"],
-  ["confirm.ts", "silme onayı"],
   ["haptics.ts", "dokunuş geri bildirimi"],
 ];
 svc.forEach(([n, d], i) => {
@@ -110,7 +110,7 @@ svg += arrow(1160, 860, 1160, 910, "");
 svg += box(60, 915, 720, 200, C.greyBg, C.sub, "Veri — Cihaz İçi", [
   "AsyncStorage, sürümlü anahtarlar: metot.*.v1",
   "moodLogs · experiments · checkins · tasks",
-  "habits · cbas · victories · reminders · lang",
+  "habits · cbas · victories · account · session",
   "Dışa çıkış yalnız kullanıcının başlattığı JSON yedek",
 ]);
 svg += box(820, 915, 720, 200, C.clayBg, C.clay, "Platform", [

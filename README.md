@@ -7,13 +7,14 @@ erteleme çizelgesi, dikey ok, fayda-maliyet analizi) ve alışkanlık değişim
 yöntemlerini cihaz içinde çalışan, ölçülebilir bir mobil uygulamaya dönüştürür.
 Motivasyon sözü yok; kullanıcının kendi verisinden biriken kanıt var.
 
-**Veri asla cihazdan çıkmaz.** Bulut yok, hesap yok, takip yok.
+**Veri asla cihazdan çıkmaz.** Hesap da cihazda durur: sunucu yok, e-posta yok, takip yok.
 
 > Afyon Kocatepe Üniversitesi, Bilgisayar Mühendisliği, *Mobil Uygulama
 > Geliştirme* dersi projesi (2026). Bir öz-yardım aracıdır; terapi, teşhis ya
 > da tedavi yerine geçmez.
 
 <p>
+  <img src="docs/screenshots/00-giris.png" width="200" alt="Giriş" />
   <img src="docs/screenshots/01-kayit.png" width="200" alt="Günlük Kayıt" />
   <img src="docs/screenshots/02-deney.png" width="200" alt="Beklenen vs Gerçek" />
   <img src="docs/screenshots/04-dongu.png" width="200" alt="Alışkanlık Döngüsü" />
@@ -30,6 +31,11 @@ Motivasyon sözü yok; kullanıcının kendi verisinden biriken kanıt var.
 | **Döngü** | Atomik Alışkanlıklar, dürtü sörfü, nüks önleme | alışkanlık kur ya da kır; seri (streak) sayacı yok, oy ve direnme oranı var |
 | **Arşiv** | — | kanıt arşivi ve kendi rasyonel cevaplarından başa çıkma kartları |
 | **İlerleme** | PHQ-9 | ruh hali ölçümü, inanç düşüşü, kehanet payı, çekirdek inançlar, sessiz başarılar |
+
+**Hesap:** cihazda duran kullanıcı hesabı: kayıt, giriş, çıkış, parola
+değiştirme, isteğe bağlı parmak izi / yüz ile giriş. Parola saklanmaz; tuzlu,
+1000 turlu SHA-256 özeti tutulur. Navigasyon React Navigation ile yapılır
+(native-stack: giriş akışı ve profil, bottom-tabs: 6 sekme).
 
 Yardımcı araçlar: **Düğüm Çözücü** (kriz anında "her şeyi dök, ayırmayı uygulama
 yapsın"), **Dikey Ok**, **Fayda-Maliyet Analizi**, **düşük enerji modu**,
@@ -50,10 +56,11 @@ npx tsc --noEmit                # tip kontrolü
 
 Expo Go'nun **SDK 54** sürümü gerekir.
 
-**Demo verisi:** sağ üstteki ayarlar düğmesi → *Demo verisini yükle*. Bütün
+**Demo verisi:** sağ üstteki avatar → Profil → *Veri ve ayarlar* → *Demo verisini yükle*. Bütün
 modüller üç haftalık örnek bir senaryoyla dolar. *Demo verisini kaldır* yalnız
 demo kayıtlarını siler, kendi kayıtlarınız yerinde kalır. Web'de
-`http://localhost:8081/?demo=1` adresi de demo verisiyle açılır.
+`http://localhost:8081/?demo=1` adresi demo hesabıyla (kullanıcı `demo`,
+parola `demo1234`) ve demo verisiyle açılır.
 
 **Ekran görüntüleri ve diyagram:**
 
@@ -65,9 +72,10 @@ node scripts/make-diagram.js        # docs/screenshots/mimari.png
 
 ## Teknoloji
 
-Expo SDK 54 · React Native 0.81 · React 19 · TypeScript · NativeWind 4
+Expo SDK 54 · React Native 0.81 · React 19 · React Navigation 7 · TypeScript · NativeWind 4
 (Tailwind CSS) · AsyncStorage · React Context · Reanimated 4 ·
-react-native-svg · lucide-react-native · expo-notifications · EAS Build
+react-native-svg · lucide-react-native · expo-crypto · expo-local-authentication ·
+expo-notifications · EAS Build
 
 ![Sistem mimarisi](docs/screenshots/mimari.png)
 
