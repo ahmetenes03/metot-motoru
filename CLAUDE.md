@@ -18,10 +18,12 @@ Her anlamlı değişiklikte, AYNI oturumda:
 
 ## Teknik sabitler
 
+- **Proje JavaScript (`.js` / `.jsx`)** — ders şartı. TypeScript/`.ts` dosyası
+  ekleme; veri modeli `src/types.js` içinde JSDoc `@typedef` olarak belgeli.
 - **Expo SDK 54'te sabit** — kullanıcının Expo Go'su 54.x. Yükseltme ÖNCE
   telefondaki Expo Go sürümü doğrulanarak yapılır.
-- `Intl` kullanma (Hermes). `src/lib/utils.ts` formatDate elle yazıldı.
-- Renk token'ları İKİ yerde: `src/theme/tokens.ts` + `tailwind.config.js` —
+- `Intl` kullanma (Hermes). `src/lib/utils.js` formatDate elle yazıldı.
+- Renk token'ları İKİ yerde: `src/theme/tokens.js` + `tailwind.config.js` —
   elle senkron, birini değiştirirsen ikisini de.
 - `Alert.alert` web'de çalışmaz → `Platform.OS === "web"` dalı zorunlu.
 - Metin bileşenlerinde font sınıfı zorunlu: `font-inter[-medium|-semibold|-bold]`;
@@ -39,7 +41,8 @@ Her anlamlı değişiklikte, AYNI oturumda:
 
 ## Doğrulama akışı (Windows, emülatör yok)
 
-1. `npx tsc --noEmit`
+1. `npx expo export -p web -p android --output-dir <scratch>` (proje JavaScript; tip
+   kontrolü yok, paketleme sözdizimi/çözümleme hatasını yakalar)
 2. `npx expo start --web --port <boş port>` → Browser pane'de uçtan uca gez
    (screenshot takılır; read_page/get_page_text kullan)
 3. Telefon: `npx expo start --tunnel` (LAN firewall'a takılıyor). Tunnel

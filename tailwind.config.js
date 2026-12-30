@@ -1,7 +1,7 @@
 /** @type {import('tailwindcss').Config} */
-// RENK DEĞERLERİ src/theme/tokens.ts İLE ELLE SENKRON — birini değiştirirsen ikisini de güncelle.
+// RENK DEĞERLERİ src/theme/tokens.js İLE ELLE SENKRON — birini değiştirirsen ikisini de güncelle.
 module.exports = {
-  content: ["./App.tsx", "./src/**/*.{ts,tsx}"],
+  content: ["./App.jsx", "./src/**/*.{js,jsx}"],
   presets: [require("nativewind/preset")],
   theme: {
     extend: {

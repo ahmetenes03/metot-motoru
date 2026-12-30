@@ -3,6 +3,29 @@
 > Her önemli oturumun sonunda buraya tarihli kayıt düş: ne yapıldı, hangi karar
 > neden alındı, ne yarım kaldı. Gelecekteki oturumlar buradan devam eder.
 
+## 2026-12-30 — TypeScript → JavaScript
+
+Bağlam: hoca projenin JavaScript olmasını istedi. Kullanıcı: "başka hiçbir şeyi
+değiştirmeden js yap".
+
+- 37 dosya `.ts`→`.js`, `.tsx`→`.jsx`. Tipler ts-blank-space ile işaretlenip
+  SİLİNDİ (boşlukla doldurulmadı); Prettier gibi biçimlendirici kullanılmadı, yani
+  satırlar, yorumlar ve düzen aynı kaldı. Yalnız tip sözdizimi gitti: `: T`,
+  `<T>`, `as const`, `interface`/`type` bildirimleri, `import type`.
+- `src/types.ts` (yalnız interface) → `src/types.js`: aynı alanlar ve açıklamalar
+  JSDoc `@typedef` olarak; çalışma zamanında boş modül.
+- Eşdeğerlik kanıtı: her TS aslı ve JS çıktısı `ts.transpileModule` ile basılıp
+  boşluksuz karşılaştırıldı; tek fark TS'in kullanılmayan `Alert`/`Platform`
+  importlarını derlemede atması (JS'te yazıldığı gibi duruyor, etkisiz).
+- Silindi: `tsconfig.json`, `nativewind-env.d.ts`, `typescript` ve `@types/react`
+  devDependency. `package.json` main → `index.js`; tailwind `content` → js/jsx.
+- Doğrulama: `npx expo export -p web -p android` hatasız (2917 / 3279 modül);
+  web'de kayıt (parola uyuşmazlığı uyarısı), hesap oluşturma (depoda düz parola
+  yok, 64 haneli özet), demo verisi, çıkış, yanlış parola ("4 deneme hakkın
+  kaldı"), doğru parolayla giriş; ekran görüntüsü betiği 9 ekranın hepsini aldı,
+  görüntüler öncekiyle aynı.
+- `tsc --noEmit` adımı belgelerden çıktı; yerine paketleme kontrolü.
+
 ## 2026-12-30 — v0.17: Hesap (cihazda), React Navigation, premium sadelik
 
 Bağlam: hocanın değerlendirme tablosu (10 kriter) — "Login giriş kısmı" (10 p)

@@ -70,7 +70,7 @@ rows.forEach((r, ri) => {
   });
 });
 svg += `<text x="1000" y="336" font-size="18" fill="${C.sub}">Modallar ve hesap ekranları</text>`;
-svg += `<text x="84" y="356" font-size="18" fill="${C.sub}">Ortak bileşenler: ui.tsx — Button, Card, Slider, Ring, Pill, EmptyState (NativeWind + Reanimated)</text>`;
+svg += `<text x="84" y="356" font-size="18" fill="${C.sub}">Ortak bileşenler: ui.jsx — Button, Card, Slider, Ring, Pill, EmptyState (NativeWind + Reanimated)</text>`;
 
 svg += arrow(800, 380, 800, 430, "useStore() · useSession() · useLang()");
 
@@ -90,12 +90,12 @@ svg += arrow(420, 605, 420, 655, "");
 // 3. Services
 svg += box(60, 660, 1480, 200, C.amberBg, C.amber, "Servis Katmanı (src/lib)");
 const svc = [
-  ["storage.ts", "AsyncStorage CRUD"],
-  ["backup.ts", "yedek + doğrulama"],
-  ["notifications.ts", "yerel hatırlatmalar"],
-  ["auth.ts", "hesap · parola özeti"],
-  ["demo.ts", "sunum verisi"],
-  ["haptics.ts", "dokunuş geri bildirimi"],
+  ["storage.js", "AsyncStorage CRUD"],
+  ["backup.js", "yedek + doğrulama"],
+  ["notifications.js", "yerel hatırlatmalar"],
+  ["auth.js", "hesap · parola özeti"],
+  ["demo.js", "sunum verisi"],
+  ["haptics.js", "dokunuş geri bildirimi"],
 ];
 svc.forEach(([n, d], i) => {
   const x = 84 + i * 240;
@@ -114,7 +114,7 @@ svg += box(60, 915, 720, 200, C.greyBg, C.sub, "Veri — Cihaz İçi", [
   "Dışa çıkış yalnız kullanıcının başlattığı JSON yedek",
 ]);
 svg += box(820, 915, 720, 200, C.clayBg, C.clay, "Platform", [
-  "Expo SDK 54 · React Native 0.81 · TypeScript",
+  "Expo SDK 54 · React Native 0.81 · JavaScript",
   "Hedefler: Android · iOS · Web (react-native-web)",
   "Derleme: Expo Go (geliştirme), EAS Build (APK)",
   "Yerel API: bildirim, dosya, paylaşım, haptik",

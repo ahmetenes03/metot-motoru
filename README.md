@@ -51,7 +51,6 @@ npm install
 npm start                       # Expo Go ile telefonda (QR kodu okut)
 npx expo start --tunnel         # telefon farklı ağdaysa / güvenlik duvarı varsa
 npx expo start --web            # tarayıcıda
-npx tsc --noEmit                # tip kontrolü
 ```
 
 Expo Go'nun **SDK 54** sürümü gerekir.
@@ -72,7 +71,7 @@ node scripts/make-diagram.js        # docs/screenshots/mimari.png
 
 ## Teknoloji
 
-Expo SDK 54 · React Native 0.81 · React 19 · React Navigation 7 · TypeScript · NativeWind 4
+Expo SDK 54 · React Native 0.81 · React 19 · React Navigation 7 · JavaScript (JSX) · NativeWind 4
 (Tailwind CSS) · AsyncStorage · React Context · Reanimated 4 ·
 react-native-svg · lucide-react-native · expo-crypto · expo-local-authentication ·
 expo-notifications · EAS Build

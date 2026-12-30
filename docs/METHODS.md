@@ -6,7 +6,7 @@
 
 ## Kaynak 1: David Burns — "İyi Hissetmek" (Feeling Good, 1980)
 
-### Araç: Burns Depresyon Ölçeği (BDC) → **Ruh Hali Ölçümü modülü — PHQ-9 ikamesiyle** (`src/components/CheckInModal.tsx`)
+### Araç: Burns Depresyon Ölçeği (BDC) → **Ruh Hali Ölçümü modülü — PHQ-9 ikamesiyle** (`src/components/CheckInModal.jsx`)
 
 Kitap ölçümle başlar: "ölçmediğini iyileştiremezsin." Burns okuyucuya önce
 BDC'yi uygulatır ve düzenli tekrarlatır — ilerleme hissi değil, ilerleme
@@ -36,7 +36,7 @@ Bilişsel Davranışçı Terapi'nin (BDT/CBT) en yaygın öz-yardım uyarlaması
 üretir; düşünceler sistematik hatalar (bilişsel çarpıtmalar) içerir; çarpıtmayı
 yakalayıp rasyonel cevap üretmek duyguyu ölçülebilir biçimde değiştirir.
 
-### Araç: Üçlü Sütun / Günlük Ruh Hali Kaydı → **Kayıt modülü** (`src/screens/NewEntry.tsx`)
+### Araç: Üçlü Sütun / Günlük Ruh Hali Kaydı → **Kayıt modülü** (`src/screens/NewEntry.jsx`)
 
 | Burns'ün adımı | Uygulamadaki karşılığı | Sadakat notu |
 |---|---|---|
@@ -50,7 +50,7 @@ yakalayıp rasyonel cevap üretmek duyguyu ölçülebilir biçimde değiştirir.
 Arşiv duygu rozetlerinde önce→sonra gösterilir; İlerleme "ort. duygu
 yatışması"nı raporlar.
 
-### Araç: Pleasure-Predicting Sheet + Davranışsal Deney → **Deney modülü** (`src/screens/Experiments.tsx`)
+### Araç: Pleasure-Predicting Sheet + Davranışsal Deney → **Deney modülü** (`src/screens/Experiments.jsx`)
 
 Burns'ün tekniği: aktivite öncesi beklenen tatmini % olarak yaz, sonra gerçek
 tatmini kaydet — beynin "zevk alamayacağım / berbat geçecek" kehanetinin
@@ -81,7 +81,7 @@ Aynı ilke Kayıt'ta: rasyonel cevap yazılıp inanç kaydırıcısına dokunulm
 `beliefAfter = beliefBefore` (değişmedi) yazılır; eskiden boş kalıyor ve ortalama
 inanç düşüşü yalnız kaydırıcıyı oynatanlardan hesaplandığı için yukarı çarpıyordu.
 
-### Araç: Erteleme-karşıtı çizelge + TIC-TOC → **Görev/Erteleme modülü** (`src/screens/Tasks.tsx`)
+### Araç: Erteleme-karşıtı çizelge + TIC-TOC → **Görev/Erteleme modülü** (`src/screens/Tasks.jsx`)
 
 Burns'ün erteleme bölümünün iki ana aracı tek modülde:
 
@@ -105,14 +105,14 @@ Burns'ün erteleme bölümünün iki ana aracı tek modülde:
 biz birebir koruduk. "Başlayamam / anlamsız" kehanetini adım-bazlı kanıtla
 çürütmek, Beklenen vs Gerçek motorunun görev alanına taşınmış hâlidir.
 
-### 10 Bilişsel Çarpıtma (`src/data/distortions.ts`)
+### 10 Bilişsel Çarpıtma (`src/data/distortions.js`)
 
 Burns'ün orijinal listesi birebir korunur: ya hep ya hiç, aşırı genelleme,
 zihinsel filtre, olumluyu geçersiz kılma, sonuca atlama, büyütme/küçültme,
 duygusal muhakeme, -meli/-malı, etiketleme, kişiselleştirme. Türkçe adlandırma
 kitabın çevirisiyle uyumlu; her birine günlük hayattan tek örnek eklendi.
 
-### Araç: Dikey Ok / Downward Arrow → **"Derine in"** (`src/components/DeepDiveModal.tsx`)
+### Araç: Dikey Ok / Downward Arrow → **"Derine in"** (`src/components/DeepDiveModal.jsx`)
 
 Burns'ün çekirdek inanç keşif tekniği: otomatik düşünceyi çürütmeden önce
 "Bu doğru olsaydı, senin için ne anlama gelirdi? Neden bu kadar üzücü olurdu?"
@@ -132,7 +132,7 @@ bölümlerinde kullanır; biz genel araç yaptık (her düşünceye uygulanabili
 Teknik bozulmadı, kapsamı genişledi. Çekirdek inançların zaman içindeki
 tekrarını İlerleme'de kümeleyip göstermek → yol haritasında.
 
-### Katman: Düğüm Çözücü → **sıfır kararlı giriş** (`src/components/KnotModal.tsx`)
+### Katman: Düğüm Çözücü → **sıfır kararlı giriş** (`src/components/KnotModal.jsx`)
 
 Bu bir terapötik teknik değil, **orkestrasyon katmanı**: kriz anında araç seçme
 kararını ortadan kaldırır. Dayandığı ilkeler: bilişsel boşaltma (cognitive
@@ -147,7 +147,7 @@ Kurallar:
   form önden doldurulur.
 - İleride opt-in AI ayrıştırmayı önerebilir; manuel yol her zaman kalır.
 
-### Araç: Fayda-Maliyet Analizi → **CBA** (`src/components/CBAModal.tsx`)
+### Araç: Fayda-Maliyet Analizi → **CBA** (`src/components/CBAModal.jsx`)
 
 Burns'ün ikinci ana aracı: inanç/kural/alışkanlığın avantajları ve bedelleri
 yan yana, sonda terazi (0-100). -meli kuralları ve mükemmeliyetçilik için
@@ -156,7 +156,7 @@ ki sürüyor" yönlendirmesi kasıtlı: avantajı inkar eden analiz işe yaramaz
 Girişler: Döngü sekmesi (⚖️ satır) + İlerleme'deki çekirdek inanç panosu
 ("masaya yatır" → konu önden dolu). Veri: metot.cbas.v1, yedeklemede.
 
-### Araç: Başa Çıkma Kartları → **CopingCards** (`src/components/CopingCards.tsx`)
+### Araç: Başa Çıkma Kartları → **CopingCards** (`src/components/CopingCards.jsx`)
 
 Klasik BDT kart tekniği: kullanıcının KENDİ rasyonel cevapları kriz anında
 okunacak desteye dönüşür. Yeni veri girişi yok — arşivden türetilir; en büyük
@@ -181,7 +181,7 @@ seviyesinde giriş yapıldı; tam kişilerarası modül backlog'da.
 
 ## Kaynak 2: James Clear — "Atomik Alışkanlıklar" + dürtü yönetimi (BDT)
 
-### Araç: Alışkanlık Döngüsü → **Döngü modülü** (`src/screens/Habits.tsx`)
+### Araç: Alışkanlık Döngüsü → **Döngü modülü** (`src/screens/Habits.jsx`)
 
 İki mod: **Kur** (kazanılacak alışkanlık) ve **Kır** (bırakılacak
 alışkanlık/bağımlılık). Bilimsel dayanaklar ve eşleme:

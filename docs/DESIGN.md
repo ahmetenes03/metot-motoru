@@ -7,7 +7,7 @@
 
 ## Renk
 
-Kaynak: `src/theme/tokens.ts` (+ elle senkron `tailwind.config.js`).
+Kaynak: `src/theme/tokens.js` (+ elle senkron `tailwind.config.js`).
 
 | Token | Değer | Anlam |
 |---|---|---|
@@ -77,7 +77,7 @@ Inter (Google Fonts, statik ağırlıklar). NativeWind sınıfları:
   düzeni ("Tahmini mühürle"), SCREAMING yalnızca 10-13px tracking-widest
   etiketlerde.
 
-## Bileşen Kuralları (`src/components/ui.tsx`)
+## Bileşen Kuralları (`src/components/ui.jsx`)
 
 - **PressableScale (v0.9):** tüm butonların temeli — basışta 0.965'e yaylanır
   (spring: damping 22, stiffness 380). Mikro-etkileşim + haptik birlikte "premium
@@ -108,7 +108,7 @@ zemin (#141b24→#07090d), zarif ince halka.
 - Üretim: `scripts/make-icons.js` (`node scripts/make-icons.js`) — @resvg/resvg-js
   ile SVG→PNG. Üretilenler: icon, android adaptive (fore/back/monochrome),
   splash-icon, favicon.
-- **Geometri iki yerde:** `scripts/make-icons.js` + `src/components/BrandMark.tsx`
+- **Geometri iki yerde:** `scripts/make-icons.js` + `src/components/BrandMark.jsx`
   (header'daki canlı SVG) — değiştirirsen ikisini de güncelle.
 - Android 13+ temalı ikon monochrome varyantla destekleniyor.
 - Splash: koyu zemin (#0b0f14) + contain işaret — açılışta uygulamanın zeminiyle
@@ -119,13 +119,13 @@ zemin (#141b24→#07090d), zarif ince halka.
 ## Boş Durum İllüstrasyonu
 
 Kesikli çember (belirsizlik) içinde yükselen sage çizgi + amber kanıt noktası —
-"kanıt burada birikecek". `ui.tsx EmptyState` içinde inline SVG; ayrı asset yok.
+"kanıt burada birikecek". `ui.jsx EmptyState` içinde inline SVG; ayrı asset yok.
 
 ## Hareket ve Dokunuş
 
 - Haptik: seçimlerde `selectionAsync`, mod değişiminde medium impact,
-  kayıtta `notificationAsync(Success)` (`src/lib/haptics.ts`, web'de no-op).
-- Animasyon (v0.8, `src/lib/motion.ts`): kartlar `FadeInDown` 280ms + 45ms
+  kayıtta `notificationAsync(Success)` (`src/lib/haptics.js`, web'de no-op).
+- Animasyon (v0.8, `src/lib/motion.js`): kartlar `FadeInDown` 280ms + 45ms
   stagger (maks 8 kart — uzun listede bekletme yok); onay anları `ZoomIn.springify`.
   **Web'de bilinçli kapalı** (reanimated giriş animasyonları web'de kararsız;
   helper Platform kontrolüyle undefined döner). Kural: hareket kısa, yumuşak,

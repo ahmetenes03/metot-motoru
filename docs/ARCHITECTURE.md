@@ -5,12 +5,12 @@
 | Katman | Seçim | Neden |
 |---|---|---|
 | Çatı | Expo SDK 54 + React Native 0.81 | Kullanıcı kararı: saf RN, iki platform, ileride mağaza. **SDK 54'e sabitlendi** çünkü kullanıcının Expo Go sürümü 54 (bkz. "SDK yükseltme" aşağıda) |
-| Dil | TypeScript (strict) | |
+| Dil | JavaScript (ES2022+, JSX) — veri modeli `src/types.js` içinde JSDoc `@typedef` ile belgeli | Ders şartı: 2026-12-30'da TypeScript'ten çevrildi; davranış aynı |
 | Stil | NativeWind 4 (Tailwind sözdizimi) | Hız + web bilgisinin transferi |
-| Depolama | AsyncStorage (`src/lib/storage.ts`) | v0 için yeterli; şifreleme/secure-store yol haritasında |
-| State | React Context (`src/lib/store.tsx`, `src/lib/session.tsx`) | Ölçek gerektirmedikçe kütüphane yok |
-| Navigasyon | React Navigation 7: native-stack + bottom-tabs (`src/navigation/AppNavigator.tsx`) | v0.17'de elle `useState` sekme geçişinin yerine; ders kriteri + standart auth-flow deseni |
-| Hesap | Cihazda duran tek hesap (`src/lib/auth.ts`): expo-crypto (tuzlu, 1000 tur SHA-256), expo-local-authentication (isteğe bağlı biyometri) | Login gereği; sunucu/e-posta yok, local-first ilkesi korunur |
+| Depolama | AsyncStorage (`src/lib/storage.js`) | v0 için yeterli; şifreleme/secure-store yol haritasında |
+| State | React Context (`src/lib/store.jsx`, `src/lib/session.jsx`) | Ölçek gerektirmedikçe kütüphane yok |
+| Navigasyon | React Navigation 7: native-stack + bottom-tabs (`src/navigation/AppNavigator.jsx`) | v0.17'de elle `useState` sekme geçişinin yerine; ders kriteri + standart auth-flow deseni |
+| Hesap | Cihazda duran tek hesap (`src/lib/auth.js`): expo-crypto (tuzlu, 1000 tur SHA-256), expo-local-authentication (isteğe bağlı biyometri) | Login gereği; sunucu/e-posta yok, local-first ilkesi korunur |
 | İkon | lucide-react-native + react-native-svg | |
 | Font | Inter (@expo-google-fonts) | 400/500/600/700 statik ağırlıklar |
 | Build | EAS (proje: @aes42/metot-motoru, id dd2d4814) | dev-client + preview APK profilleri hazır |
@@ -18,33 +18,33 @@
 ## Dizin Yapısı
 
 ```
-App.tsx                 # açılış: font, dil, hesap/oturum okuma → AppNavigator
+App.jsx                 # açılış: font, dil, hesap/oturum okuma → AppNavigator
 src/navigation/
-  AppNavigator.tsx      # RootStack (Onboarding | Register | Login | Main+Profile), alt sekmeler, başlık, sekme çubuğu
+  AppNavigator.jsx      # RootStack (Onboarding | Register | Login | Main+Profile), alt sekmeler, başlık, sekme çubuğu
 src/
-  types.ts              # TÜM veri modeli (MoodLog, Experiment, ...)
-  theme/tokens.ts       # renk+font token'ları (tailwind.config.js ile ELLE senkron!)
-  data/distortions.ts   # Burns'ün 10 çarpıtması
+  types.js              # TÜM veri modeli (MoodLog, Experiment, ...)
+  theme/tokens.js       # renk+font token'ları (tailwind.config.js ile ELLE senkron!)
+  data/distortions.js   # Burns'ün 10 çarpıtması
   lib/
-    storage.ts          # AsyncStorage CRUD (anahtarlar: metot.*.v1)
-    store.tsx           # StoreProvider + useStore() (+refresh: içe aktarım sonrası)
-    utils.ts            # uid, formatDate (Intl KULLANMA — aşağıya bak), cx
-    haptics.ts          # dokunuş geri bildirimi (web'de no-op)
-    notifications.ts    # local hatırlatmalar (haftalık ölçüm + deney; web'de no-op)
-    auth.ts             # cihaz hesabı: register/login/çıkış, parola özeti, 5 hatalı denemede 30 sn kilit, biyometri
-    session.tsx         # SessionProvider + useSession() (navigator bunu dinler)
-    backup.ts           # JSON dışa/içe aktarma (paylaşım sayfası; buluta otomatik gönderim YOK)
-    demo.ts             # sunum için demo verisi (id'ler "demo-" önekli; yalnız onlar silinir)
-    confirm.ts          # confirmDestructive(): native Alert + web window.confirm
-  i18n.tsx              # tr/en dil katmanı: LangProvider + useLang + getCurrentLang
+    storage.js          # AsyncStorage CRUD (anahtarlar: metot.*.v1)
+    store.jsx           # StoreProvider + useStore() (+refresh: içe aktarım sonrası)
+    utils.js            # uid, formatDate (Intl KULLANMA — aşağıya bak), cx
+    haptics.js          # dokunuş geri bildirimi (web'de no-op)
+    notifications.js    # local hatırlatmalar (haftalık ölçüm + deney; web'de no-op)
+    auth.js             # cihaz hesabı: register/login/çıkış, parola özeti, 5 hatalı denemede 30 sn kilit, biyometri
+    session.jsx         # SessionProvider + useSession() (navigator bunu dinler)
+    backup.js           # JSON dışa/içe aktarma (paylaşım sayfası; buluta otomatik gönderim YOK)
+    demo.js             # sunum için demo verisi (id'ler "demo-" önekli; yalnız onlar silinir)
+    confirm.js          # confirmDestructive(): native Alert + web window.confirm
+  i18n.jsx              # tr/en dil katmanı: LangProvider + useLang + getCurrentLang
   components/
-    ui.tsx              # Button, Card, SectionHeader, Field, TextArea, Slider, Pill, EmptyState
-    DistortionPicker.tsx
+    ui.jsx              # Button, Card, SectionHeader, Field, TextArea, Slider, Pill, EmptyState
+    DistortionPicker.jsx
   screens/
-    NewEntry.tsx        # Günlük Ruh Hali Kaydı
-    Experiments.tsx     # Beklenen vs Gerçek
-    History.tsx         # Arşiv
-    Progress.tsx        # İstatistikler
+    NewEntry.jsx        # Günlük Ruh Hali Kaydı
+    Experiments.jsx     # Beklenen vs Gerçek
+    History.jsx         # Arşiv
+    Progress.jsx        # İstatistikler
 scripts/
   make-icons.js         # ikon/splash üretimi (SVG→PNG)
   screenshots.mjs       # docs/screenshots/*.png — headless Edge + DevTools protokolü
@@ -54,7 +54,7 @@ docs/                   # BU klasör — her karar buraya
 
 ## Veri Modeli
 
-Tek kaynak: `src/types.ts`. Depolama anahtarları versiyonlu (`metot.moodLogs.v1`,
+Tek kaynak: `src/types.js`. Depolama anahtarları versiyonlu (`metot.moodLogs.v1`,
 `metot.experiments.v1`, `metot.checkins.v1`, `metot.tasks.v1`,
 `metot.victories.v1`, `metot.habits.v1`, `metot.cbas.v1`, `metot.reminders.v1`,
 `metot.lang.v1`) — şema değişirse yeni anahtar +
@@ -66,11 +66,11 @@ migrasyon yaz, eskiyi sessizce bozma.
    telefondaki Expo Go sürümünü doğrula, yoksa "incompatible" döngüsüne girilir.
    (2026-07-12'de 57→56→54 düşürüldü; SDK 57 Expo Go'su henüz mağazadaydı değildi.)
 2. **`Intl` kullanma:** `formatDate` elle yazıldı — Hermes'te Intl güvenilmez.
-3. **tokens.ts ↔ tailwind.config.js elle senkron:** tailwind config CJS olduğu
+3. **tokens.js ↔ tailwind.config.js elle senkron:** tailwind config CJS olduğu
    için TS'ten import edemiyor. Renk değişikliği = iki dosya.
-4. **Slider dış bağımlılık değil:** PanResponder ile özel yazıldı (ui.tsx).
+4. **Slider dış bağımlılık değil:** PanResponder ile özel yazıldı (ui.jsx).
    5'lik adımlara yuvarlar, adım başına hafif haptik verir.
-5. **Alert.alert web'de çalışmaz:** silme onayları `src/lib/confirm.ts`
+5. **Alert.alert web'de çalışmaz:** silme onayları `src/lib/confirm.js`
    `confirmDestructive()` üzerinden geçer (native Alert, web'de `window.confirm`).
    v0.16 öncesi web dalı onaysız siliyordu — yeni silme akışı bu yardımcıyı kullanır.
 6. **Ev dizini git deposu tuzağı:** `C:\Users\ahmet` yanlışlıkla git reposu.
@@ -82,7 +82,7 @@ migrasyon yaz, eskiyi sessizce bozma.
 8. **babel.config.js özel** (NativeWind jsxImportSource) → `babel-preset-expo`
    açık devDependency olmak zorunda.
 9. **expo-file-system SDK 54:** varsayılan import YENİ API; biz `expo-file-system/legacy`
-   kullanıyoruz (`backup.ts`). Yeni API'ye geçiş bilinçli ertelendi.
+   kullanıyoruz (`backup.js`). Yeni API'ye geçiş bilinçli ertelendi.
 9b. **SDK değişiminde transitive native bağımlılıklara dikkat:** 57→54 düşüşünde
    `react-native-worklets` 0.8'de kalmıştı (reanimated "0.5-0.8" kabul ettiği için
    `expo install --fix` görmedi) → Expo Go'da "Runtime not ready". Çözüm:
@@ -91,7 +91,7 @@ migrasyon yaz, eskiyi sessizce bozma.
 10. **Yedek dosya formatı:** `{app:"metot-motoru", version:1, exportedAt, moodLogs,
     experiments, checkIns, taskPlans, victories, habits, cbas}`. İçe aktarım id bazlı
     birleştirir — mevcut kayıtlar asla ezilmez. v0.16'dan beri her kayıt şekil
-    doğrulamasından geçer (`backup.ts` VALID); bozuk kayıt diske yazılmaz, sayılıp
+    doğrulamasından geçer (`backup.js` VALID); bozuk kayıt diske yazılmaz, sayılıp
     atlanır. `readList` de dizi olmayan JSON'u boş liste sayar.
 11. **Kullanıcının ağı:** Wi-Fi "Public" profilde ve Node için Inbound BLOCK kuralları
     vardı → LAN bu yüzden çalışmıyordu. Kullanıcıya Allow + Private komutları verildi;
@@ -136,7 +136,7 @@ migrasyon yaz, eskiyi sessizce bozma.
 npm start                  # Metro (Expo Go ile QR)
 npx expo start --tunnel    # telefon farklı ağdaysa / firewall varsa
 npx expo start --web       # tarayıcıda hızlı doğrulama
-npx tsc --noEmit           # tip kontrolü
+npx expo export -p web -p android --output-dir <geçici klasör>   # paket/sözdizimi kontrolü
 node scripts/screenshots.mjs   # web sunucusu 8091'de açıkken ekran görüntüleri
 eas build -p android --profile development   # dev-client APK (bir kere)
 eas build -p android --profile preview       # paylaşılabilir APK
